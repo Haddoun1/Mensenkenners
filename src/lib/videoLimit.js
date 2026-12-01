@@ -1,18 +1,30 @@
-// Laat ingesloten YouTube-video's met een eindtijd (end=<seconden> in het adres, zie toEmbedUrl in videos.js)
-// niet verder spelen dan dat einde. Nodig als het stuk daarna op YouTube kapot is.
-// - Bij gewoon afspelen stopt de video bij het einde; met de afspeelknop kijk je hem opnieuw vanaf 0:00.
-// - Klikt iemand op de tijdbalk voorbij het einde, dan zet YouTube de video zelf op 0:00 (het stuk daarna
-//   is kapot). Dat zetten we terug: de video gaat verder waar je was, en blijft spelen als hij speelde.
-//   YouTube meldt zo'n klik precies hetzelfde als een bewuste klik op 0:00. Daarom: sta je al bij het einde,
-//   dan mag 0:00 wel (opnieuw kijken); zat je ergens middenin, dan ga je terug naar die plek.
+// Stuurt de ingesloten YouTube-video's aan (adressen uit toEmbedUrl in videos.js).
+//
+// 1. Ondertiteling standaard uit: zodra een video voor het eerst speelt, zetten we de ondertiteling uit
+//    (cc_load_policy=0 in het adres alleen is niet genoeg: YouTube zet ze soms toch aan, bijv. als de maker
+//    ze standaard aan heeft staan). Kijkers kunnen ze zelf weer aanzetten met de CC-knop; dat laten we dan zo.
+//
+// 2. Eindtijd (end=<seconden> in het adres): de video speelt niet verder dan dat einde. Nodig als het stuk
+//    daarna op YouTube kapot is.
+//    - Bij gewoon afspelen stopt de video bij het einde; met de afspeelknop kijk je hem opnieuw vanaf 0:00.
+//    - Klikt iemand op de tijdbalk voorbij het einde, dan zet YouTube de video zelf op 0:00 (het stuk daarna
+//      is kapot). Dat zetten we terug: de video gaat verder waar je was, en blijft spelen als hij speelde.
+//      YouTube meldt zo'n klik precies hetzelfde als een bewuste klik op 0:00. Daarom: sta je al bij het einde,
+//      dan mag 0:00 wel (opnieuw kijken); zat je ergens middenin, dan ga je terug naar die plek.
 //
 // Werkt via berichten tussen de pagina en de YouTube-speler (enablejsapi=1), zonder extra script van
 // YouTube te laden; dat zou de Content-Security-Policy (script-src) ook tegenhouden.
 export function limitVideoEnds() {
-  const players = [...document.querySelectorAll('iframe[src*="youtube.com/embed/"][src*="#einde="]')]
-    // lastTime: laatste gewone positie in de video; playing: speelde de video op dat moment?
-    .map((iframe) => ({ iframe, end: Number(iframe.src.split("#einde=")[1]), lastTime: 0, playing: false }))
-    .filter((player) => player.end > 0);
+  const players = [...document.querySelectorAll('iframe[src*="youtube.com/embed/"][src*="enablejsapi=1"]')]
+    // end: eindtijd (0 = geen); lastTime: laatste gewone positie in de video; playing: speelt de video?
+    // captionsOff: ondertiteling al uitgezet (maar één keer, zodat de kijker ze zelf weer aan kan zetten).
+    .map((iframe) => ({
+      iframe,
+      end: Number(iframe.src.split("#einde=")[1]) || 0,
+      lastTime: 0,
+      playing: false,
+      captionsOff: false,
+    }));
   if (players.length === 0) return;
 
   const send = (iframe, message) =>
@@ -41,6 +53,16 @@ export function limitVideoEnds() {
     const state = data?.info?.playerState;
     if (state === 1) player.playing = true;
     if (state === 2) player.playing = false;
+
+    // Eerste keer afspelen: ondertiteling uit.
+    if (state === 1 && !player.captionsOff) {
+      player.captionsOff = true;
+      send(player.iframe, { event: "command", func: "unloadModule", args: ["captions"] });
+      send(player.iframe, { event: "command", func: "unloadModule", args: ["cc"] });
+    }
+
+    // Vanaf hier alleen voor video's met een eindtijd.
+    if (!player.end) return;
 
     const currentTime = data?.info?.currentTime;
     if (typeof currentTime !== "number") return;

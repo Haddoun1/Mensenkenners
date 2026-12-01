@@ -94,8 +94,10 @@ import MainLayout from "../layouts/Layout.astro";
     data: { user },
   } = await supabase.auth.getUser();
 
+  // replace i.p.v. href: zo blijft deze pagina niet in de geschiedenis en stuurt de terugknop van de
+  // browser je niet steeds opnieuw naar de login (een lus). Na het inloggen kom je hier terug (?next=).
   if (!user) {
-    window.location.href = "/onboarding/login";
+    window.location.replace("/onboarding/login?next=%2Fprofile");
   } else {
     document.getElementById("profile-email").textContent = user.email || "";
     document.getElementById("name").value = user.user_metadata?.name || "";
@@ -260,7 +262,9 @@ import MainLayout from "../layouts/Layout.astro";
       headers: { Accept: "application/json" },
     }).catch((err) => console.error("Admin-uitloggen mislukt:", err));
 
-    window.location.href = "/onboarding/login";
+    // replace: na het uitloggen brengt de terugknop je niet terug naar je profiel (en dan weer naar de login),
+    // maar naar de pagina daarvoor.
+    window.location.replace("/onboarding/login");
   });
 </script>
 
