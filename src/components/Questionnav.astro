@@ -44,7 +44,7 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
       <!-- Wordt door het script gevuld, bijvoorbeeld "3 van 9 gedaan". -->
       <span class="qnav-done-count" id="qnav-done-count" hidden></span>
     </div>
-    <button class="qnav-close-btn" id="qnav-close-btn" aria-label="Sluit vragenoverzicht">&#10005;</button>
+    <button class="qnav-close-btn" id="qnav-close-btn" aria-label="Sluit vragenoverzicht"><span aria-hidden="true">&#10005;</span></button>
   </div>
   <ul class="qnav-list" data-category={categorySlug}>
     {categoryItems.map((navItem, idx) => (
