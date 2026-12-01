@@ -154,12 +154,15 @@ if (matchingAnswers.length > 1) {
 // Bepaalt naar welke module de gebruiker gaat na een eindscherm.
 
 let nextSectionUrl = null;
+// Naam van het volgende deel voor de schermlezer ("Volgend deel: Module 2").
+let nextSectionName = "";
 
 if (item.id?.endsWith("_submit")) {
   if (item.id === "intro_submit") nextSectionUrl = "/module-1/1";
   if (item.id === "m1_submit") nextSectionUrl = "/module-2/1";
   if (item.id === "m2_submit") nextSectionUrl = "/module-3/1";
   if (item.id === "m3_submit") nextSectionUrl = "/module-4/1";
+  if (nextSectionUrl) nextSectionName = `Module ${nextSectionUrl.split("/")[1].replace("module-", "")}`;
 }
 
 // Koppelt elke module aan een accentkleur.
@@ -198,7 +201,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 
       <!-- Bovenste navigatie met dashboardlink, stappenmenu en simulator. -->
         <header class="page-header">
-          <a href="/" class="back-button header-btn">Dashboard</a>
+          <a href="/" class="back-button header-btn" aria-label="Terug naar Dashboard">Dashboard</a>
 
           <QuestionNav
             category={category}
@@ -561,9 +564,9 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 
           {item.id?.endsWith("_submit") && (
             <div class="action-row">
-              <a href="/" class="btn btn--ghost">Dashboard</a>
+              <a href="/" class="btn btn--ghost" aria-label="Terug naar Dashboard">Dashboard</a>
               {nextSectionUrl && (
-                <a href={nextSectionUrl} class="btn btn--primary">Volgend deel</a>
+                <a href={nextSectionUrl} class="btn btn--primary" aria-label={`Volgend deel: ${nextSectionName}`}>Volgend deel</a>
               )}
             </div>
           )}
@@ -1387,6 +1390,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
   /* Pijltje alleen op back-button */
   .back-button::before {
     content: "←";
+    content: "←" / ""; /* lege alt-tekst: pijl niet voorlezen (NVDA zei "linkspijl Dashboard") */
     font-size: var(--size-lg);
     transition: transform 0.2s;
     margin-top: -2px;

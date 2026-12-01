@@ -8,22 +8,25 @@ interface Props {
 const { previousPage, nextPage, category } = Astro.props;
 ---
 
-<nav class="bottom-nav" aria-label="Vorige en volgende vraag">
+{/* Gewone div i.p.v. <nav>: anders meldt NVDA bij elke vraag "navigatie oriëntatiepunt, Vorige en volgende vraag".
+    De knoppen zelf ("Vorige", "Volgende") zeggen al genoeg. Een grijze knop zonder vorige/volgende vraag is
+    aria-hidden: alleen zichtbaar, voor de schermlezer is er niets te doen. */}
+<div class="bottom-nav">
   {previousPage ? (
-    <a class="nav-btn nav-btn--prev" href={previousPage}> Vorige</a>
+    <a class="nav-btn nav-btn--prev" href={previousPage} aria-label="Terug naar vorige vraag"> Vorige</a>
   ) : (
-    <span class="nav-btn nav-btn--disabled" aria-disabled="true"> Vorige</span>
+    <span class="nav-btn nav-btn--disabled" aria-hidden="true"> Vorige</span>
   )}
 
   {/* aria-hidden: de modulenaam staat al in de paginatitel en de kop; niet nog eens voorlezen. */}
   {category && <p class="nav-category" aria-hidden="true">{category}</p>}
 
   {nextPage ? (
-    <a class="nav-btn nav-btn--next" href={nextPage} id="nav-next">Volgende </a>
+    <a class="nav-btn nav-btn--next" href={nextPage} id="nav-next" aria-label="Verder naar volgende vraag">Volgende </a>
   ) : (
-    <span class="nav-btn nav-btn--disabled" aria-disabled="true">Volgende </span>
+    <span class="nav-btn nav-btn--disabled" aria-hidden="true">Volgende </span>
   )}
-</nav>
+</div>
 
 <style>
   .bottom-nav {

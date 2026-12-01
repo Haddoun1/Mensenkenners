@@ -30,7 +30,7 @@ export const prerender = false;
     <fieldset>
       <div class="title-login">
         <!-- role="heading": de hoofdkop van de pagina, zodat NVDA er met H of 1 naartoe springt. -->
-        <legend><span role="heading" aria-level="1">Login</span></legend>
+        <legend><span role="heading" aria-level="1">Inloggen</span></legend>
       </div>
 
       <div class="container-name">
@@ -71,10 +71,10 @@ export const prerender = false;
 
     <div class="buttons-onboarding">
       <!-- "Ga terug" gaat altijd naar het dashboard. -->
-      <a class="button-back" href="/" id="back-btn">
+      <a class="button-back" href="/" id="back-btn" aria-label="Ga terug naar Dashboard">
         <span class="onboarding-btn">Ga terug</span>
       </a>
-      <button type="submit">Login</button>
+      <button type="submit">Inloggen</button>
     </div>
   </form>
 </MainLayout>
