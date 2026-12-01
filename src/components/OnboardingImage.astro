@@ -10,7 +10,10 @@ const images = import.meta.glob("../assets/images/*.{webp,png,jpg,jpeg}", { eage
 // animated: voor een bewegende WebP. Verkleind naar 400px scheelt veel, maar op volle breedte
 // maakt Astro hem groter dan het origineel. Daarom: kleine versie voor smalle schermen, het
 // originele bestand (uit public/) voor brede. <Image /> kan het origineel niet in de srcset zetten, vandaar <img>.
-const { src, alt = "", class: className = "mockup", animated = false, ...rest } = Astro.props;
+// De afbeeldingen in de onboarding zijn sfeerbeeld: de tekst ernaast zegt alles. Daarom altijd alt=""
+// (een schermlezer slaat ze over), ook als er een alt wordt meegegeven.
+const { src, alt: _alt, class: className = "mockup", animated = false, ...rest } = Astro.props;
+const alt = "";
 
 const fileName = src?.split("/").pop();
 const match = Object.entries(images).find(([path]) => path.endsWith(`/${fileName}`));

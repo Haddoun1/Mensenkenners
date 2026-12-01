@@ -3,8 +3,9 @@
 // Gebruik: <ThemeLogo class="logo-image" />. De class bepaalt de grootte (die verschilt per plek).
 // Beide logo's staan in de HTML en CSS toont het juiste. Omdat ze lazy zijn, wordt het verborgen
 // logo niet gedownload.
-// alt: geef een andere tekst mee als het logo in een link staat (dan is de alt de naam van de link).
-const { class: className, loading = "lazy", alt = "Stichting Mensenkenners", ...rest } = Astro.props;
+// alt: standaard leeg, want los is het logo alleen beeld en hoeft een schermlezer het niet voor te lezen.
+// Staat het logo in een link (header, footer), geef dan de naam van de link mee als alt.
+const { class: className, loading = "lazy", alt = "", ...rest } = Astro.props;
 ---
 
 <img

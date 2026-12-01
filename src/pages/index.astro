@@ -14,7 +14,7 @@ import { allVideos } from "../lib/videos";
       <div class="dashboard-title">
         <!-- Begroeting, gevuld door het script. -->
         <h1 id="welcome"></h1>
-        <hr />
+        <hr aria-hidden="true" />
       </div>
       <div class="dashboard-cursus">
         <h2>Mijn Cursussen</h2>
@@ -95,7 +95,7 @@ import { allVideos } from "../lib/videos";
   <!-- inert zolang het paneel dicht is: dan zijn de links niet bereikbaar met Tab of een schermlezer. -->
   <aside class="course-detail" id="course-detail" aria-labelledby="detail-title" inert>
       <!-- Sluitknop rechtsboven; staat als eerste in het paneel, dus met Shift+Tab vanaf de knoppen bereikbaar. -->
-      <button type="button" class="detail-close-btn" id="detail-close" aria-label="Sluit cursusdetails">&#10005;</button>
+      <button type="button" class="detail-close-btn" id="detail-close" aria-label="Sluit cursusdetails"><span aria-hidden="true">&#10005;</span></button>
       <div class="detail-image">
         <div class="detail-image-placeholder"></div>
       </div>
@@ -108,10 +108,14 @@ import { allVideos } from "../lib/videos";
           <!-- Startwaarde is een echte cursuslink; het klikscript hieronder zet de href
                naar de aangeklikte module (of de stap waar je gebleven was). -->
           <!-- Alleen zichtbaar bij een afgeronde cursus: terugkijken zonder antwoorden te wissen. -->
+          <!-- aria-describedby: bij het openen krijgt deze knop de focus; zo leest de schermlezer daarna
+               ook de voortgang en de beschrijving voor ("… link, 50% compleet. In deze module …"). -->
           <a href={courses[0].href} class="detail-cta" id="detail-review" hidden
+            aria-describedby="detail-progress detail-description"
             >Bekijk je antwoorden</a
           >
           <a href={courses[0].href} class="detail-cta" id="detail-cta"
+            aria-describedby="detail-progress detail-description"
             >Ga verder met deze cursus</a
           >
         </div>
