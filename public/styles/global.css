@@ -334,7 +334,7 @@ html {
 
   --accent-intro-dark: #1e4d3a;
   --accent-module-1-dark: #7a3d63;
-  --accent-module-2-dark: #6b6e12;
+  --accent-module-2-dark: #423a00; /* was #6b6e12 */
   --accent-module-3-dark: #8a3318;
   --accent-module-4-dark: #2d3f8a;
 
@@ -391,7 +391,7 @@ html.dark-mode {
   --color-pink: #7a3d63;
   --color-blue: #2d3f8a;
   --color-red: #8a3318;
-  --color-yellow: #6b6e12;
+  --color-yellow: #423a00; /* dark mode geel (was #6b6e12) */
   --onboarding-text: #fff;
   --onboarding-text-dark: #fff;
   --onboarding-label:#fff;
