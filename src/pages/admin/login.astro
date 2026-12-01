@@ -6,7 +6,6 @@ export const prerender = false;
 // Importeert de server-side Supabase client.
 // Hiermee kunnen we veilig inloggen op de server.
 import { createSupabaseServerClient } from "../../lib/supabaseServer";
-import FixedThemeToggle from "../../components/FixedThemeToggle.astro";
 
 let errorMessage = "";
 let email = "";
@@ -61,6 +60,8 @@ if (Astro.request.method === "POST") {
 }
 ---
 
+<html lang="nl">
+<head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Inloggen | Mensenkenners Adminpaneel</title>
@@ -70,9 +71,8 @@ if (Astro.request.method === "POST") {
 <link rel="stylesheet" href="/styles/admin-fonts.css" />
 <script is:inline src="/scripts/theme-init.js"></script>
 
-<!-- Light/dark mode knop rechtsboven, net als op de andere pagina's -->
-<FixedThemeToggle />
-
+</head>
+<body>
 <main class="login-page">
   <section class="login-card" aria-labelledby="login-title">
     <img
@@ -163,7 +163,7 @@ if (Astro.request.method === "POST") {
     --danger: light-dark(#9f2b00, #ffb199);
     --danger-light: light-dark(#fff0ed, #35180f);
     --danger-mid: #ff6631;
-    --font: "DM Sans", sans-serif;
+    --font: "Inclusive Sans", sans-serif;
 
     /* Variabelen die de ThemeToggle-knop gebruikt. */
     --color-text: var(--text);
@@ -236,7 +236,7 @@ if (Astro.request.method === "POST") {
   }
 
   .error {
-    font-size: 0.85rem;
+    font-size: 0.875rem;
     line-height: 1.4;
     color: var(--danger);
     background: var(--danger-light);
@@ -247,7 +247,7 @@ if (Astro.request.method === "POST") {
   }
 
   .success {
-    font-size: 0.85rem;
+    font-size: 0.875rem;
     line-height: 1.4;
     color: light-dark(#1c7356, #8ee3c4);
     background: light-dark(#e9f8f2, #14302a);
@@ -259,7 +259,7 @@ if (Astro.request.method === "POST") {
 
   /* Melding "Geen toegang" (waarschuwingskleuren uit global.css). */
   .notice {
-    font-size: 0.85rem;
+    font-size: 0.875rem;
     line-height: 1.45;
     color: light-dark(#725500, #f0cf6b);
     background: light-dark(#fff8df, #332804);
@@ -280,7 +280,7 @@ if (Astro.request.method === "POST") {
   }
 
   label {
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     font-weight: 500;
     margin-bottom: 0.4rem;
   }
@@ -334,7 +334,7 @@ if (Astro.request.method === "POST") {
   .back-link {
     display: inline-block;
     margin-top: 1.5rem;
-    font-size: 0.85rem;
+    font-size: 0.875rem;
     color: var(--muted);
     text-decoration: none;
   }
@@ -354,3 +354,5 @@ if (Astro.request.method === "POST") {
 
 <!-- Bronnen
   https://supabase.com/docs/guides/auth -->
+</body>
+</html>

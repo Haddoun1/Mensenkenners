@@ -262,6 +262,8 @@ const { data: contactRows, error: contactError } = isSuperadmin
 const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row.groep === filterLabel);
 ---
 
+<html lang="nl">
+<head>
 <!-- Zorgt dat tekens als – en ë goed worden weergegeven -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -272,6 +274,8 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
 <link rel="stylesheet" href="/styles/admin-fonts.css" />
 <script is:inline src="/scripts/theme-init.js"></script>
 
+</head>
+<body>
 <!-- Light/dark mode knop rechtsboven, net als op de andere pagina's -->
 <FixedThemeToggle />
 
@@ -911,7 +915,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     /* Kleuren van de diagramkolommen (gecontroleerd op kleurenblindheid, licht en donker). */
     /* Donker (licht in dark mode), zodat hij naast elke modulekleur opvalt. */
     --chart-bar-worst: var(--text);
-    --font: "DM Sans", sans-serif;
+    --font: "Inclusive Sans", sans-serif;
     --mono: "DM Mono", monospace;
 
     /* Variabelen die de ThemeToggle-knop gebruikt (uit global.css, dat hier niet geladen wordt). */
@@ -1102,7 +1106,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   .resetBtn {
     font-family: var(--font);
     font-weight: 600;
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     letter-spacing: 0.06em;
     background: var(--accent-light);
     border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
@@ -1186,7 +1190,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   */
   .badge {
     font-family: var(--mono);
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -1246,7 +1250,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     Kleine tekst boven een statistiek.
   */
   .stat-label {
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     color: var(--muted);
     text-transform: uppercase;
@@ -1347,7 +1351,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
 
   .pill {
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     background: var(--surface);
     border: 1px solid var(--border);
     color: var(--muted);
@@ -1383,7 +1387,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     Tabelkoppen.
   */
   th {
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.07em;
@@ -1437,7 +1441,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     border-radius: 50%;
     background: var(--accent-mid);
     color: var(--accent-text);
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     display: flex;
     align-items: center;
@@ -1450,7 +1454,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   */
   .step-count {
     font-family: var(--mono);
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     font-weight: 500;
     background: var(--bg);
     border: 1px solid var(--border);
@@ -1463,7 +1467,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   */
   .step-tag {
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     background: var(--accent-light);
     border: 1px solid var(--accent-mid);
     color: var(--accent-text);
@@ -1476,7 +1480,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   */
   .mono {
     font-family: var(--mono);
-    font-size: 0.8rem;
+    font-size: 0.875rem;
   }
 
   /*
@@ -1500,7 +1504,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   /* "Algemeen" staat direct onder de header en heeft geen extra ruimte erboven nodig. */
   .stat-note {
     margin-top: 0.5rem;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: var(--muted);
     line-height: 1.4;
   }
@@ -1588,7 +1592,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   }
 
   .chart-caption {
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     color: var(--muted);
     margin-bottom: 1.75rem;
   }
@@ -1607,7 +1611,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     justify-content: space-between;
     align-items: flex-end;
     font-family: var(--mono);
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
@@ -1701,7 +1705,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
 
   .takeaways code {
     font-family: var(--mono);
-    font-size: 0.8rem;
+    font-size: 0.875rem;
   }
 
   .takeaway-list {
@@ -1723,7 +1727,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   .takeaway-date {
     display: block;
     margin-top: 0.35rem;
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
   }
 
   /* E-maillink in de lijst Feedbackgesprek: zelfde kleur als de tekst, met onderstreping. */
@@ -1759,7 +1763,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     left: 50%;
     transform: translateX(-50%);
     white-space: nowrap;
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     color: var(--text);
     background: var(--danger-light);
@@ -1769,7 +1773,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   }
 
   .chart-row-label {
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--muted);
@@ -1781,7 +1785,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   .chart-drops span {
     text-align: center;
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
   }
 
@@ -1816,7 +1820,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     border: 1px solid var(--border);
     border-radius: 8px;
     box-shadow: 0 6px 20px color-mix(in srgb, var(--text) 12%, transparent);
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     pointer-events: none;
     z-index: 2;
   }
@@ -1826,7 +1830,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   }
 
   :global(.chart-tooltip-title) {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: var(--muted);
     margin-bottom: 0.35rem;
   }
@@ -1861,7 +1865,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     min-width: 3.4rem;
     margin-right: 0.6rem;
     font-family: var(--mono);
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -1893,7 +1897,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
 
   .drop-count {
     font-family: var(--mono);
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     font-weight: 500;
     color: var(--danger);
     background: var(--danger-light);
@@ -1924,3 +1928,5 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   https://chatgpt.com/c/6a195d63-9e38-83eb-a00b-9b631d2b3a69  In deze chat heb ik ondersteuning gevraagd bij het ontwikkelen van een Astro- en Supabase-applicatie, waaronder authenticatie, adminfunctionaliteiten, cursusvoortgang en databasekoppelingen.
   https://chatgpt.com/share/6a3295c2-7e6c-83eb-97ee-084f5489fad9 In deze chat heb ik ondersteuning gevraagd bij het ontwikkelen van een webapplicatie met Astro en Supabase, waaronder gebruikersauthenticatie, een admin dashboard, wachtwoordresets, cursusvoortgang, databasekoppelingen, API-routes, dynamische pagina’s en het opslaan en hervatten van cursusvoortgang.
   https://docs.astro.build/en/basics/astro-components/ -->
+</body>
+</html>

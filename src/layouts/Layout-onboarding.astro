@@ -2,7 +2,6 @@
 // @ts-nocheck
 import { ClientRouter } from "astro:transitions";
 import BaseHead from '../components/BaseHead.astro';
-import FixedThemeToggle from '../components/FixedThemeToggle.astro';
 import OnboardingImage from '../components/OnboardingImage.astro';
 import ThemeLogo from '../components/ThemeLogo.astro';
 
@@ -74,7 +73,6 @@ const {
   </head>
 
   <body>
-    <FixedThemeToggle />
     <main
       class={`container ${variant}`}
       data-step-id={stepId}
@@ -141,9 +139,11 @@ const {
               )
             }
             <div class="questionnaire">
-              <h1>{headingText}</h1>
+              {/* Geen lege kop: die leest een schermlezer voor als "kop 1" zonder tekst.
+                  Pagina's zonder headingText (login, registreren) hebben hun eigen kop in het formulier. */}
+              {headingText && <h1>{headingText}</h1>}
               {/* Een lege regel (\n\n) in de bodyText wordt een nieuwe alinea met witregel ertussen. */}
-              {String(bodyText).split(/\n\s*\n/).map((paragraph) => <p>{paragraph}</p>)}
+              {String(bodyText).split(/\n\s*\n/).filter((paragraph) => paragraph.trim()).map((paragraph) => <p>{paragraph}</p>)}
             </div>
           </div>
 

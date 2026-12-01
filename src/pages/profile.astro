@@ -34,7 +34,7 @@ import MainLayout from "../layouts/Layout.astro";
             <span class="field-hint" id="group-hint">Je groep kan alleen door een beheerder van Mensenkenners worden aangepast.</span>
           </label>
           <button type="submit" class="btn-primary">Opslaan</button>
-          <p class="form-message" id="details-message"></p>
+          <p class="form-message" id="details-message" role="status"></p>
         </form>
       </div>
 
@@ -67,7 +67,7 @@ import MainLayout from "../layouts/Layout.astro";
             />
           </label>
           <button type="submit" class="btn-primary">Wachtwoord bijwerken</button>
-          <p class="form-message" id="password-message"></p>
+          <p class="form-message" id="password-message" role="status"></p>
         </form>
       </div>
 
@@ -370,7 +370,7 @@ import MainLayout from "../layouts/Layout.astro";
 
   .field-hint {
     font-family: var(--font-light);
-    font-size: var(--size-xs);
+    font-size: var(--size-sm);
     color: var(--color-text-muted);
   }
 
@@ -471,6 +471,6 @@ import MainLayout from "../layouts/Layout.astro";
   .btn-logout:hover {
     background: color-mix(in srgb, var(--color-red) 15%, transparent);
     border-color: var(--color-red);
-    color: var(--color-red);
+    color: var(--color-error-text); /* oranje tekst op licht oranje haalde het contrast niet */
   }
 </style>

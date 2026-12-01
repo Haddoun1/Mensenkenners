@@ -4,7 +4,6 @@
 // mensenkennersvragen.json); zie src/lib/videos.js.
 // Zelfde opbouw en stijl als de cursuspagina's ([category]/[step].astro): Dashboard-knop, kaart, achtergrond.
 import BaseHead from "../components/BaseHead.astro";
-import FixedThemeToggle from "../components/FixedThemeToggle.astro";
 import { allVideos, videoCategoriesOf } from "../lib/videos";
 
 const videoCategories = videoCategoriesOf(allVideos);
@@ -15,8 +14,6 @@ const videoCategories = videoCategoriesOf(allVideos);
     <BaseHead title="Video's" />
   </head>
   <body>
-    <FixedThemeToggle />
-
     <!-- Lichtgroen, net als de videokaart op het dashboard. -->
     <div class="page-shell" style="--color-accent: var(--accent-intro)">
       <aside class="sidebar-left" aria-hidden="true"></aside>
@@ -335,7 +332,8 @@ const videoCategories = videoCategoriesOf(allVideos);
   .video-category {
     font-family: var(--font-semi-bold);
     font-size: var(--size-sm);
-    color: var(--color-text-muted);
+    /* Gewone tekstkleur: grijs had in donkere modus te weinig contrast op het groene verloop. */
+    color: var(--color-text);
   }
 
   .video-title {

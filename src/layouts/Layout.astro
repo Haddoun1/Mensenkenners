@@ -13,8 +13,11 @@ const { title } = Astro.props;
   </head>
   
   <body>
+    <!-- Eerste link op de pagina: sla het menu over (handig met toetsenbord en schermlezer).
+         Alleen zichtbaar zodra hij focus krijgt; stijl in global.css (.skip-link). -->
+    <a class="skip-link" href="#inhoud">Naar de inhoud</a>
     <Header />
-    <main class="container">
+    <main class="container" id="inhoud" tabindex="-1">
       <slot />
     </main>
 
