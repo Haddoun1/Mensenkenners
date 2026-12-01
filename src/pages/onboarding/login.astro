@@ -6,7 +6,7 @@ export const prerender = false;
 ---
 
 <MainLayout
-  title="login"
+  title="Inloggen"
   nextHref="/"
   backHref="/"
   headingText=""
@@ -29,7 +29,8 @@ export const prerender = false;
   <form class="login-form" method="post">
     <fieldset>
       <div class="title-login">
-        <legend>Login</legend>
+        <!-- role="heading": de hoofdkop van de pagina, zodat NVDA er met H of 1 naartoe springt. -->
+        <legend><span role="heading" aria-level="1">Login</span></legend>
       </div>
 
       <div class="container-name">

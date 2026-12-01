@@ -124,9 +124,8 @@ html {
     }
 
     & h1 {
-      font-family: "Plus Jakarta Sans", sans-serif;
+      font-family: var(--font-extra-bold);
       font-size: var(--size-2xl);
-      font-weight: 800;
       color: var(--color-text);
     }
 
@@ -222,9 +221,9 @@ html {
     display: inline-block;
     box-sizing: border-box;
     text-align: center;
-    font-family: Arial;
-    font-size: 13.3333px;
-    font-weight: 400;
+    /* Zelfde lettertype en grootte als de andere knoppen (was Arial, 13px). */
+    font-family: var(--font-semi-bold);
+    font-size: var(--size-base);
   }
 
   .button-next,
@@ -242,9 +241,12 @@ html {
     }
   }
 
+  /* "Ga verder" en "Ga terug" in de kleur van de onboardingmodule (--color-green, zoals de onboardingkaart
+     op het dashboard). Zwarte tekst: genoeg contrast op het felgroen. */
   .button-next .onboarding-btn {
-    background-color: var(--color-cyan-dark);
-    color: var(--color-background);
+    background-color: var(--color-green);
+    color: var(--color-text);
+    border: 2px solid var(--color-green);
     transition:
       background-color 0.3s ease,
       color 0.3s ease,
@@ -252,31 +254,42 @@ html {
       box-shadow 0.2s ease;
 
     &:hover {
-      background-color: color-mix(in srgb, var(--color-cyan-dark) 85%, black);
-      color: var(--color-background);
-      border-color: color-mix(in srgb, var(--color-green) 80%, black);
+      background-color: color-mix(in srgb, var(--color-green) 75%, white);
       transform: translateY(-1px);
       box-shadow: 0 4px 14px color-mix(in srgb, var(--color-green) 50%, transparent);
     }
   }
 
+  /* "Ga terug": zelfde groen als rand, zodat "Ga verder" de hoofdknop blijft. */
   .button-back .onboarding-btn {
-    /* background-color: var(--color-background);
-  color: var(--color-green);
-  border: 2px solid var(--color-green); */
+    color: var(--color-text);
+    background-color: var(--color-background);
+    border: 2px solid var(--color-green);
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
 
-  color: var(--onboarding-back-button);
-  background: #ECEFEE;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(0, 0, 0, 0.07);
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
-
-  &:hover {
-    background-color: var(--color-cyan-dark);
-    color: var(--color-background);
+    &:hover {
+      background-color: color-mix(in srgb, var(--color-green) 35%, white);
+    }
   }
+
+/* Dark mode: --color-green is daar bijna zwart (zoals de onboardingkaart); witte tekst en een lichte rand. */
+html.dark-mode .button-next .onboarding-btn {
+  border-color: color-mix(in srgb, #ffffff 40%, transparent);
+}
+
+html.dark-mode .button-next .onboarding-btn:hover {
+  background-color: color-mix(in srgb, var(--color-green) 80%, white);
+}
+
+html.dark-mode .button-back .onboarding-btn {
+  background-color: transparent;
+  border-color: color-mix(in srgb, #ffffff 40%, transparent);
+}
+
+html.dark-mode .button-back .onboarding-btn:hover {
+  background-color: var(--color-green);
 }
 
 .logo-container-theme {
@@ -519,7 +532,7 @@ html {
       button {
         padding: 0.4rem 1.5rem;
         border: none;
-        font-size: var(--size-xs);
+        font-size: var(--size-sm);
         border-radius: 50px;
         cursor: pointer;
         font-weight: bold;

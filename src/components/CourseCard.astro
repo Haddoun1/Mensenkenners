@@ -16,16 +16,23 @@ const {
   // "high" = eerste zichtbare kaart, "eager" = ook direct zichtbaar, "lazy" = pas laden bij scrollen.
   imagePriority = 'lazy'
 } = Astro.props;
+
+// Unieke id's per kaart voor de schermlezer-naam (zie aria-labelledby hieronder).
+const uid = `kaart-${String(title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 ---
 
+<!-- Schermlezer: de titel en de voortgang ("Module 1: Inclusief contact, 0% voltooid"), de beschrijving als extra uitleg.
+     De duur ("15 min") wordt niet voorgelezen; het aantal video's op de videokaart wel. -->
 <a
   href={href}
   class="course-card"
   style={`--bg-color: ${color};`}
+  aria-labelledby={[`${uid}-title`, !duration && badge && `${uid}-badge`, showProgress && `${uid}-progress ${uid}-progress-sr`].filter(Boolean).join(" ")}
+  aria-describedby={description ? `${uid}-desc` : undefined}
 >
 
   {duration && (
-    <span class="duration-badge">
+    <span class="duration-badge" aria-hidden="true">
       <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="9"/>
         <polyline points="12 7 12 12 15.5 14"/>
@@ -35,7 +42,7 @@ const {
   )}
 
   {!duration && badge && (
-    <span class="duration-badge">
+    <span class="duration-badge" id={`${uid}-badge`}>
       <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
         <polygon points="7 4 20 12 7 20 7 4"/>
       </svg>
@@ -60,13 +67,16 @@ const {
   </div>
 
   <div class="card-title">
-    <h2>{title}</h2>
-    <p>{description}</p>
+    <!-- h3: valt onder de kop "Mijn Cursussen" (h2) op het dashboard. -->
+    <h3 id={`${uid}-title`}>{title}</h3>
+    <p id={`${uid}-desc`}>{description}</p>
   </div>
 
   {showProgress && (
     <div class="progress-row">
+      <!-- aria-hidden: het percentage staat er als tekst naast; anders leest NVDA het twee keer voor. -->
       <progress
+        aria-hidden="true"
         data-progress-bar
         value={progress}
         max="100"
@@ -77,9 +87,11 @@ const {
       <span
         data-progress-text
         class="progress-label"
+        id={`${uid}-progress`}
       >
         {progress}%
       </span>
+      <span class="visually-hidden" id={`${uid}-progress-sr`}>voltooid</span>
     </div>
   )}
 </a>
@@ -112,14 +124,14 @@ const {
     & .card-title {
       margin-bottom: 1rem;
 
-      & h2 {
+      & h3 {
         margin-top: 0.5rem;
-        font-size: var(--size-xl);
+        font-size: 1.375rem; /* was --size-xl (1.25rem) */
         font-family: var(--font-extra-bold);
       }
 
       & p{
-        font-size: var(--size-base);
+        font-size: var(--size-card-text); /* zelfde als de footer, zie global.css */
         font-family: var(--font-medium);
       }
     }
@@ -149,7 +161,7 @@ const {
     background-color: rgba(0, 0, 0, 0.55);
     backdrop-filter: blur(4px);
     color: #fff;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-family: var(--font-semi-bold);
     white-space: nowrap;
   }
@@ -161,7 +173,7 @@ const {
     padding: var(--size-xxs) var(--size-base);
     border-radius: 999px;
 
-    background-color: color-mix(in srgb, var(--bg-color) 60%, black);
+    background-color: color-mix(in srgb, var(--bg-color) 45%, black); /* was 60%: wit percentage op geel/mintgroen te weinig contrast */
   }
 
   progress {
@@ -201,14 +213,22 @@ const {
     .course-card {
       padding: var(--size-2xl);
 
-      & .card-title {
-        & p{
-          font-size: 0.9rem;
-        }
-      }
     }
   }
 
+
+  /* Alleen voor schermlezers. */
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
 </style>
 
 <!-- Bron: https://chatgpt.com/c/6a195d63-9e38-83eb-a00b-9b631d2b3a69 -->

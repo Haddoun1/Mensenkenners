@@ -1,5 +1,7 @@
 ---
 // @ts-nocheck
+// accentColor: de kleur van de module, zodat het paneel dezelfde stijl heeft als het vragenmenu.
+const { accentColor = "var(--accent-intro)" } = Astro.props;
 ---
 
 <!-- Laag over de pagina (onder het simulatorpaneel) voor wazig zicht, helderheid en contrast. -->
@@ -13,10 +15,9 @@
 
 <!-- Slide-in setting panel (from right). inert zolang het dicht is: dan kun je er niet in tabben
      en leest een schermlezer het niet voor. [step].astro zet inert uit bij openen. -->
-<section class="setting-panel" id="settingPanel" aria-label="Simulator" inert>
+<section class="setting-panel" id="settingPanel" aria-label="Simulator" style={`--color-accent: ${accentColor}`} inert>
   <div class="setting-panel-header">
-    <span class="setting-panel-title">Toegangelijkheidservaring
-    </span>
+    <span class="setting-panel-title">Toegankelijkheidservaring</span>
     <button class="setting-close-btn" id="settingCloseBtn" aria-label="Sluit simulator"
       >&#10005</button
     >
@@ -24,7 +25,7 @@
   <div class="setting-content">
 
     <div class="setting-section sim-intro">
-      <p class="sim-intro-title">Kijk eens door andere ogen</p>
+      <h2 class="sim-intro-title">Kijk eens door andere ogen</h2>
       <p class="sim-intro-text">
         Met deze simulator kun je een aantal beperkingen nabootsen, zoals slechtziendheid,
         dyslexie of een trillende hand. Zo ervaar je zelf hoe het is om deze website te gebruiken
@@ -43,67 +44,67 @@
     </div>
 
     <div class="setting-section">
-      <div class="sim-section-title">Kleuren &amp; contrast</div>
+      <h3 class="sim-section-title">Kleuren &amp; contrast</h3>
 
       <div class="setting-row">
-        <div class="setting-label">Contrast<small>Verminderde contrastgevoeligheid, bijv. bij staar (cataract)</small></div>
+        <div class="setting-label"><label id="contrastLabel" for="contrastRange">Contrast</label><small id="contrastDesc">Verminderde contrastgevoeligheid, bijv. bij staar (cataract)</small></div>
         <div class="setting-slider-wrap">
-          <input type="range" id="contrastRange" min="0" max="100" value="100" step="1" />
+          <input type="range" id="contrastRange" aria-labelledby="contrastLabel" aria-describedby="contrastDesc" min="0" max="100" value="100" step="1" />
           <span class="setting-val" id="contrastVal">100%</span>
         </div>
       </div>
 
       <div class="setting-row">
-        <div class="setting-label">Helderheid<small>Lichtgevoeligheid of nachtblindheid</small></div>
+        <div class="setting-label"><label id="brightnessLabel" for="brightnessRange">Helderheid</label><small id="brightnessDesc">Lichtgevoeligheid of nachtblindheid</small></div>
         <div class="setting-slider-wrap">
-          <input type="range" id="brightnessRange" min="10" max="200" value="100" step="1" />
+          <input type="range" id="brightnessRange" aria-labelledby="brightnessLabel" aria-describedby="brightnessDesc" min="10" max="200" value="100" step="1" />
           <span class="setting-val" id="brightnessVal">100%</span>
         </div>
       </div>
     </div>
 
     <div class="setting-section">
-      <div class="sim-section-title">Zicht &amp; focus</div>
+      <h3 class="sim-section-title">Zicht &amp; focus</h3>
 
       <div class="setting-row">
-        <div class="setting-label">Wazig zicht<small>Slechtziendheid, bijv. bijziendheid of staar</small></div>
+        <div class="setting-label"><label id="blurLabel" for="blurRange">Wazig zicht</label><small id="blurDesc">Slechtziendheid, bijv. bijziendheid of staar</small></div>
         <div class="setting-slider-wrap">
-          <input type="range" id="blurRange" min="0" max="10" value="0" step="0.1" />
+          <input type="range" id="blurRange" aria-labelledby="blurLabel" aria-describedby="blurDesc" min="0" max="10" value="0" step="0.1" />
           <span class="setting-val" id="blurVal">0</span>
         </div>
       </div>
     </div>
 
     <div class="setting-section">
-      <div class="sim-section-title">Lezen &amp; tekst</div>
+      <h3 class="sim-section-title">Lezen &amp; tekst</h3>
 
       <div class="setting-row">
-        <div class="setting-label">Dyslexie<small>Leesstoornis: letters lijken door elkaar te lopen</small></div>
-        <div class="setting-radios" id="dyslexiaGroup">
-          <button class="setting-chip active" data-val="0">Uit</button>
-          <button class="setting-chip" data-val="1">Licht</button>
-          <button class="setting-chip" data-val="2">Matig</button>
-          <button class="setting-chip" data-val="3">Zwaar</button>
+        <div class="setting-label"><span id="dyslexiaLabel">Dyslexie</span><small id="dyslexiaDesc">Leesstoornis: letters lijken door elkaar te lopen</small></div>
+        <div class="setting-radios" id="dyslexiaGroup" role="group" aria-labelledby="dyslexiaLabel" aria-describedby="dyslexiaDesc">
+          <button type="button" class="setting-chip active" aria-pressed="true" data-val="0">Uit</button>
+          <button type="button" class="setting-chip" aria-pressed="false" data-val="1">Licht</button>
+          <button type="button" class="setting-chip" aria-pressed="false" data-val="2">Matig</button>
+          <button type="button" class="setting-chip" aria-pressed="false" data-val="3">Zwaar</button>
         </div>
       </div>
     </div>
 
     <div class="setting-section">
-      <div class="sim-section-title">Beweging &amp; interactie</div>
+      <h3 class="sim-section-title">Beweging &amp; interactie</h3>
 
       <div class="setting-row">
-        <div class="setting-label">Trilling<small>Tremor, bijv. bij de ziekte van Parkinson</small></div>
+        <div class="setting-label"><label id="tremorLabel" for="tremorRange">Trilling</label><small id="tremorDesc">Tremor, bijv. bij de ziekte van Parkinson</small></div>
         <div class="setting-slider-wrap">
-          <input type="range" id="tremorRange" min="0" max="5" value="0" step="0.5" />
+          <input type="range" id="tremorRange" aria-labelledby="tremorLabel" aria-describedby="tremorDesc" min="0" max="5" value="0" step="0.5" />
           <span class="setting-val" id="tremorVal">0</span>
         </div>
       </div>
 
       <div class="setting-row">
-        <div class="setting-label">Cursor vertraging<small>Motorische beperking, bijv. bij MS of RSI</small></div>
-        <div class="setting-radios" id="cursorDelayGroup">
-          <button class="setting-chip active" data-val="0">Uit</button>
-          <button class="setting-chip" data-val="0.8">Aan</button>
+        <div class="setting-label"><span id="cursorDelayLabel">Cursor vertraging</span><small id="cursorDelayDesc">Motorische beperking, bijv. bij MS of RSI</small></div>
+        <div class="setting-radios" id="cursorDelayGroup" role="group" aria-labelledby="cursorDelayLabel" aria-describedby="cursorDelayDesc">
+          <button type="button" class="setting-chip active" aria-pressed="true" data-val="0">Uit</button>
+          <button type="button" class="setting-chip" aria-pressed="false" data-val="0.8">Aan</button>
         </div>
       </div>
     </div>
@@ -119,6 +120,20 @@
 
 <script>
   // @ts-nocheck
+
+  // Schermlezers: houd bij welke knop aan staat (aria-pressed volgt de class "active")
+  // en lees bij de schuifjes de getoonde waarde voor (bijv. "100%") in plaats van alleen het getal.
+  document.querySelectorAll(".setting-chip").forEach((chip) => {
+    const sync = () => chip.setAttribute("aria-pressed", String(chip.classList.contains("active")));
+    new MutationObserver(sync).observe(chip, { attributes: true, attributeFilter: ["class"] });
+  });
+  document.querySelectorAll('.setting-slider-wrap input[type="range"]').forEach((range) => {
+    const shown = range.parentElement.querySelector(".setting-val");
+    if (!shown) return;
+    const sync = () => range.setAttribute("aria-valuetext", shown.textContent.trim());
+    sync();
+    new MutationObserver(sync).observe(shown, { childList: true, characterData: true, subtree: true });
+  });
 
   
   ////////////////////////////
@@ -398,7 +413,8 @@
     top: 0;
     right: 0;
     height: 100%;
-    width: 300px;
+    width: 340px; /* was 300px: ruimte voor de grotere tekst */
+    max-width: 90vw;
     z-index: 300;
     display: flex;
     flex-direction: column;
@@ -426,27 +442,30 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 0.75rem;
     padding: 1.25rem 1.5rem 1rem;
-    border-bottom: 1.5px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+    border-bottom: 1.5px solid color-mix(in srgb, var(--color-accent) 70%, var(--color-text));
     flex-shrink: 0;
-    background-color: var(--simulator-background-panel);
+    /* Kop in de modulekleur, zoals het vragenmenu. */
+    background-color: color-mix(in srgb, var(--color-accent) 45%, var(--simulator-background-panel));
 
   }
 
+  /* Geen hoofdletters: "Toegankelijkheidservaring" is één lang woord en paste dan niet naast de sluitknop. */
   .setting-panel-title {
-    font-family: var(--font-semi-bold);
-    font-size: var(--size-xs);
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: var(--sim-muted);
+    font-family: var(--font-bold);
+    font-size: 1.125rem; /* was --size-sm in hoofdletters */
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--color-text);
   }
 
   .setting-close-btn {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--color-text) 10%, transparent);
-    border: none;
+    background: color-mix(in srgb, var(--color-accent) 60%, var(--simulator-background-panel));
+    border: 1px solid color-mix(in srgb, var(--color-text) 25%, transparent);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -458,7 +477,7 @@
   }
 
   .setting-close-btn:hover {
-    background: color-mix(in srgb, var(--color-text) 22%, transparent);
+    background: var(--simulator-background-panel);
   }
 
   .setting-content {
@@ -471,7 +490,7 @@
 
   .setting-section {
     padding: 20px 24px;
-    border-bottom: 1px solid color-mix(in srgb, var(--color-text) 7%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent);
     background-color: var(--simulator-background-panel);
 
   }
@@ -498,17 +517,17 @@
 
   .sim-intro-text {
     font-family: var(--font-regular);
-    font-size: 12px;
+    font-size: var(--size-base); /* was 0.875rem */
     line-height: 1.5;
   }
 
   .sim-intro-note {
-    font-size: 12px;
+    font-size: var(--size-base); /* was 0.875rem */
     line-height: 1.5;
     padding: 8px 10px;
-    border-left: 3px solid var(--color-text);
+    border-left: 4px solid color-mix(in srgb, var(--color-accent) 60%, var(--color-text));
     border-radius: 4px;
-    background: color-mix(in srgb, var(--color-text) 6%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 25%, var(--simulator-background-panel));
   }
 
   .sim-intro-note strong {
@@ -516,14 +535,14 @@
   }
 
   .sim-intro-more {
-    font-size: 12px;
+    font-size: var(--size-base); /* was 0.875rem */
     line-height: 1.5;
   }
 
   .sim-intro-more summary {
     font-family: var(--font-semi-bold);
     cursor: pointer;
-    color: var(--sim-muted);
+    color: var(--color-text);
   }
 
   .sim-intro-more summary:hover {
@@ -539,9 +558,9 @@
   }
 
   .sim-section-title {
-    font-size: 11px;
+    font-size: var(--size-base); /* was 0.875rem */
     letter-spacing: 0.08em;
-    color: var(--sim-muted);
+    color: var(--color-text);
     margin-bottom: 10px;
   }
 
@@ -560,7 +579,7 @@
   .setting-label small {
     display: block;
     font-family: var(--font-regular);
-    font-size: 11px;
+    font-size: 0.9375rem; /* was 0.875rem */
     color: var(--sim-muted);
     margin-top: 1px;
   }
@@ -575,14 +594,14 @@
   .setting-slider-wrap input[type="range"] {
     flex: 1;
     height: 4px;
-    accent-color: var(--color-text);
+    accent-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-text));
     cursor: pointer;
   }
 
   .setting-val {
     font-family: var(--font-semi-bold);
-    font-size: 11px;
-    color: var(--sim-muted);
+    font-size: var(--size-base); /* was 0.875rem */
+    color: var(--color-text);
     min-width: 30px;
     text-align: right;
   }
@@ -596,29 +615,31 @@
 
   .setting-chip {
     font-family: var(--font-semi-bold);
-    font-size: 11px;
-    padding: 3px 9px;
-    border: 1px solid var(--sim-chip-border);
+    font-size: 0.9375rem; /* was 0.875rem */
+    padding: 4px 11px;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 60%, var(--color-text));
     border-radius: 99px;
-    background: transparent;
+    background: color-mix(in srgb, var(--color-accent) 20%, var(--simulator-background-panel));
     color: var(--color-text);
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
   }
 
+  /* Chips in de modulekleur (was grijs/zwart), zoals een gekozen antwoord in de vraag. */
   .setting-chip:hover {
-    background: color-mix(in srgb, var(--color-text) 6%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 45%, var(--simulator-background-panel));
   }
 
   .setting-chip.active {
-    background: var(--color-text);
-    color: var(--color-text-inverse);
+    background: var(--color-accent);
+    color: var(--color-text);
     border-color: var(--color-text);
+    box-shadow: inset 0 0 0 1px var(--color-text);
   }
 
   .setting-footer {
     padding: 16px 24px 24px;
-    border-top: 1px solid color-mix(in srgb, var(--color-text) 7%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent);
     background-color: var(--simulator-background-panel);
 
   }
@@ -635,16 +656,15 @@
     font-family: var(--font-semi-bold);
     font-size: var(--size-base);
     color: var(--color-text);
-    background: transparent;
-    border: 1.5px solid var(--color-text);
+    background: color-mix(in srgb, var(--color-accent) 35%, var(--simulator-background-panel));
+    border: 1.5px solid color-mix(in srgb, var(--color-accent) 60%, var(--color-text));
     border-radius: 99px;
     cursor: pointer;
     transition: background 0.15s, color 0.15s;
   }
 
   .setting-reset:hover {
-    background: var(--color-text);
-    color: var(--color-text-inverse);
+    background: var(--color-accent);
   }
 
   .setting-reset:focus-visible {

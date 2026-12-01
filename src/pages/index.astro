@@ -8,30 +8,25 @@ import { allVideos } from "../lib/videos";
 ---
 
 <!-- DASHBOARD -->
-<MainLayout>
+<MainLayout title="Dashboard">
   <section class="dashboard">
     <div class="dashboard-left">
       <div class="dashboard-title">
-        <!-- Begroeting links, groep rechts op dezelfde regel (op smalle schermen eronder). -->
-        <div class="welcome-row">
-          <h1 id="welcome"></h1>
-          <!-- WELCOME tekst injected by JS -->
-          <!-- Groep van de ingelogde deelnemer; wordt door het script gevuld en zichtbaar gemaakt. -->
-          <p id="welcome-group" class="welcome-group" hidden></p>
-        </div>
+        <!-- Begroeting, gevuld door het script. -->
+        <h1 id="welcome"></h1>
         <hr />
       </div>
       <div class="dashboard-cursus">
         <h2>Mijn Cursussen</h2>
-        <div class="dashboard-buttons">
-          <button class="filter-button active" id="all-courses"
+        <!-- Filters. aria-pressed laat een schermlezer weten welk filter aan staat. -->
+        <div class="dashboard-buttons" role="group" aria-label="Toon cursussen">
+          <button type="button" class="filter-button active" id="all-courses" aria-pressed="true"
             >Alle cursussen</button
           >
-          <hr />
-          <button class="filter-button" id="not-started">Niet begonnen</button>
-          <!-- Filters -->
-          <button class="filter-button" id="in-progress">Bezig</button>
-          <button class="filter-button" id="completed">Voltooid</button>
+          <hr aria-hidden="true" />
+          <button type="button" class="filter-button" id="not-started" aria-pressed="false">Niet begonnen</button>
+          <button type="button" class="filter-button" id="in-progress" aria-pressed="false">Bezig</button>
+          <button type="button" class="filter-button" id="completed" aria-pressed="false">Voltooid</button>
         </div>
 
         <!-- COURSES Cards. De data-attributen op elke kaart zijn de gegevens voor het detailpaneel
@@ -286,8 +281,10 @@ import { allVideos } from "../lib/videos";
 
   filterButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
-      filterButtons.forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
+      filterButtons.forEach((b) => {
+        b.classList.toggle("active", b === btn);
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
 
       const filter = btn.id;
       let visible = 0;
@@ -324,18 +321,6 @@ import { allVideos } from "../lib/videos";
   if (user) {
     document.getElementById("welcome").innerText =
       `${greeting}, ${capitalizedUsername}! Ga verder waar je gebleven was.`;
-
-    // Toont bij welke groep de deelnemer hoort (alleen lezen; wijzigen kan een beheerder).
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("groups(name)")
-      .eq("id", user.id)
-      .maybeSingle();
-    const groupLabel = document.getElementById("welcome-group");
-    groupLabel.textContent = profile?.groups?.name
-      ? `Groep: ${profile.groups.name}`
-      : "Je zit nog niet in een groep";
-    groupLabel.hidden = false;
   } else {
     document.getElementById("welcome").innerText = `${greeting}!`;
   }
@@ -357,6 +342,25 @@ import { allVideos } from "../lib/videos";
 
   const detail = document.getElementById("course-detail");
 
+  // Op een groot scherm opent een cursuskaart het detailpaneel in plaats van een nieuwe pagina.
+  // aria-expanded/aria-controls vertellen een schermlezer dat (en of het paneel open is).
+  const opensPanel = () => window.matchMedia("(min-width: 1024px)").matches;
+  function setExpandedCard(courseId) {
+    document.querySelectorAll(".carousel-item").forEach((item) => {
+      const card = item.querySelector(".course-card");
+      if (!card) return;
+      if (!opensPanel()) {
+        card.removeAttribute("aria-expanded");
+        card.removeAttribute("aria-controls");
+        return;
+      }
+      card.setAttribute("aria-controls", "course-detail");
+      card.setAttribute("aria-expanded", String(item.dataset.courseId === courseId));
+    });
+  }
+  setExpandedCard(null);
+  window.matchMedia("(min-width: 1024px)").addEventListener("change", () => setExpandedCard(detail.dataset.openCourse || null));
+
   // Sluit het detailpaneel. Stond de focus in het paneel, dan gaat die terug naar de kaart die het opende.
   function closeDetail() {
     const openCourse = detail.dataset.openCourse;
@@ -364,6 +368,7 @@ import { allVideos } from "../lib/videos";
     detail.classList.remove("active");
     detail.inert = true;
     detail.dataset.openCourse = "";
+    setExpandedCard(null);
     if (hadFocus && openCourse) {
       document.querySelector(`.carousel-item[data-course-id="${openCourse}"] .course-card`)?.focus();
     }
@@ -533,6 +538,7 @@ import { allVideos } from "../lib/videos";
 
       detail.classList.add("active");
       detail.inert = false;
+      setExpandedCard(courseId);
       void detail.offsetHeight;
       requestAnimationFrame(() => detail.classList.remove("is-switching"));
 
@@ -568,34 +574,9 @@ import { allVideos } from "../lib/videos";
     gap: var(--size-sm);
 
     & hr {
-      border: 2px solid var(--color-green);
+      border: 2px solid var(--color-cyan-dark); /* zelfde kleur als de filterknoppen */
       width: 200px;
     }
-  }
-
-  /* Klein label met de groep onder de begroeting. Tekstkleur i.p.v. grijs, zodat het ook op de
-     groene achtergrond in dark mode goed leesbaar is. */
-  .welcome-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--size-sm) 1.5rem;
-  }
-
-  .welcome-group {
-    margin: 0;
-    white-space: nowrap;
-    padding: 0.35rem 1rem;
-    border: 2px solid color-mix(in srgb, var(--color-text) 55%, transparent);
-    border-radius: 999px;
-    color: var(--color-text);
-    font-family: var(--font-semi-bold);
-    font-size: var(--size-base);
-  }
-
-  .welcome-group[hidden] {
-    display: none;
   }
 
   .dashboard-cursus {
@@ -609,13 +590,13 @@ import { allVideos } from "../lib/videos";
       flex-wrap: wrap;
 
       & .filter-button {
-        padding: 0.5rem 1rem;
+        padding: 0.6rem 1.2rem; /* was 0.5rem 1rem */
         border: 2px solid var(--color-cyan-dark);
         background-color: var(--button-background);
         color: var(--color-cyan-dark);
         border-radius: 9999px;
         cursor: pointer;
-        font-size: 0.9rem;
+        font-size: 1rem; /* was 0.9rem */
         transition: all 0.3s ease;
         font-family: var(--font-bold);
 
@@ -649,7 +630,13 @@ import { allVideos } from "../lib/videos";
   }
 
   .dashboard-cursus hr {
-    border: 1.6px solid var(--color-green);
+    border: 1.6px solid var(--color-cyan-dark); /* zelfde kleur als de filterknoppen */
+  }
+
+  /* Dark mode: wit, net als de rand van de filterknoppen. */
+  :global(html.dark-mode) .dashboard-title hr,
+  :global(html.dark-mode) .dashboard-cursus hr {
+    border-color: #ffffff;
   }
 
   h1,
@@ -828,13 +815,13 @@ import { allVideos } from "../lib/videos";
   .detail-image {
     width: 100%;
     border-radius: 8px;
-    height: 200px;
+    height: 260px; /* was 200px */
     overflow: hidden;
   }
 
   .detail-image-placeholder {
     width: 100%;
-    height: 200px;
+    height: 260px; /* was 200px */
     /* contain: de hele afbeelding is zichtbaar (cover sneed de randen eraf). */
     background-size: contain;
     background-position: center;
@@ -850,12 +837,12 @@ import { allVideos } from "../lib/videos";
 
   .detail-content h3 {
     margin: 0;
-    font-size: 1.2rem;
+    font-size: 1.375rem; /* was 1.2rem, zelfde als de titel op de cursuskaart */
     color: var(--color-text);
   }
 
   .detail-progress {
-    font-size: 0.9rem;
+    font-size: 1rem; /* was 0.9rem */
     margin: 0;
     font-family: var(--font-bold);
     /* Modulekleur, maar donkerder: lichte kleuren zoals geel zijn anders onleesbaar op wit. */
@@ -868,7 +855,7 @@ import { allVideos } from "../lib/videos";
   }
 
   .detail-description {
-    font-size: 0.9rem;
+    font-size: var(--size-card-text); /* was 0.9rem, zelfde als de tekst op de cursuskaart */
     line-height: 1.5;
     margin: 0;
     color: var(--color-text);
@@ -891,7 +878,7 @@ import { allVideos } from "../lib/videos";
     border-radius: 9999px;
     text-decoration: none;
     font-family: var(--font-bold);
-    font-size: 0.95rem;
+    font-size: 1.0625rem; /* was 0.95rem */
     transition: all 0.3s ease;
 
     &:hover {
@@ -1109,8 +1096,9 @@ import { allVideos } from "../lib/videos";
 
   @media (min-width: 768px) {
     .course-detail.active {
-      width: 320px;
-      min-width: 320px;
+      /* Breder (was 320px), zodat knoppen als "Ga verder waar je gebleven was" op één regel passen. */
+      width: 380px;
+      min-width: 380px;
       height: 82vh;
       transform: translateX(0);
       padding: 1.5rem;
