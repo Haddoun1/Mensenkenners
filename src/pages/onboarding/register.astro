@@ -65,14 +65,27 @@ showDashboardButton={false}
 </label>
 
 <label for="password">
-    Wachtwoord
+    Maak een sterk wachtwoord aan
     <input
     type="password"
     id="password"
     name="password"
+    autocomplete="new-password"
     required
     />
     <p class="error">Kies een wachtwoord dat aan alle eisen voldoet.</p>
+</label>
+
+<label for="password-repeat">
+    Herhaal je wachtwoord
+    <input
+    type="password"
+    id="password-repeat"
+    name="password-repeat"
+    autocomplete="new-password"
+    required
+    />
+    <p class="error">De wachtwoorden komen niet overeen.</p>
 </label>
 
 <label for="group">
@@ -123,6 +136,8 @@ import { supabase } from "../../lib/supabase";
 import { loadGroups, fillGroupSelect } from "../../lib/groups";
 import { attachPasswordRules } from "../../lib/passwordRules";
 import { confirmRedirectUrl, resendConfirmation } from "../../lib/emailConfirm";
+import { finishLogin } from "../../lib/finishLogin";
+import { safeNextUrl } from "../../lib/safeNextUrl";
 
 // Vult de keuzelijst met groepen. Admins zien later alleen de deelnemers uit hun eigen groep.
 const groupSelect = document.getElementById("group");
@@ -140,8 +155,20 @@ const form = document.querySelector(".register-form");
 const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
 
+const passwordRepeatInput = document.getElementById("password-repeat");
+
 // Toont de wachtwoordeisen onder het veld; zolang ze niet kloppen kan het formulier niet verstuurd worden.
 attachPasswordRules(passwordInput);
+
+// Het herhaalde wachtwoord moet gelijk zijn aan het eerste; anders blokkeert de browser het formulier
+// en verschijnt de foutmelding onder het veld.
+const checkPasswordRepeat = () => {
+    passwordRepeatInput.setCustomValidity(
+    passwordRepeatInput.value === passwordInput.value ? "" : "De wachtwoorden komen niet overeen.",
+    );
+};
+passwordInput.addEventListener("input", checkPasswordRepeat);
+passwordRepeatInput.addEventListener("input", checkPasswordRepeat);
 
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -181,10 +208,9 @@ form.addEventListener("submit", async (e) => {
     return;
     }
 
-    // Geeft de bestemming uit de onboarding door aan de login, zodat je daarna terugkomt waar je was.
-    window.location.href = nextQuery
-      ? `/onboarding/login?next=${encodeURIComponent(nextQuery)}`
-      : "/onboarding/login";
+    // Geregistreerd en meteen ingelogd: niet eerst nog inloggen, maar direct door naar het dashboard
+    // (of terug naar waar je in de onboarding was). Eerst wordt opgeslagen wat je al had ingevuld.
+    await finishLogin(data.user, safeNextUrl(nextQuery));
 });
 
 // Bevestigingsmail opnieuw sturen vanaf het "Check je e-mail"-scherm.
@@ -437,6 +463,13 @@ button[type="submit"],
     margin-bottom: auto;
     }
 
+/* Telefoon: wat meer ruimte boven het logo, zodat het niet tegen de bovenkant plakt. */
+@media (max-width: 767px) {
+    :global(.container) {
+    padding-top: 2.5rem;
+    }
+}
+
 @media (min-width: 768px) {
     :global(.content) {
     flex-direction: row-reverse;
@@ -480,6 +513,8 @@ button[type="submit"],
 
     .logo-desktop-register {
     display: block;
+    /* Ruimte boven het logo en "Registreer", zodat het niet tegen de bovenkant plakt. */
+    margin-top: 3rem;
     }
 }
 

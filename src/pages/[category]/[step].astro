@@ -690,8 +690,12 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
       data: { user },
     } = await supabase.auth.getUser();
 
+    // replace i.p.v. href: deze pagina komt dan niet in de geschiedenis. Anders stuurt de terugknop van de
+    // browser je steeds weer hierheen, en dus meteen weer naar de login (een lus).
+    // Na het inloggen kom je terug op deze stap (?next=).
     if (!user) {
-      window.location.href = "/onboarding/login";
+      const here = window.location.pathname + window.location.search;
+      window.location.replace(`/onboarding/login?next=${encodeURIComponent(here)}`);
     }
   }
 

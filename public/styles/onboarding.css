@@ -370,7 +370,9 @@ html {
   @media (min-width: 768px) {
     .container {
       padding: var(--size-2xl) var(--size-4xl);
-      justify-content: center;
+      /* safe: is de inhoud hoger dan het scherm (bijv. registreren op een laptop), dan begint hij
+         bovenaan en scrol je naar beneden, in plaats van dat de bovenkant buiten beeld valt. */
+      justify-content: safe center;
     }
 
     .logo-mobile {
@@ -435,7 +437,7 @@ html {
   @media (min-width: 1024px) {
     .container {
       padding: var(--size-5xl) var(--size-4xl);
-      justify-content: center;
+      justify-content: safe center; /* zie hierboven */
     }
 
     .logo-desktop {
