@@ -95,7 +95,7 @@ import { allVideos } from "../lib/videos";
   <!-- inert zolang het paneel dicht is: dan zijn de links niet bereikbaar met Tab of een schermlezer. -->
   <aside class="course-detail" id="course-detail" aria-labelledby="detail-title" inert>
       <!-- Sluitknop rechtsboven; staat als eerste in het paneel, dus met Shift+Tab vanaf de knoppen bereikbaar. -->
-      <button type="button" class="detail-close-btn" id="detail-close" aria-label="Sluit details">&#10005;</button>
+      <button type="button" class="detail-close-btn" id="detail-close" aria-label="Sluit cursusdetails">&#10005;</button>
       <div class="detail-image">
         <div class="detail-image-placeholder"></div>
       </div>
@@ -467,6 +467,9 @@ import { allVideos } from "../lib/videos";
           dialogRestart.href = href;
           dialogRestart.dataset.courseId = courseId;
           dialogReview.href = reviewHref(courseId, href);
+          const dialogTitle = courseData[courseId]?.title || "";
+          dialogReview.setAttribute("aria-label", `Bekijk je antwoorden: ${dialogTitle}`);
+          dialogRestart.setAttribute("aria-label", `Start deze cursus opnieuw: ${dialogTitle}`);
           // Zelfde modulekleur als in het detailpaneel.
           const color = courseData[courseId]?.color;
           if (color) {
@@ -514,6 +517,8 @@ import { allVideos } from "../lib/videos";
           : status === "in-progress"
             ? "Ga verder waar je gebleven was"
             : "Start deze cursus";
+      // Schermlezer: ook de naam van de cursus, zodat de link los te begrijpen is.
+      cta.setAttribute("aria-label", `${cta.textContent}: ${data.title}`);
 
       // Bij een afgeronde cursus is "Bekijk je antwoorden" de hoofdknop en wordt opnieuw starten de randknop.
       const reviewable = canReview(courseId, status);
@@ -524,6 +529,7 @@ import { allVideos } from "../lib/videos";
       const review = document.getElementById("detail-review");
       review.hidden = !reviewable;
       review.href = reviewHref(courseId, resumeHref);
+      review.setAttribute("aria-label", `Bekijk je antwoorden: ${data.title}`);
       review.style.setProperty("background-color", data.color);
       // Modulekleur voor het percentage (zie .detail-progress in de CSS).
       detail.style.setProperty("--detail-color", data.color);

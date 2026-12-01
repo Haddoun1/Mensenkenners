@@ -82,7 +82,7 @@ const {
         {
           showDashboardButton && (
             <div class="wrapper-dashboardBtn">
-              <a href="/" class="back-button">
+              <a href="/" class="back-button" aria-label="Terug naar Dashboard">
                 Dashboard
               </a>
             </div>
@@ -152,7 +152,8 @@ const {
           <div class="buttons-onboarding">
             {
               showNext && (
-                <a class="button-next" href={nextHref} data-direction="forward" data-require-login={requireLogin ? "true" : undefined}>
+                <a class="button-next" href={nextHref} data-direction="forward" data-require-login={requireLogin ? "true" : undefined}
+                  aria-label={nextLabel === "Ga verder" ? "Ga verder naar de volgende stap" : undefined}>
                   <span class="onboarding-btn">{nextLabel}</span>
                 </a>
               )
@@ -164,6 +165,7 @@ const {
                   href={backHref}
                   id="back-btn"
                   data-direction="back"
+                  aria-label="Ga terug naar de vorige stap"
                 >
                   <span class="onboarding-btn">Ga terug</span>
                 </a>
@@ -382,6 +384,7 @@ const {
       nextBtn.setAttribute("href", "/onboarding/login");
       const label = nextBtn.querySelector(".onboarding-btn");
       if (label) label.textContent = "Log in om verder te gaan";
+      nextBtn.removeAttribute("aria-label");
     }
 
     if (backBtn) {

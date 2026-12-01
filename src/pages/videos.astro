@@ -20,7 +20,7 @@ const videoCategories = videoCategoriesOf(allVideos);
 
       <main class="content-col">
         <header class="page-header">
-          <a href="/" class="back-button header-btn">Dashboard</a>
+          <a href="/" class="back-button header-btn" aria-label="Terug naar Dashboard">Dashboard</a>
         </header>
 
         <section class="card">
@@ -156,6 +156,7 @@ const videoCategories = videoCategoriesOf(allVideos);
 
   .back-button::before {
     content: "←";
+    content: "←" / ""; /* lege alt-tekst: pijl niet voorlezen (NVDA zei "linkspijl Dashboard") */
     font-size: var(--size-lg);
     transition: transform 0.2s;
     margin-top: -2px;

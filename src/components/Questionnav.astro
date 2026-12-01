@@ -24,7 +24,7 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
 <button
   class="hamburger-btn"
   id="qnav-hamburger-btn"
-  aria-label={`Vragen, ${currentStep} van ${totalSteps}`}
+  aria-label={`Vragenoverzicht, vraag ${currentStep} van ${totalSteps}`}
   aria-expanded="false"
   aria-controls="qnav-panel"
   style={`--color-accent: ${accentColor}`}
@@ -37,14 +37,14 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
 <div class="qnav-overlay" id="qnav-overlay"></div>
 
 <!-- Slide-in nav panel. inert zolang het dicht is: dan kun je er niet in tabben en leest een schermlezer het niet voor. -->
-<nav class="qnav-panel" id="qnav-panel" aria-label="Vragennavigatie" style={`--color-accent: ${accentColor}`} inert>
+<nav class="qnav-panel" id="qnav-panel" aria-label="Vragenoverzicht" style={`--color-accent: ${accentColor}`} inert>
   <div class="qnav-header">
     <div class="qnav-heading">
       <span class="qnav-title">{category}</span>
       <!-- Wordt door het script gevuld, bijvoorbeeld "3 van 9 gedaan". -->
       <span class="qnav-done-count" id="qnav-done-count" hidden></span>
     </div>
-    <button class="qnav-close-btn" id="qnav-close-btn" aria-label="Sluit vragennavigatie">&#10005;</button>
+    <button class="qnav-close-btn" id="qnav-close-btn" aria-label="Sluit vragenoverzicht">&#10005;</button>
   </div>
   <ul class="qnav-list" data-category={categorySlug}>
     {categoryItems.map((navItem, idx) => (
@@ -54,7 +54,8 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
           class={idx + 1 === currentStep ? "active" : ""}
           aria-current={idx + 1 === currentStep ? "page" : undefined}
         >
-          <span class="qnav-step-num">{idx + 1}</span>
+          {/* Voorgelezen als "Vraag 3: titel (gedaan)". */}
+          <span class="qnav-step-num"><span class="visually-hidden">Vraag </span>{idx + 1}<span class="visually-hidden">:</span></span>
           <span class="qnav-step-title">
             {navItem.title || navItem.question || `Stap ${idx + 1}`}
           </span>

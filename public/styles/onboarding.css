@@ -187,6 +187,7 @@ html {
 
     &&::before {
       content: "←";
+      content: "←" / ""; /* lege alt-tekst: pijl niet voorlezen (NVDA zei "linkspijl Dashboard") */
       display: inline-block;
       font-size: var(--size-lg);
       margin-top: -2px;
