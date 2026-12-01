@@ -21,16 +21,18 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
 ---
 
 <!-- Hamburger button -->
+<!-- Geen aria-label: NVDA leest in bladermodus dan toch de zichtbare stukjes los ("6", dan "/9").
+     De zichtbare "6/9" is aria-hidden; de verborgen tekst is wat de schermlezer in één keer voorleest. -->
 <button
   class="hamburger-btn"
   id="qnav-hamburger-btn"
-  aria-label={`Vragenoverzicht, vraag ${currentStep} van ${totalSteps}`}
   aria-expanded="false"
   aria-controls="qnav-panel"
   style={`--color-accent: ${accentColor}`}
 >
   <img class="table-of-contents-icon" src="/images/table-of-contents.svg" alt="">
-  {currentStep}<span class="step-total">/{totalSteps}</span>
+  <span class="step-count" aria-hidden="true">{currentStep}<span class="step-total">/{totalSteps}</span></span>
+  <span class="visually-hidden">Vragenoverzicht, vraag {currentStep} van {totalSteps}</span>
 </button>
 
 <!-- Overlay -->
@@ -54,16 +56,18 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
           class={idx + 1 === currentStep ? "active" : ""}
           aria-current={idx + 1 === currentStep ? "page" : undefined}
         >
-          {/* Voorgelezen als "Vraag 3: titel (gedaan)". */}
-          <span class="qnav-step-num"><span class="visually-hidden">Vraag </span>{idx + 1}<span class="visually-hidden">:</span></span>
-          <span class="qnav-step-title">
+          {/* Zichtbaar: nummer, titel en vinkje als losse blokjes. NVDA las die in bladermodus één voor één
+              (eerst "1", dan pas de titel). Daarom zijn ze aria-hidden en leest de schermlezer de verborgen
+              tekst eronder in één keer: "Vraag 3: titel (gedaan)". */}
+          <span class="qnav-step-num" aria-hidden="true">{idx + 1}</span>
+          <span class="qnav-step-title" aria-hidden="true">
             {navItem.title || navItem.question || `Stap ${idx + 1}`}
           </span>
           <!-- Gedaan (vinkje) of nog niet gedaan (leeg rondje); wordt door het script gezet. -->
-          <span class="qnav-status" data-status hidden>
-            <span class="qnav-status-icon" aria-hidden="true"></span>
-            <span class="visually-hidden" data-status-text></span>
+          <span class="qnav-status" data-status aria-hidden="true" hidden>
+            <span class="qnav-status-icon"></span>
           </span>
+          <span class="visually-hidden">Vraag {idx + 1}: {navItem.title || navItem.question || `Stap ${idx + 1}`}<span data-status-text></span></span>
         </a>
       </li>
     ))}
@@ -137,7 +141,7 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
       const status = item.querySelector<HTMLElement>("[data-status]");
       const text = item.querySelector<HTMLElement>("[data-status-text]");
       if (status) status.hidden = false;
-      if (text) text.textContent = isDone ? "(gedaan)" : "(nog niet gedaan)";
+      if (text) text.textContent = isDone ? " (gedaan)" : " (nog niet gedaan)";
     });
 
     const count = document.getElementById("qnav-done-count");

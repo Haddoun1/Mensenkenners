@@ -508,10 +508,13 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 
               {item.input_type === "matching" && (
                 <div class="matching-block" data-matching data-question-id={item.id}>
+                  {/* Uitleg voor de schermlezer bij elke dropdown (zie het script "Matchingvragen"). */}
+                  <p class="sr-only" id={`${item.id}-keys`}>Open de lijst met Enter of spatie. Met pijltje omlaag ga je verder.</p>
                   <div class="matching-grid">
                     {(item.pairs || []).map((pair, index) => (
                       <div class="matching-row">
-                        <div class="matching-prompt">
+                        {/* tabindex -1: pijltje omhoog vanuit de dropdown zet de focus hierop. */}
+                        <div class="matching-prompt" tabindex="-1">
                           <span class="option-key">{index + 1}</span>
                           <span id={`${item.id}-prompt-${index}`}>{pair.prompt}</span>
                         </div>
@@ -522,10 +525,14 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
                           <select
                             class="matching-select"
                             name={`${item.id}-${index}`}
-                            aria-labelledby={`${item.id}-prompt-${index}`}                            required={item.required}
+                            aria-labelledby={`${item.id}-prompt-${index}`}
+                            aria-describedby={`${item.id}-keys`}
+                            required={item.required}
                             data-correct-answer={pair.answer}
                           >
-                            <option value="">Kies een antwoord</option>
+                            {/* Geen "Kies een antwoord"-optie: die telde de schermlezer mee ("2 van 4" bij het eerste
+                                echte antwoord), ook als hij verborgen was. Het script zet de dropdown op "niets gekozen";
+                                de tekst "Kies een antwoord" staat in het zichtbare vak hierboven. */}
                             {shuffledMatchingAnswers.map((answer) => (
                               <option value={answer}>{answer}</option>
                             ))}
@@ -1132,29 +1139,63 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
   const matchingBlock = document.querySelector("[data-matching]");
   if (matchingBlock) {
     const matchingSelects = [...matchingBlock.querySelectorAll(".matching-select")];
+    // Nog niets gekozen (de browser kiest anders automatisch het eerste antwoord). Bewaarde antwoorden
+    // worden later teruggezet bij "Antwoorden bewaren".
+    matchingSelects.forEach((select) => { select.selectedIndex = -1; });
     updateMatchingOptions = () => {
-      matchingSelects.forEach((select) => {
-        const takenElsewhere = new Set(
-          matchingSelects.filter((other) => other !== select && other.value).map((other) => other.value),
-        );
+      // Wat er nu gekozen is, vóór we iets aanpassen. Een optie uitschakelen in een dropdown waar nog niets
+      // gekozen is, laat de browser anders zelf het eerste beschikbare antwoord kiezen.
+      const chosen = matchingSelects.map((select) => select.value);
+
+      matchingSelects.forEach((select, index) => {
+        const takenElsewhere = new Set(chosen.filter((value, i) => i !== index && value));
         // Alleen aanpassen wat echt verandert. Steeds opnieuw schrijven bouwt de lijst opnieuw op
         // terwijl iemand er met de pijltjes doorheen gaat; NVDA raakte dan zijn plek kwijt en je zat vast in de lijst.
         [...select.options].forEach((option) => {
-          if (!option.value) return;
           const taken = takenElsewhere.has(option.value);
           const label = taken ? `${option.value} (al gekozen)` : option.value;
           if (option.disabled !== taken) option.disabled = taken;
           if (option.textContent !== label) option.textContent = label;
         });
+      });
+
+      matchingSelects.forEach((select, index) => {
+        // Keuze terugzetten als de browser hem net zelf heeft veranderd.
+        if (select.value !== chosen[index]) {
+          if (chosen[index]) select.value = chosen[index];
+          else select.selectedIndex = -1;
+        }
         const text = select.parentElement.querySelector(".matching-choice-text");
         if (text) {
-          const shown = select.selectedOptions[0]?.textContent || "Kies een antwoord";
+          const shown = select.value ? select.value : "Kies een antwoord";
           if (text.textContent !== shown) text.textContent = shown;
           text.classList.toggle("matching-choice-text--empty", !select.value);
         }
       });
     };
     matchingSelects.forEach((select) => select.addEventListener("change", updateMatchingOptions));
+
+    // Pijltjes op een dichte dropdown: niet een ander antwoord kiezen, maar de lijst verlaten.
+    // Anders blijft een schermlezer (NVDA) in de dropdown hangen: elk pijltje kiest dan het volgende antwoord.
+    // Kiezen gaat via de geopende lijst (Enter, spatie of Alt+pijltje omlaag); daar werken de pijltjes gewoon.
+    // Omlaag: naar de volgende situatie, of na de laatste naar "Check antwoord". Omhoog: naar de eigen situatie.
+    matchingSelects.forEach((select, index) => {
+      select.addEventListener("keydown", (event) => {
+        // Enter opent de lijst (zoals de uitleg zegt); niet elke browser doet dat zelf bij een dropdown.
+        if (event.key === "Enter" && typeof select.showPicker === "function") {
+          event.preventDefault();
+          try { select.showPicker(); } catch { /* lijst kan nu niet open; spatie werkt nog wel */ }
+          return;
+        }
+        if (event.altKey || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
+        event.preventDefault();
+        const target =
+          event.key === "ArrowUp"
+            ? select.closest(".matching-row")?.querySelector(".matching-prompt")
+            : matchingSelects[index + 1]?.closest(".matching-row")?.querySelector(".matching-prompt") || checkAnswerBtn;
+        target?.focus();
+      });
+    });
     updateMatchingOptions();
   }
 
@@ -2087,6 +2128,12 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     grid-template-columns: 1fr 1.2fr;
     gap: 1rem;
     align-items: center;
+  }
+
+  /* Zichtbare focus als je met pijltje omhoog/omlaag vanuit een dropdown hier komt. */
+  .matching-prompt:focus-visible {
+    outline: 3px solid var(--color-text);
+    outline-offset: 2px;
   }
 
   .matching-prompt {
