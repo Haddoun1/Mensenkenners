@@ -498,8 +498,10 @@ svg {
   display: none;
 }
 
+/* Na de "/" staat wat een schermlezer voorleest in plaats van het teken. */
 .password-rules li::before {
   content: "✗";
+  content: "✗" / "nog niet: ";
   display: inline-block;
   width: 1.1em;
   color: var(--color-error-text);
@@ -511,6 +513,7 @@ svg {
 
 .password-rules li.is-met::before {
   content: "✓";
+  content: "✓" / "in orde: ";
   color: var(--color-success-text);
 }
 

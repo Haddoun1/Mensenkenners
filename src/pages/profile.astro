@@ -87,7 +87,7 @@ import MainLayout from "../layouts/Layout.astro";
 <script>
   // @ts-nocheck
   import { supabase, authHeaders } from "../lib/supabase";
-  import { attachPasswordRules, isStrongPassword } from "../lib/passwordRules";
+  import { attachPasswordRules, isStrongPassword, passwordProblem } from "../lib/passwordRules";
   import { courses, totals, categoryToCourseId, countsForProgress } from "../data/courses.js";
 
   const {
@@ -208,7 +208,7 @@ import MainLayout from "../layouts/Layout.astro";
     const confirmPassword = document.getElementById("confirm-password").value;
 
     if (!isStrongPassword(newPassword)) {
-      showMessage(passwordMessage, "Je nieuwe wachtwoord voldoet nog niet aan alle eisen.", true);
+      showMessage(passwordMessage, passwordProblem(newPassword, "Je nieuwe wachtwoord"), true);
       return;
     }
 
