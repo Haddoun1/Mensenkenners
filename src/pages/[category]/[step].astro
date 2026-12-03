@@ -1079,6 +1079,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 
       nextBtn?.addEventListener("click", () => {
         scenarioEl.hidden = true;
+        // De uitleg boven de opdracht ("Je krijgt hieronder 3 situaties te zien …") hoort alleen bij de eerste situatie.
+        document.querySelectorAll(".card > p.card-body").forEach((paragraph) => { paragraph.hidden = true; });
         const nextScenario = scenarioEls[index + 1];
         nextScenario.hidden = false;
         nextScenario.querySelector(".scenario-option")?.focus();

@@ -189,8 +189,7 @@
       "type": "question",
       "section": "module_2_perspectief_inlevingsvermogen",
       "title": "Aanname of vraag?",
-      "text": "Weten of je wel of juist niet hulp moet aanbieden, is voor veel mensen lastig. Hoe ga jij hiermee om?",
-      "question": "Je krijgt hieronder 3 situaties te zien, kies bij elk wat jij zou doen.",
+      "text": "Weten of je wel of juist niet hulp moet aanbieden, is voor veel mensen lastig. Hoe ga jij hiermee om? Je krijgt hieronder 3 situaties te zien, kies bij elk wat jij zou doen.",
       "scenario_label": "Situatie",
       "input_type": "scenarios",
       "required": true,
@@ -682,11 +681,6 @@
         },
         {
           "category": "Fysieke toegankelijkheid",
-          "title": "NOS Stories op TikTok",
-          "url": "https://www.tiktok.com/@nosstories/video/7400322703544159521"
-        },
-        {
-          "category": "Fysieke toegankelijkheid",
           "title": "De scootmobiel",
           "url": "https://vimeo.com/reviews/cc07abb6-20d0-4d53-9768-7278306dcb9a/videos/1238261521"
         },
@@ -734,11 +728,6 @@
           "category": "Spraakbeperking",
           "title": "Rebecca stottert en is blij met Wereldstotterdag",
           "url": "https://www.youtube.com/watch?v=en5QMeLhceA"
-        },
-        {
-          "category": "Niet zichtbare beperking",
-          "title": "NPO Radio 1 op Facebook",
-          "url": "https://www.facebook.com/NPORadio1/videos/142451667795483/"
         },
         {
           "category": "Niet zichtbare beperking",
