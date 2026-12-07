@@ -8,7 +8,6 @@ import AccessibilitySimulator from "../../components/Accessibilitysimulator.astr
 import QuestionNav from "../../components/Questionnav.astro";
 import BottomNav from "../../components/BottomNav.astro";
 import BaseHead from '../../components/BaseHead.astro';
-import FixedThemeToggle from '../../components/FixedThemeToggle.astro';
 import { toEmbedUrl, prepareVideos, videoCategoriesOf } from "../../lib/videos";
 
 function getStepPaths() {
@@ -155,12 +154,15 @@ if (matchingAnswers.length > 1) {
 // Bepaalt naar welke module de gebruiker gaat na een eindscherm.
 
 let nextSectionUrl = null;
+// Naam van het volgende deel voor de schermlezer ("Volgend deel: Module 2").
+let nextSectionName = "";
 
 if (item.id?.endsWith("_submit")) {
   if (item.id === "intro_submit") nextSectionUrl = "/module-1/1";
   if (item.id === "m1_submit") nextSectionUrl = "/module-2/1";
   if (item.id === "m2_submit") nextSectionUrl = "/module-3/1";
   if (item.id === "m3_submit") nextSectionUrl = "/module-4/1";
+  if (nextSectionUrl) nextSectionName = `Module ${nextSectionUrl.split("/")[1].replace("module-", "")}`;
 }
 
 // Koppelt elke module aan een accentkleur.
@@ -177,13 +179,12 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 ---
 <html lang="nl">
   <head>
-    <BaseHead title={category} />
+    <!-- Per stap een eigen titel, zodat een schermlezer meldt waar je bent. -->
+    <BaseHead title={`${item.title || item.question || category} – ${category}, stap ${currentStep} van ${totalSteps}`} />
   </head>
   <body>
-    <FixedThemeToggle />
-
     <!-- Toegankelijkheidssimulator voor ervaringsopdrachten. -->
-    <AccessibilitySimulator />
+    <AccessibilitySimulator accentColor={accentColor} />
 
     <!-- Hoofdlayout van de cursuspagina. -->
     <div class="page-shell" style={`--color-accent: ${accentColor}`}>
@@ -200,7 +201,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 
       <!-- Bovenste navigatie met dashboardlink, stappenmenu en simulator. -->
         <header class="page-header">
-          <a href="/" class="back-button header-btn">Dashboard</a>
+          <a href="/" class="back-button header-btn" aria-label="Terug naar Dashboard">Dashboard</a>
 
           <QuestionNav
             category={category}
@@ -211,11 +212,13 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
             accentColor={accentColor}
           />
 
+          <!-- De simulator is een visuele ervaring en werkt niet met een schermlezer. Daarom verborgen voor
+               schermlezers (aria-hidden) en niet bereikbaar met Tab (tabindex -1); met de muis werkt hij gewoon. -->
           <button
             class="setting-btn header-btn"
             id="settingBtn"
-            aria-expanded="false"
-            aria-controls="settingPanel"
+            aria-hidden="true"
+            tabindex="-1"
           >
             <img class="accessibility-icon" src="/images/accessibility.svg" alt="">
             Simulator
@@ -279,7 +282,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
                 </div>
               )}
 
-              <div class="carousel-track" data-carousel-track>
+              <!-- tabindex: het spoor kan scrollen, dus moet het ook met het toetsenbord bereikbaar zijn. -->
+              <div class="carousel-track" data-carousel-track tabindex="0" role="region" aria-label="Video's">
                 {carouselVideos.map((video) => (
                   <figure
                     class="carousel-slide"
@@ -319,9 +323,9 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
               </div>
 
               <div class="carousel-controls">
-                <button type="button" class="carousel-btn" data-carousel-prev aria-label="Vorige video">‹</button>
+                <button type="button" class="carousel-btn" data-carousel-prev aria-label="Vorige video"><span aria-hidden="true">‹</span></button>
                 <span class="carousel-counter" data-carousel-counter aria-live="polite">1 / {carouselVideos.length}</span>
-                <button type="button" class="carousel-btn" data-carousel-next aria-label="Volgende video">›</button>
+                <button type="button" class="carousel-btn" data-carousel-next aria-label="Volgende video"><span aria-hidden="true">›</span></button>
               </div>
             </div>
           )}
@@ -330,7 +334,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
           {item.type === "question" && (
             <div class="question-block">
               {item.question && (
-                <h2 class:list={["question-text", { "question-text--plain": item.text }]}>{item.question}</h2>
+                <h2 id="question-title" class:list={["question-text", { "question-text--plain": item.text }]}>{item.question}</h2>
               )}
               {item.description && <p class="card-body">{item.description}</p>}
               {/* Korte melding bij de vraag, bijvoorbeeld wie het antwoord kan lezen ("note" in de JSON). */}
@@ -351,7 +355,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
               )}
 
               {item.input_type === "single_choice" && (
-                <ul class="options-list" role="radiogroup">
+                <div role="radiogroup" aria-labelledby="question-title"><ul class="options-list">
                   {options.map((option, index) => {
                     const text = typeof option === "string" ? option : option.text;
                     const feedback = typeof option === "object" ? option.feedback || option.explanation || "" : "";
@@ -372,15 +376,15 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
                       </li>
                     );
                   })}
-                </ul>
+                </ul></div>
               )}
 
               {/* Multiple-choicevraag. */}
 
               {item.input_type === "multiple_choice" && (
                 <div data-multiple-choice data-max-selections={maxSelections} data-min-selections={minSelections}>
-                  <p class="mc-hint">Selecteer maximaal {maxSelections} opties</p>
-                  <ul class="options-list" role="group">
+                  <p class="mc-hint" id="mc-hint">Selecteer maximaal {maxSelections} opties</p>
+                  <div role="group" aria-labelledby="question-title mc-hint"><ul class="options-list">
                   {options.map((option, index) => {
                     const text = typeof option === "string" ? option : option.text;
                     const feedback = typeof option === "object" ? option.feedback || option.explanation || "" : "";
@@ -402,7 +406,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
                         </li>
                       );
                     })}
-                  </ul>
+                  </ul></div>
                   <div class="mc-error" role="alert" aria-live="polite" id="mc-error" hidden>
                     Je kunt maximaal {maxSelections} opties selecteren.
                   </div>
@@ -504,24 +508,36 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 
               {item.input_type === "matching" && (
                 <div class="matching-block" data-matching data-question-id={item.id}>
+                  {/* Uitleg voor de schermlezer bij elke dropdown (zie het script "Matchingvragen"). */}
+                  <p class="sr-only" id={`${item.id}-keys`}>Open de lijst met Enter of spatie. Met pijltje omlaag ga je verder.</p>
                   <div class="matching-grid">
                     {(item.pairs || []).map((pair, index) => (
                       <div class="matching-row">
-                        <div class="matching-prompt">
+                        {/* tabindex -1: pijltje omhoog vanuit de dropdown zet de focus hierop. */}
+                        <div class="matching-prompt" tabindex="-1">
                           <span class="option-key">{index + 1}</span>
-                          <span>{pair.prompt}</span>
+                          <span id={`${item.id}-prompt-${index}`}>{pair.prompt}</span>
                         </div>
-                        <select
-                          class="matching-select"
-                          name={`${item.id}-${index}`}
-                          required={item.required}
-                          data-correct-answer={pair.answer}
-                        >
-                          <option value="">Kies een antwoord</option>
-                          {shuffledMatchingAnswers.map((answer) => (
-                            <option value={answer}>{answer}</option>
-                          ))}
-                        </select>
+                        {/* Een dropdown toont maar één regel. Het vak eronder laat het gekozen antwoord
+                            volledig zien (meerdere regels); de echte dropdown ligt er onzichtbaar bovenop. */}
+                        <div class="matching-choice">
+                          <span class="matching-choice-text" aria-hidden="true">Kies een antwoord</span>
+                          <select
+                            class="matching-select"
+                            name={`${item.id}-${index}`}
+                            aria-labelledby={`${item.id}-prompt-${index}`}
+                            aria-describedby={`${item.id}-keys`}
+                            required={item.required}
+                            data-correct-answer={pair.answer}
+                          >
+                            {/* Geen "Kies een antwoord"-optie: die telde de schermlezer mee ("2 van 4" bij het eerste
+                                echte antwoord), ook als hij verborgen was. Het script zet de dropdown op "niets gekozen";
+                                de tekst "Kies een antwoord" staat in het zichtbare vak hierboven. */}
+                            {shuffledMatchingAnswers.map((answer) => (
+                              <option value={answer}>{answer}</option>
+                            ))}
+                          </select>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -555,9 +571,9 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 
           {item.id?.endsWith("_submit") && (
             <div class="action-row">
-              <a href="/" class="btn btn--ghost">Dashboard</a>
+              <a href="/" class="btn btn--ghost" aria-label="Terug naar Dashboard">Dashboard</a>
               {nextSectionUrl && (
-                <a href={nextSectionUrl} class="btn btn--primary">Volgend deel</a>
+                <a href={nextSectionUrl} class="btn btn--primary" aria-label={`Volgend deel: ${nextSectionName}`}>Volgend deel</a>
               )}
             </div>
           )}
@@ -690,8 +706,12 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
       data: { user },
     } = await supabase.auth.getUser();
 
+    // replace i.p.v. href: deze pagina komt dan niet in de geschiedenis. Anders stuurt de terugknop van de
+    // browser je steeds weer hierheen, en dus meteen weer naar de login (een lus).
+    // Na het inloggen kom je terug op deze stap (?next=).
     if (!user) {
-      window.location.href = "/onboarding/login";
+      const here = window.location.pathname + window.location.search;
+      window.location.replace(`/onboarding/login?next=${encodeURIComponent(here)}`);
     }
   }
 
@@ -1059,6 +1079,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 
       nextBtn?.addEventListener("click", () => {
         scenarioEl.hidden = true;
+        // De uitleg boven de opdracht ("Je krijgt hieronder 3 situaties te zien …") hoort alleen bij de eerste situatie.
+        document.querySelectorAll(".card > p.card-body").forEach((paragraph) => { paragraph.hidden = true; });
         const nextScenario = scenarioEls[index + 1];
         nextScenario.hidden = false;
         nextScenario.querySelector(".scenario-option")?.focus();
@@ -1111,6 +1133,72 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
         }
       });
     });
+  }
+
+  // Matchingvragen: een antwoord dat al bij een andere situatie gekozen is, kan niet nog eens gekozen worden.
+  // Wordt ook aangeroepen nadat bewaarde antwoorden zijn teruggezet.
+  let updateMatchingOptions = () => {};
+  const matchingBlock = document.querySelector("[data-matching]");
+  if (matchingBlock) {
+    const matchingSelects = [...matchingBlock.querySelectorAll(".matching-select")];
+    // Nog niets gekozen (de browser kiest anders automatisch het eerste antwoord). Bewaarde antwoorden
+    // worden later teruggezet bij "Antwoorden bewaren".
+    matchingSelects.forEach((select) => { select.selectedIndex = -1; });
+    updateMatchingOptions = () => {
+      // Wat er nu gekozen is, vóór we iets aanpassen. Een optie uitschakelen in een dropdown waar nog niets
+      // gekozen is, laat de browser anders zelf het eerste beschikbare antwoord kiezen.
+      const chosen = matchingSelects.map((select) => select.value);
+
+      matchingSelects.forEach((select, index) => {
+        const takenElsewhere = new Set(chosen.filter((value, i) => i !== index && value));
+        // Alleen aanpassen wat echt verandert. Steeds opnieuw schrijven bouwt de lijst opnieuw op
+        // terwijl iemand er met de pijltjes doorheen gaat; NVDA raakte dan zijn plek kwijt en je zat vast in de lijst.
+        [...select.options].forEach((option) => {
+          const taken = takenElsewhere.has(option.value);
+          const label = taken ? `${option.value} (al gekozen)` : option.value;
+          if (option.disabled !== taken) option.disabled = taken;
+          if (option.textContent !== label) option.textContent = label;
+        });
+      });
+
+      matchingSelects.forEach((select, index) => {
+        // Keuze terugzetten als de browser hem net zelf heeft veranderd.
+        if (select.value !== chosen[index]) {
+          if (chosen[index]) select.value = chosen[index];
+          else select.selectedIndex = -1;
+        }
+        const text = select.parentElement.querySelector(".matching-choice-text");
+        if (text) {
+          const shown = select.value ? select.value : "Kies een antwoord";
+          if (text.textContent !== shown) text.textContent = shown;
+          text.classList.toggle("matching-choice-text--empty", !select.value);
+        }
+      });
+    };
+    matchingSelects.forEach((select) => select.addEventListener("change", updateMatchingOptions));
+
+    // Pijltjes op een dichte dropdown: niet een ander antwoord kiezen, maar de lijst verlaten.
+    // Anders blijft een schermlezer (NVDA) in de dropdown hangen: elk pijltje kiest dan het volgende antwoord.
+    // Kiezen gaat via de geopende lijst (Enter, spatie of Alt+pijltje omlaag); daar werken de pijltjes gewoon.
+    // Omlaag: naar de volgende situatie, of na de laatste naar "Check antwoord". Omhoog: naar de eigen situatie.
+    matchingSelects.forEach((select, index) => {
+      select.addEventListener("keydown", (event) => {
+        // Enter opent de lijst (zoals de uitleg zegt); niet elke browser doet dat zelf bij een dropdown.
+        if (event.key === "Enter" && typeof select.showPicker === "function") {
+          event.preventDefault();
+          try { select.showPicker(); } catch { /* lijst kan nu niet open; spatie werkt nog wel */ }
+          return;
+        }
+        if (event.altKey || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
+        event.preventDefault();
+        const target =
+          event.key === "ArrowUp"
+            ? select.closest(".matching-row")?.querySelector(".matching-prompt")
+            : matchingSelects[index + 1]?.closest(".matching-row")?.querySelector(".matching-prompt") || checkAnswerBtn;
+        target?.focus();
+      });
+    });
+    updateMatchingOptions();
   }
 
   // MARK: Antwoorden bewaren
@@ -1209,6 +1297,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     }
 
     updateMcCheckButton();
+    updateMatchingOptions();
 
     // Was het antwoord al nagekeken of ingestuurd? Toon dan opnieuw de feedback en zet "Volgende" vrij.
     if (saved?.checked && checkAnswerBtn) {
@@ -1340,13 +1429,15 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
   }
 
   :global(html.dark-mode) .header-btn:hover {
-    background: color-mix(in srgb, var(--color-accent) 85%, #ffffff);
+    /* Donkerder in plaats van lichter: wit op de lichter gemengde olijfkleur (module 2) was te weinig contrast. */
+    background: color-mix(in srgb, var(--color-accent) 85%, #000000);
     border-color: color-mix(in srgb, var(--color-accent) 25%, #ffffff);
   }
 
   /* Pijltje alleen op back-button */
   .back-button::before {
     content: "←";
+    content: "←" / ""; /* lege alt-tekst: pijl niet voorlezen (NVDA zei "linkspijl Dashboard") */
     font-size: var(--size-lg);
     transition: transform 0.2s;
     margin-top: -2px;
@@ -2041,6 +2132,12 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     align-items: center;
   }
 
+  /* Zichtbare focus als je met pijltje omhoog/omlaag vanuit een dropdown hier komt. */
+  .matching-prompt:focus-visible {
+    outline: 3px solid var(--color-text);
+    outline-offset: 2px;
+  }
+
   .matching-prompt {
     display: flex;
     align-items: center;
@@ -2054,20 +2151,59 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     line-height: 1.35;
   }
 
-  .matching-select {
-    width: 100%;
-    padding: 0.75rem 1rem;
+  .matching-choice {
+    position: relative;
+    display: grid;
+  }
+
+  /* Zichtbaar vak: groeit mee met het gekozen antwoord. */
+  .matching-choice-text {
+    display: block;
+    min-height: 100%;
+    padding: 0.75rem 2.75rem 0.75rem 1rem;
     font-family: var(--font-light);
     font-size: var(--size-base);
+    line-height: 1.4;
     border: 2px solid color-mix(in srgb, var(--color-text) 15%, transparent);
     border-radius: 10px;
     background: var(--module-card-background);
     color: var(--color-text);
-    outline: none;
+    overflow-wrap: anywhere;
   }
 
-  .matching-select:hover { border-color: color-mix(in srgb, var(--color-text) 30%, transparent); }
-  .matching-select:focus {
+  /* Pijltje rechts, zoals bij een gewone dropdown. */
+  .matching-choice::after {
+    content: "";
+    position: absolute;
+    right: 1.1rem;
+    top: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 2px solid var(--color-text);
+    border-bottom: 2px solid var(--color-text);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  .matching-choice-text--empty { color: var(--color-text-muted); }
+  :global(html.dark-mode) .matching-choice-text--empty { color: var(--color-text); } /* grijs was te weinig contrast op het groene vlak */
+
+  /* De echte dropdown: onzichtbaar over het hele vak, zodat klikken, toetsenbord en schermlezer werken. */
+  .matching-select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    font-size: var(--size-base);
+  }
+
+  .matching-select:disabled { cursor: default; }
+
+  .matching-choice:hover .matching-choice-text { border-color: color-mix(in srgb, var(--color-text) 30%, transparent); }
+  .matching-choice:has(.matching-select:focus-visible) .matching-choice-text,
+  .matching-choice:has(.matching-select:focus) .matching-choice-text {
     border-color: var(--color-accent);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 30%, transparent);
   }
@@ -2265,7 +2401,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
   }
 
   .matching-prompt.matching-prompt--correct,
-  .matching-select.matching-select--correct {
+  .matching-choice:has(.matching-select--correct) .matching-choice-text {
     border-color: #2fbf7f !important;
     background: var(--module-right-correct) !important;
     color: var(--color-text);
@@ -2273,7 +2409,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
   }
 
   .matching-prompt.matching-prompt--incorrect,
-  .matching-select.matching-select--incorrect {
+  .matching-choice:has(.matching-select--incorrect) .matching-choice-text {
     border-color: var(--color-neutral-border) !important;
     background: var(--color-neutral-bg) !important;
     color: var(--color-neutral-text);
@@ -2284,6 +2420,12 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
   .matching-select option {
     background-color: var(--select-dropdown);
     color: var(--color-text);
+  }
+
+  /* Al bij een andere situatie gekozen: grijs en schuin, zodat duidelijk is dat het niet meer kan. */
+  .matching-select option:disabled {
+    color: color-mix(in srgb, var(--color-text) 45%, var(--select-dropdown));
+    font-style: italic;
   }
 
   :global(html.dark-mode) .matching-select {
@@ -2330,11 +2472,18 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     border: 1.5px solid color-mix(in srgb, var(--color-text) 15%, transparent);
   }
 
+  /* Hover: lichter vlak met donkere tekst. Wit op een donkerder gemengde lichte modulekleur
+     (geel, roze, mintgroen) haalde het contrast niet. In dark mode juist donkerder met witte tekst. */
   .btn--primary:hover {
-    background: color-mix(in srgb, var(--color-accent) 70%, black);
-    color: white;
+    background: color-mix(in srgb, var(--color-accent) 75%, white);
+    color: var(--color-text);
     box-shadow: 0 4px 14px color-mix(in srgb, var(--color-accent) 50%, transparent);
     transform: translateY(-1px);
+  }
+
+  :global(html.dark-mode) .btn--primary:hover {
+    background: color-mix(in srgb, var(--color-accent) 70%, black);
+    color: white;
   }
 
   /* Uitgeschakelde knop, bijvoorbeeld "Check antwoord" zolang er te weinig is aangevinkt. */

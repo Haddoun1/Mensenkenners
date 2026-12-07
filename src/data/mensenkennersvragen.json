@@ -95,7 +95,7 @@
       "section": "module_1_inclusief_contact",
       "title": "Gedrag en effect",
       "text": "Jouw gedrag heeft invloed op de persoon met wie je in contact bent. Deze oefening vraagt je om stil te staan bij het effect dat je kunt hebben in een gesprek met iemand met een auditieve beperking.",
-      "question": "Matching oefening: koppel gedrag aan het effect dat je denkt dat het gedrag heeft.",
+      "question": "Matching oefening: koppel gedrag aan het effect dat je denkt dat het gedrag heeft. Elk effect kun je maar één keer kiezen.",
       "input_type": "matching",
       "required": true,
       "pairs": [
@@ -120,7 +120,7 @@
       "section": "module_1_inclusief_contact",
       "title": "Situatie en reactie",
       "text": "Je weet niet altijd wat iemand nodig heeft als een gesprek anders verloopt dan je gewend bent. Je weet ook niet altijd wat voor beperking iemand heeft, en dat is ook niet altijd belangrijk voor het gesprek. Probeer te bedenken hoe je gepast op de volgende situaties reageert.",
-      "question": "Matching oefening nu met voorbeelden uit de praktijk: bijeenkomst, activiteit, harder praten vs. rustig herhalen.",
+      "question": "Matching oefening nu met voorbeelden uit de praktijk: bijeenkomst, activiteit, harder praten vs. rustig herhalen. Elke reactie kun je maar één keer kiezen.",
       "input_type": "matching",
       "required": true,
       "pairs": [
@@ -189,8 +189,7 @@
       "type": "question",
       "section": "module_2_perspectief_inlevingsvermogen",
       "title": "Aanname of vraag?",
-      "text": "Weten of je wel of juist niet hulp moet aanbieden, is voor veel mensen lastig. Hoe ga jij hiermee om?",
-      "question": "Je krijgt hieronder 3 situaties te zien, kies bij elk wat jij zou doen.",
+      "text": "Weten of je wel of juist niet hulp moet aanbieden, is voor veel mensen lastig. Hoe ga jij hiermee om? Je krijgt hieronder 3 situaties te zien, kies bij elk wat jij zou doen.",
       "scenario_label": "Situatie",
       "input_type": "scenarios",
       "required": true,
@@ -238,7 +237,7 @@
       "section": "module_2_perspectief_inlevingsvermogen",
       "title": "Kleine keuzes, groot verschil",
       "text": "Hieronder staan enkele uitgangspunten voor de omgang met iemand met een beperking.",
-      "question": "Koppel deze principes aan hoe dit eruitziet in de praktijk.",
+      "question": "Koppel deze principes aan hoe dit eruitziet in de praktijk. Elk voorbeeld kun je maar één keer kiezen.",
       "input_type": "matching",
       "required": true,
       "pairs": [
@@ -390,7 +389,7 @@
       "type": "question",
       "section": "module_3_toegankelijkheid_werkplek",
       "title": "Toegankelijkheidsinformatie geven",
-      "question": "Koppel de vraag van een bezoeker aan de informatie die je zou moeten kunnen geven.",
+      "question": "Koppel de vraag van een bezoeker aan de informatie die je zou moeten kunnen geven. Elk antwoord kun je maar één keer kiezen.",
       "input_type": "matching",
       "required": true,
       "pairs": [
@@ -682,11 +681,6 @@
         },
         {
           "category": "Fysieke toegankelijkheid",
-          "title": "NOS Stories op TikTok",
-          "url": "https://www.tiktok.com/@nosstories/video/7400322703544159521"
-        },
-        {
-          "category": "Fysieke toegankelijkheid",
           "title": "De scootmobiel",
           "url": "https://vimeo.com/reviews/cc07abb6-20d0-4d53-9768-7278306dcb9a/videos/1238261521"
         },
@@ -734,11 +728,6 @@
           "category": "Spraakbeperking",
           "title": "Rebecca stottert en is blij met Wereldstotterdag",
           "url": "https://www.youtube.com/watch?v=en5QMeLhceA"
-        },
-        {
-          "category": "Niet zichtbare beperking",
-          "title": "NPO Radio 1 op Facebook",
-          "url": "https://www.facebook.com/NPORadio1/videos/142451667795483/"
         },
         {
           "category": "Niet zichtbare beperking",

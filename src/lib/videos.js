@@ -14,14 +14,15 @@ export const toEmbedUrl = (url) => {
   // De eindtijd bewaakt limitVideoEnds() (src/lib/videoLimit.js), niet YouTube zelf: met YouTube's eigen
   // end-parameter springt de video naar 0:00 als iemand voorbij het einde klikt.
   // enablejsapi=1 laat de site de speler volgen; #einde=… is alleen voor ons script (YouTube negeert het).
-  const endParam = end ? `?enablejsapi=1#einde=${end}` : "";
+  // cc_load_policy=0: ondertiteling staat niet vanzelf aan (en limitVideoEnds in videoLimit.js zet ze bij het afspelen uit).
+  const playerParams = `?cc_load_policy=0&enablejsapi=1${end ? `#einde=${end}` : ""}`;
   if (url?.includes("youtube.com/watch?v=")) {
     const id = url.split("v=")[1]?.split("&")[0];
-    return `https://www.youtube.com/embed/${id}${endParam}`;
+    return `https://www.youtube.com/embed/${id}${playerParams}`;
   }
   if (url?.includes("youtu.be/")) {
     const id = url.split("youtu.be/")[1]?.split("?")[0];
-    return `https://www.youtube.com/embed/${id}${endParam}`;
+    return `https://www.youtube.com/embed/${id}${playerParams}`;
   }
   return url;
 };

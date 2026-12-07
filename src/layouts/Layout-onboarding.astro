@@ -2,7 +2,6 @@
 // @ts-nocheck
 import { ClientRouter } from "astro:transitions";
 import BaseHead from '../components/BaseHead.astro';
-import FixedThemeToggle from '../components/FixedThemeToggle.astro';
 import OnboardingImage from '../components/OnboardingImage.astro';
 import ThemeLogo from '../components/ThemeLogo.astro';
 
@@ -74,7 +73,6 @@ const {
   </head>
 
   <body>
-    <FixedThemeToggle />
     <main
       class={`container ${variant}`}
       data-step-id={stepId}
@@ -84,7 +82,7 @@ const {
         {
           showDashboardButton && (
             <div class="wrapper-dashboardBtn">
-              <a href="/" class="back-button">
+              <a href="/" class="back-button" aria-label="Terug naar Dashboard">
                 Dashboard
               </a>
             </div>
@@ -141,9 +139,11 @@ const {
               )
             }
             <div class="questionnaire">
-              <h1>{headingText}</h1>
+              {/* Geen lege kop: die leest een schermlezer voor als "kop 1" zonder tekst.
+                  Pagina's zonder headingText (login, registreren) hebben hun eigen kop in het formulier. */}
+              {headingText && <h1>{headingText}</h1>}
               {/* Een lege regel (\n\n) in de bodyText wordt een nieuwe alinea met witregel ertussen. */}
-              {String(bodyText).split(/\n\s*\n/).map((paragraph) => <p>{paragraph}</p>)}
+              {String(bodyText).split(/\n\s*\n/).filter((paragraph) => paragraph.trim()).map((paragraph) => <p>{paragraph}</p>)}
             </div>
           </div>
 
@@ -152,7 +152,8 @@ const {
           <div class="buttons-onboarding">
             {
               showNext && (
-                <a class="button-next" href={nextHref} data-direction="forward" data-require-login={requireLogin ? "true" : undefined}>
+                <a class="button-next" href={nextHref} data-direction="forward" data-require-login={requireLogin ? "true" : undefined}
+                  aria-label={nextLabel === "Ga verder" ? "Ga verder naar de volgende stap" : undefined}>
                   <span class="onboarding-btn">{nextLabel}</span>
                 </a>
               )
@@ -164,6 +165,7 @@ const {
                   href={backHref}
                   id="back-btn"
                   data-direction="back"
+                  aria-label="Ga terug naar de vorige stap"
                 >
                   <span class="onboarding-btn">Ga terug</span>
                 </a>
@@ -382,6 +384,7 @@ const {
       nextBtn.setAttribute("href", "/onboarding/login");
       const label = nextBtn.querySelector(".onboarding-btn");
       if (label) label.textContent = "Log in om verder te gaan";
+      nextBtn.removeAttribute("aria-label");
     }
 
     if (backBtn) {

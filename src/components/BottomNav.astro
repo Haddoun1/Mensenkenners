@@ -8,21 +8,25 @@ interface Props {
 const { previousPage, nextPage, category } = Astro.props;
 ---
 
-<nav class="bottom-nav" aria-label="Vorige en volgende vraag">
+{/* Gewone div i.p.v. <nav>: anders meldt NVDA bij elke vraag "navigatie oriëntatiepunt, Vorige en volgende vraag".
+    De knoppen zelf ("Vorige", "Volgende") zeggen al genoeg. Een grijze knop zonder vorige/volgende vraag is
+    aria-hidden: alleen zichtbaar, voor de schermlezer is er niets te doen. */}
+<div class="bottom-nav">
   {previousPage ? (
-    <a class="nav-btn nav-btn--prev" href={previousPage}> Vorige</a>
+    <a class="nav-btn nav-btn--prev" href={previousPage} aria-label="Terug naar vorige vraag"> Vorige</a>
   ) : (
-    <span class="nav-btn nav-btn--disabled" aria-disabled="true"> Vorige</span>
+    <span class="nav-btn nav-btn--disabled" aria-hidden="true"> Vorige</span>
   )}
 
-  {category && <p class="nav-category">{category}</p>}
+  {/* aria-hidden: de modulenaam staat al in de paginatitel en de kop; niet nog eens voorlezen. */}
+  {category && <p class="nav-category" aria-hidden="true">{category}</p>}
 
   {nextPage ? (
-    <a class="nav-btn nav-btn--next" href={nextPage} id="nav-next">Volgende </a>
+    <a class="nav-btn nav-btn--next" href={nextPage} id="nav-next" aria-label="Verder naar volgende vraag">Volgende </a>
   ) : (
-    <span class="nav-btn nav-btn--disabled" aria-disabled="true">Volgende </span>
+    <span class="nav-btn nav-btn--disabled" aria-hidden="true">Volgende </span>
   )}
-</nav>
+</div>
 
 <style>
   .bottom-nav {
@@ -74,11 +78,17 @@ const { previousPage, nextPage, category } = Astro.props;
     border: 1.5px solid rgba(0, 0, 0, 0.12);
   }
 
+  /* Hover: lichter vlak met donkere tekst (wit op de lichte modulekleuren had te weinig contrast). */
   .nav-btn:hover {
-    background: color-mix(in srgb, var(--color-accent) 70%, black);
-    color: white;
+    background: color-mix(in srgb, var(--color-accent) 75%, white);
+    color: var(--color-text);
     transform: translateY(-1px);
     box-shadow: 0 4px 14px color-mix(in srgb, var(--color-accent) 50%, transparent);
+  }
+
+  :global(html.dark-mode) .nav-btn:hover {
+    background: color-mix(in srgb, var(--color-accent) 70%, black);
+    color: white;
   }
 
   .nav-btn:active {
@@ -86,8 +96,10 @@ const { previousPage, nextPage, category } = Astro.props;
   }
 
   .nav-btn--disabled {
-    background: rgba(0, 0, 0, 0.05);
-    color: rgba(0, 0, 0, 0.28);
+    /* Tekstkleur met transparantie: zichtbaar uitgeschakeld, maar in licht én donker nog leesbaar
+       (was zwart met 28%, in donkere modus vrijwel onzichtbaar). */
+    background: color-mix(in srgb, var(--color-text) 6%, transparent);
+    color: color-mix(in srgb, var(--color-text) 70%, transparent); /* was 55%: te weinig contrast */
     border-color: transparent;
     pointer-events: none;
     cursor: default;

@@ -1,0 +1,1152 @@
+---
+// @ts-nocheck
+export const prerender = false;
+import MainLayout from "../layouts/Layout.astro";
+import CourseCard from "../components/CourseCard.astro";
+import { courses } from "../data/courses.js";
+import { allVideos } from "../lib/videos";
+---
+
+<!-- DASHBOARD -->
+<MainLayout title="Dashboard">
+  <section class="dashboard">
+    <div class="dashboard-left">
+      <div class="dashboard-title">
+        <!-- Begroeting, gevuld door het script. -->
+        <h1 id="welcome"></h1>
+        <hr aria-hidden="true" />
+      </div>
+      <div class="dashboard-cursus">
+        <h2>Mijn Cursussen</h2>
+        <!-- Filters. aria-pressed laat een schermlezer weten welk filter aan staat. -->
+        <div class="dashboard-buttons" role="group" aria-label="Toon cursussen">
+          <button type="button" class="filter-button active" id="all-courses" aria-pressed="true"
+            >Alle cursussen</button
+          >
+          <hr aria-hidden="true" />
+          <button type="button" class="filter-button" id="not-started" aria-pressed="false">Niet begonnen</button>
+          <button type="button" class="filter-button" id="in-progress" aria-pressed="false">Bezig</button>
+          <button type="button" class="filter-button" id="completed" aria-pressed="false">Voltooid</button>
+        </div>
+
+        <!-- COURSES Cards. De data-attributen op elke kaart zijn de gegevens voor het detailpaneel
+             en het keuzevenster; het script leest ze daar uit, zodat courses.js de enige bron is. -->
+        <div class="carousel-wrapper">
+          <ul class="carousel">
+            {
+              courses.map((course, index) => (
+                <li
+                  class="carousel-item"
+                  data-course-id={course.id}
+                  data-title={course.title}
+                  data-description={course.description}
+                  data-href={course.href}
+                  data-color={course.color}
+                  data-image={course.image.src}
+                >
+                  <CourseCard
+                    title={course.title}
+                    description={course.description}
+                    image={course.image}
+                    progress={course.progress}
+                    href={course.href}
+                    color={course.color}
+                    duration={course.duration}
+                    imagePriority={index === 0 ? "high" : index < 3 ? "eager" : "lazy"}
+                  />
+                </li>
+              ))
+            }
+
+            <!-- Extra kaart: alle video's. Geen cursus, dus geen voortgang en geen detailpaneel;
+                 alleen zichtbaar bij het filter "Alle cursussen". -->
+            <li class="carousel-extra" id="videos-card">
+              <CourseCard
+                title="Video's"
+                description="Bekijk alle korte video's over de omgang met verschillende beperkingen, per onderwerp."
+                href="/videos"
+                color="var(--color-cyan)"
+                badge={`${allVideos.length} video's`}
+                showProgress={false}
+              >
+                <!-- Video-icoon: een speler met afspeelknop en tijdbalk. -->
+                <svg slot="visual" class="videos-icon" viewBox="0 0 200 170" aria-hidden="true">
+                  <rect class="videos-icon-back" x="18" y="8" width="164" height="154" rx="44" />
+                  <rect class="videos-icon-screen" x="38" y="40" width="124" height="84" rx="14" />
+                  <circle class="videos-icon-button" cx="100" cy="82" r="22" />
+                  <path class="videos-icon-play" d="M93 70 L113 82 L93 94 Z" />
+                  <rect class="videos-icon-bar" x="50" y="134" width="100" height="8" rx="4" />
+                  <rect class="videos-icon-progress" x="50" y="134" width="42" height="8" rx="4" />
+                </svg>
+              </CourseCard>
+            </li>
+          </ul>
+
+          <!-- Melding als er bij het gekozen filter geen cursussen zijn; het filterscript vult de tekst. -->
+          <div class="carousel-empty" id="carousel-empty" role="status" hidden>
+            <p id="carousel-empty-text"></p>
+            <button type="button" class="carousel-empty-btn" id="carousel-empty-btn">Toon alle cursussen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COURSE Details -->
+  <!-- inert zolang het paneel dicht is: dan zijn de links niet bereikbaar met Tab of een schermlezer. -->
+  <aside class="course-detail" id="course-detail" aria-labelledby="detail-title" inert>
+      <!-- Sluitknop rechtsboven; staat als eerste in het paneel, dus met Shift+Tab vanaf de knoppen bereikbaar. -->
+      <button type="button" class="detail-close-btn" id="detail-close" aria-label="Sluit cursusdetails"><span aria-hidden="true">&#10005;</span></button>
+      <div class="detail-image">
+        <div class="detail-image-placeholder"></div>
+      </div>
+      <div class="detail-content">
+        <!-- Startwaarde zodat de kop nooit leeg is; het klikscript zet de titel van de aangeklikte cursus. -->
+        <h3 id="detail-title">{courses[0].title}</h3>
+        <p class="detail-progress" id="detail-progress"></p>
+        <p class="detail-description" id="detail-description"></p>
+        <div class="detail-actions">
+          <!-- Startwaarde is een echte cursuslink; het klikscript hieronder zet de href
+               naar de aangeklikte module (of de stap waar je gebleven was). -->
+          <!-- Alleen zichtbaar bij een afgeronde cursus: terugkijken zonder antwoorden te wissen. -->
+          <!-- aria-describedby: bij het openen krijgt deze knop de focus; zo leest de schermlezer daarna
+               ook de voortgang en de beschrijving voor ("… link, 50% compleet. In deze module …"). -->
+          <a href={courses[0].href} class="detail-cta" id="detail-review" hidden
+            aria-describedby="detail-progress detail-description"
+            >Bekijk je antwoorden</a
+          >
+          <a href={courses[0].href} class="detail-cta" id="detail-cta"
+            aria-describedby="detail-progress detail-description"
+            >Ga verder met deze cursus</a
+          >
+        </div>
+      </div>
+    </aside>
+
+    <!-- Keuzevenster op telefoon en tablet bij een afgeronde cursus (daar is geen detailpaneel). -->
+    <dialog class="course-dialog" id="course-dialog" aria-labelledby="course-dialog-title">
+      <h2 id="course-dialog-title">{courses[0].title}</h2>
+      <p>Je hebt deze cursus afgerond. Wil je opnieuw beginnen of je antwoorden terugkijken?</p>
+      <div class="detail-actions">
+        <a href={courses[0].href} class="detail-cta" id="dialog-review">Bekijk je antwoorden</a>
+        <a href={courses[0].href} class="detail-cta detail-cta--secondary" id="dialog-restart">Start deze cursus opnieuw</a>
+        <button type="button" class="course-dialog-close" id="dialog-close">Annuleren</button>
+      </div>
+    </dialog>
+  </section>
+</MainLayout>
+
+<script>
+  // @ts-nocheck
+  import { supabase, authHeaders } from "../lib/supabase";
+  import { totals, courseStartHref, categoryToCourseId, countsForProgress } from "../data/courses.js";
+  import onboardingSteps from "../data/onboarding-steps.json";
+
+  // Get user data for progress
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Onboarding: ga verder bij de eerste stap die nog niet is afgerond. Nog niets gedaan,
+  // of alles al af? Dan begint hij bij de welkomstpagina.
+  function getOnboardingResumeHref(doneStepIds) {
+    if (doneStepIds.size === 0) return courseStartHref.onboarding;
+    const nextStep = onboardingSteps.find((step) => !doneStepIds.has(String(step.stepId)));
+    return nextStep ? `/onboarding/step-${nextStep.id}` : courseStartHref.onboarding;
+  }
+
+  function getResumeHref(courseId, latestRow, percentage, doneStepIds) {
+    if (courseId === "onboarding" && percentage < 100) {
+      return getOnboardingResumeHref(doneStepIds);
+    }
+
+    // Als de cursus al afgerond is, mag de gebruiker opnieuw starten bij stap 1.
+    if (percentage >= 100) {
+      return courseStartHref[courseId] || "/";
+    }
+
+    // Module: ga verder bij de eerste vraag die nog niet gedaan is, ook als je die eerder hebt overgeslagen.
+    // (Niet de laatst bezochte stap: dan kom je na overslaan nooit meer bij die vraag terug.)
+    const slug = Object.keys(categoryToCourseId).find((key) => categoryToCourseId[key] === courseId);
+    if (slug && doneStepIds.size > 0) {
+      for (let step = 1; step <= totals[courseId]; step++) {
+        if (!doneStepIds.has(String(step))) return `/${slug}/${step}`;
+      }
+    }
+
+    // Fallback als er nog geen voortgang is: de eerste stap van de cursus.
+    return courseStartHref[courseId] || "/";
+  }
+
+  // Niet ingelogd: de onboarding-voortgang staat dan alleen lokaal (zie Layout-onboarding.astro).
+  // Ook dan gaat hij verder bij de eerste stap die nog niet is afgerond.
+  function loadLocalOnboardingResume() {
+    try {
+      const pending = JSON.parse(localStorage.getItem("pendingOnboardingProgress") || "[]");
+      const card = document.querySelector('[data-course-id="onboarding"]');
+      if (card) {
+        card.dataset.resumeHref = getOnboardingResumeHref(new Set(pending.map((s) => String(s.stepId))));
+      }
+    } catch {
+      // localStorage niet beschikbaar: begin gewoon bij de welkomstpagina.
+    }
+  }
+
+  async function loadProgress() {
+    if (!user) {
+      loadLocalOnboardingResume();
+      return;
+    }
+
+    const response = await fetch("/api/get-progress", {
+      method: "POST",
+      headers: await authHeaders(),
+    });
+
+    const result = await response.json();
+    const rows = result.data || [];
+
+    const completed = {
+      module_1: new Set(),
+      module_2: new Set(),
+      module_3: new Set(),
+      module_4: new Set(),
+      onboarding: new Set(),
+    };
+
+    const latestByCourse = {};
+
+    rows.forEach((row) => {
+      const courseId = categoryToCourseId[row.category];
+      if (!courseId || !completed[courseId]) return;
+
+      // Alleen echte vragen/stappen tellen mee, niet het afrondscherm (zie countsForProgress in courses.js).
+      if (countsForProgress(courseId, row.step_id)) completed[courseId].add(String(row.step_id));
+
+      const currentLatest = latestByCourse[courseId];
+      const rowTime = new Date(
+        row.ended_at || row.started_at || row.created_at || 0,
+      ).getTime();
+      const latestTime = currentLatest
+        ? new Date(
+            currentLatest.ended_at ||
+              currentLatest.started_at ||
+              currentLatest.created_at ||
+              0,
+          ).getTime()
+        : -1;
+
+      if (!currentLatest || rowTime > latestTime) {
+        latestByCourse[courseId] = row;
+      }
+    });
+
+    Object.keys(completed).forEach((key) => {
+      const count = completed[key].size;
+      const total = totals[key];
+      const percentage = Math.min(100, Math.round((count / total) * 100));
+
+      const card = document.querySelector(`[data-course-id="${key}"]`);
+      if (!card) return;
+
+      const progressText = card.querySelector("[data-progress-text]");
+      const progressBar = card.querySelector("[data-progress-bar]");
+
+      if (progressText) progressText.textContent = `${percentage}%`;
+      if (progressBar) progressBar.value = percentage;
+
+      let status = "not-started";
+      if (count > 0 && count < total) status = "in-progress";
+      if (count >= total) status = "completed";
+
+      card.dataset.status = status;
+      card.dataset.progress = String(percentage);
+
+      const latestRow = latestByCourse[key];
+      const resumeHref = getResumeHref(key, latestRow, percentage, completed[key]);
+      card.dataset.resumeHref = resumeHref;
+    });
+  }
+
+  await loadProgress();
+
+  // Filters
+  const filterButtons = document.querySelectorAll(".filter-button");
+  const carouselItems = document.querySelectorAll(".carousel-item");
+  const emptyMessage = document.getElementById("carousel-empty");
+  const emptyText = document.getElementById("carousel-empty-text");
+
+  // Tekst als er bij een filter geen enkele cursus past.
+  const emptyTexts = {
+    "not-started": "Je bent al aan alle cursussen begonnen. Goed bezig!",
+    "in-progress": "Je bent op dit moment niet met een cursus bezig. Kies een cursus om te beginnen.",
+    completed: "Je hebt nog geen cursus afgerond. Rond een cursus af, dan zie je hem hier terug.",
+  };
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      filterButtons.forEach((b) => {
+        b.classList.toggle("active", b === btn);
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+
+      const filter = btn.id;
+      let visible = 0;
+
+      carouselItems.forEach((item) => {
+        const status = item.dataset.status || "not-started";
+        const show = filter === "all-courses" || status === filter;
+        item.style.display = show ? "" : "none";
+        if (show) visible += 1;
+      });
+
+      emptyText.textContent = emptyTexts[filter] || "Er zijn hier geen cursussen.";
+      emptyMessage.hidden = visible > 0;
+
+      // De videokaart is geen cursus: alleen tonen bij "Alle cursussen".
+      document.getElementById("videos-card").hidden = filter !== "all-courses";
+    });
+  });
+
+  // "Toon alle cursussen" in de melding: zelfde als op het filter "Alle cursussen" klikken.
+  document.getElementById("carousel-empty-btn")?.addEventListener("click", () => {
+    document.getElementById("all-courses")?.click();
+  });
+
+  // WELCOME tekst JS
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12 ? "Goedemorgen" : hour < 18 ? "Goedemiddag" : "Goedenavond";
+
+  const userName = user?.user_metadata?.name || "";
+  const capitalizedUsername =
+    userName.charAt(0).toUpperCase() + userName.slice(1);
+
+  if (user) {
+    document.getElementById("welcome").innerText =
+      `${greeting}, ${capitalizedUsername}! Ga verder waar je gebleven was.`;
+  } else {
+    document.getElementById("welcome").innerText = `${greeting}!`;
+  }
+
+  // Course informatie details: uit de data-attributen op de kaarten (afkomstig uit courses.js),
+  // zodat titels en afbeeldingen altijd gelijk zijn aan wat de kaarten tonen.
+  const courseData = Object.fromEntries(
+    [...document.querySelectorAll(".carousel-item")].map((item) => [
+      item.dataset.courseId,
+      {
+        title: item.dataset.title,
+        href: item.dataset.href,
+        description: item.dataset.description,
+        image: item.dataset.image,
+        color: item.dataset.color,
+      },
+    ]),
+  );
+
+  const detail = document.getElementById("course-detail");
+
+  // Op een groot scherm opent een cursuskaart het detailpaneel in plaats van een nieuwe pagina.
+  // aria-expanded/aria-controls vertellen een schermlezer dat (en of het paneel open is).
+  const opensPanel = () => window.matchMedia("(min-width: 1024px)").matches;
+  function setExpandedCard(courseId) {
+    document.querySelectorAll(".carousel-item").forEach((item) => {
+      const card = item.querySelector(".course-card");
+      if (!card) return;
+      if (!opensPanel()) {
+        card.removeAttribute("aria-expanded");
+        card.removeAttribute("aria-controls");
+        return;
+      }
+      card.setAttribute("aria-controls", "course-detail");
+      card.setAttribute("aria-expanded", String(item.dataset.courseId === courseId));
+    });
+  }
+  setExpandedCard(null);
+  window.matchMedia("(min-width: 1024px)").addEventListener("change", () => setExpandedCard(detail.dataset.openCourse || null));
+
+  // Sluit het detailpaneel. Stond de focus in het paneel, dan gaat die terug naar de kaart die het opende.
+  function closeDetail() {
+    const openCourse = detail.dataset.openCourse;
+    const hadFocus = detail.contains(document.activeElement);
+    detail.classList.remove("active");
+    detail.inert = true;
+    detail.dataset.openCourse = "";
+    setExpandedCard(null);
+    if (hadFocus && openCourse) {
+      document.querySelector(`.carousel-item[data-course-id="${openCourse}"] .course-card`)?.focus();
+    }
+  }
+
+  document.getElementById("detail-close")?.addEventListener("click", closeDetail);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && detail.classList.contains("active")) closeDetail();
+  });
+
+  // Wist de antwoorden van een module in Supabase (tabel course_answers, zie "Antwoorden bewaren"
+  // in [step].astro), zodat de vragen leeg zijn als iemand een afgeronde cursus opnieuw start.
+  async function clearCourseAnswers(courseId) {
+    const category = Object.keys(categoryToCourseId).find(
+      (slug) => categoryToCourseId[slug] === courseId,
+    );
+    if (!category || !user) return;
+
+    const { error } = await supabase
+      .from("course_answers")
+      .delete()
+      .eq("user_id", user.id)
+      .eq("category", category);
+
+    if (error) console.error("Antwoorden wissen mislukt:", error.message);
+
+    // Zet de voortgang terug naar 0%: een reset-rij zorgt ervoor dat get-progress
+    // alleen stappen ná dit moment meetelt.
+    const now = new Date().toISOString();
+    await fetch("/api/track-step", {
+      method: "POST",
+      headers: await authHeaders(),
+      body: JSON.stringify({
+        stepId: "reset",
+        category,
+        currentUrl: null,
+        startedAt: now,
+        endedAt: now,
+        durationSeconds: 0,
+      }),
+    }).catch((err) => console.error("Voortgang resetten mislukt:", err));
+  }
+
+  // Wist eerst de antwoorden en gaat daarna pas naar de cursus,
+  // anders kan de eerste vraag nog de oude antwoorden laden.
+  async function restartCourse(e, courseId) {
+    e.preventDefault();
+    const href = e.currentTarget.getAttribute("href");
+    await clearCourseAnswers(courseId);
+    window.location.href = href;
+  }
+
+  // Opnieuw starten van een afgeronde cursus via de knop in het detailpaneel.
+  document.getElementById("detail-cta")?.addEventListener("click", (e) => {
+    const cta = e.currentTarget;
+    if (cta.dataset.status === "completed") restartCourse(e, cta.dataset.courseId);
+  });
+
+  // Een afgeronde cursus kun je opnieuw doen of terugkijken (ook de onboarding bewaart antwoorden).
+  const canReview = (courseId, status) => status === "completed";
+
+  // Terugkijken van de onboarding begint bij de eerste vraag; de stappen daarvoor zijn alleen uitleg.
+  const firstOnboardingQuestion = onboardingSteps.find((step) => step.question);
+  const reviewHref = (courseId, resumeHref) =>
+    courseId === "onboarding" && firstOnboardingQuestion
+      ? `/onboarding/step-${firstOnboardingQuestion.id}`
+      : resumeHref;
+
+  // Keuzevenster voor telefoon en tablet.
+  const courseDialog = document.getElementById("course-dialog");
+  const dialogRestart = document.getElementById("dialog-restart");
+  const dialogReview = document.getElementById("dialog-review");
+
+  dialogRestart?.addEventListener("click", (e) => restartCourse(e, dialogRestart.dataset.courseId));
+  document.getElementById("dialog-close")?.addEventListener("click", () => courseDialog.close());
+  // Tikken op de donkere achtergrond (buiten het venster) sluit het venster.
+  courseDialog?.addEventListener("click", (e) => {
+    if (e.target !== courseDialog) return;
+    const rect = courseDialog.getBoundingClientRect();
+    const inside =
+      e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+    if (!inside) courseDialog.close();
+  });
+
+  document.querySelectorAll(".carousel-item").forEach((item) => {
+    item.addEventListener("click", (e) => {
+      e.preventDefault();
+      // Op telefoon en tablet direct naar de cursus, zonder detailpaneel.
+      if (window.matchMedia("(max-width: 1023px)").matches) {
+        const courseId = item.dataset.courseId;
+        const href = item.dataset.resumeHref || courseData[courseId]?.href;
+
+        // Afgeronde module: laat kiezen tussen opnieuw starten en terugkijken.
+        if (canReview(courseId, item.dataset.status) && courseDialog) {
+          document.getElementById("course-dialog-title").textContent = courseData[courseId]?.title || "";
+          dialogRestart.href = href;
+          dialogRestart.dataset.courseId = courseId;
+          dialogReview.href = reviewHref(courseId, href);
+          const dialogTitle = courseData[courseId]?.title || "";
+          dialogReview.setAttribute("aria-label", `Bekijk je antwoorden: ${dialogTitle}`);
+          dialogRestart.setAttribute("aria-label", `Start deze cursus opnieuw: ${dialogTitle}`);
+          // Zelfde modulekleur als in het detailpaneel.
+          const color = courseData[courseId]?.color;
+          if (color) {
+            dialogReview.style.setProperty("background-color", color);
+            dialogRestart.style.setProperty("border-color", color);
+          }
+          courseDialog.showModal();
+          return;
+        }
+
+        if (href) window.location.href = href;
+        return;
+      }
+
+      const courseId = item.dataset.courseId;
+      const data = courseData[courseId];
+      if (!data) return;
+
+      if (
+        detail.classList.contains("active") &&
+        detail.dataset.openCourse === courseId
+      ) {
+        closeDetail();
+        return;
+      }
+
+      detail.dataset.openCourse = courseId;
+      // Geen kleurovergang van de knoppen bij het wisselen naar een andere cursus.
+      detail.classList.add("is-switching");
+
+      const resumeHref = item.dataset.resumeHref || data.href;
+      const status = item.dataset.status || "not-started";
+
+      document.getElementById("detail-title").textContent = data.title;
+      document.getElementById("detail-description").textContent =
+        data.description;
+
+      const cta = document.getElementById("detail-cta");
+      cta.href = resumeHref;
+      cta.dataset.status = status;
+      cta.dataset.courseId = courseId;
+      cta.textContent =
+        status === "completed"
+          ? "Start deze cursus opnieuw"
+          : status === "in-progress"
+            ? "Ga verder waar je gebleven was"
+            : "Start deze cursus";
+      // Schermlezer: ook de naam van de cursus, zodat de link los te begrijpen is.
+      cta.setAttribute("aria-label", `${cta.textContent}: ${data.title}`);
+
+      // Bij een afgeronde cursus is "Bekijk je antwoorden" de hoofdknop en wordt opnieuw starten de randknop.
+      const reviewable = canReview(courseId, status);
+      cta.classList.toggle("detail-cta--secondary", reviewable);
+      cta.style.setProperty("background-color", reviewable ? "" : data.color);
+      cta.style.setProperty("border-color", reviewable ? data.color : "");
+
+      const review = document.getElementById("detail-review");
+      review.hidden = !reviewable;
+      review.href = reviewHref(courseId, resumeHref);
+      review.setAttribute("aria-label", `Bekijk je antwoorden: ${data.title}`);
+      review.style.setProperty("background-color", data.color);
+      // Modulekleur voor het percentage (zie .detail-progress in de CSS).
+      detail.style.setProperty("--detail-color", data.color);
+
+      const placeholder = document.querySelector(".detail-image-placeholder");
+      placeholder.style.backgroundImage = `url('${data.image}')`;
+
+      const progressText =
+        item.querySelector("[data-progress-text]")?.textContent || "0%";
+      document.getElementById("detail-progress").textContent =
+        progressText + " compleet";
+
+      detail.classList.add("active");
+      detail.inert = false;
+      setExpandedCard(courseId);
+      void detail.offsetHeight;
+      requestAnimationFrame(() => detail.classList.remove("is-switching"));
+
+      // Focus naar de hoofdknop van het paneel: een link is al focusbaar, dus de aside heeft geen tabindex nodig.
+      // Schermlezers melden bij het binnengaan ook de naam van het paneel (aria-labelledby).
+      (reviewable ? review : cta).focus();
+    });
+  });
+</script>
+
+<style>
+  /* DASHBOARD */
+  .dashboard {
+    margin: 0 auto;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+
+  .dashboard-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    min-width: 0;
+    flex: 1;
+    width: 100%;
+  }
+
+  .dashboard-title {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-sm);
+
+    & hr {
+      border: 2px solid var(--color-cyan-dark); /* zelfde kleur als de filterknoppen */
+      width: 200px;
+    }
+  }
+
+  .dashboard-cursus {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-sm);
+
+    .dashboard-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+
+      & .filter-button {
+        padding: 0.6rem 1.2rem; /* was 0.5rem 1rem */
+        border: 2px solid var(--color-cyan-dark);
+        background-color: var(--button-background);
+        color: var(--color-cyan-dark);
+        border-radius: 9999px;
+        cursor: pointer;
+        font-size: 1rem; /* was 0.9rem */
+        transition: all 0.3s ease;
+        font-family: var(--font-bold);
+
+        &:hover {
+          background-color: var(--color-green);
+          color: var(--color-background);
+          background: var(--color-cyan-dark);
+          border-color: color-mix(in srgb, var(--color-green) 80%, black);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 14px
+            color-mix(in srgb, var(--color-green) 50%, transparent);
+        }
+
+        &.active {
+          background-color: var(--color-cyan-dark);
+          color: var(--color-background);
+        }
+      }
+    }
+  }
+
+  /* Dark mode: niet-actieve filterknoppen wit, zodat ze leesbaar zijn op de donkere achtergrond. */
+  :global(html.dark-mode) .dashboard-cursus .dashboard-buttons .filter-button.active {
+    background-color: var(--color-green);
+    border-color: var(--color-green);
+  }
+
+  :global(html.dark-mode) .dashboard-cursus .dashboard-buttons .filter-button:not(.active) {
+    color: #ffffff;
+    border-color: #ffffff;
+  }
+
+  .dashboard-cursus hr {
+    border: 1.6px solid var(--color-cyan-dark); /* zelfde kleur als de filterknoppen */
+  }
+
+  /* Dark mode: wit, net als de rand van de filterknoppen. */
+  :global(html.dark-mode) .dashboard-title hr,
+  :global(html.dark-mode) .dashboard-cursus hr {
+    border-color: #ffffff;
+  }
+
+  h1,
+  h2 {
+    font-size: var(--size-2xl);
+    color: var(--color-text);
+  }
+
+  .carousel-wrapper {
+    margin-top: 1rem;
+  }
+
+  .carousel {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .carousel-item {
+    min-width: 0;
+    display: flex;
+  }
+
+  /* Videokaart: zelfde plek en maat als een cursuskaart. */
+  .carousel-extra {
+    min-width: 0;
+    display: flex;
+  }
+
+  .carousel-extra[hidden] {
+    display: none;
+  }
+
+  /* Video-icoon verticaal in het midden van de vrije ruimte boven de titel
+     (bij de cursuskaarten staat de foto bovenaan). */
+  #videos-card :global(.image-wrapper) {
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+
+  /* Video-icoon op de videokaart (in plaats van een foto). */
+  .videos-icon {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .videos-icon-back {
+    fill: color-mix(in srgb, #ffffff 55%, transparent);
+  }
+
+  .videos-icon-screen {
+    fill: #222020;
+  }
+
+  /* Vast felgroen: --color-green is in dark mode bijna zwart en valt dan weg tegen het scherm. */
+  .videos-icon-button {
+    fill: #2ab789;
+  }
+
+  .videos-icon-play {
+    fill: #ffffff;
+  }
+
+  .videos-icon-bar {
+    fill: color-mix(in srgb, #222020 25%, transparent);
+  }
+
+  .videos-icon-progress {
+    fill: #222020;
+  }
+
+  :global(html.dark-mode) .videos-icon-back {
+    fill: color-mix(in srgb, #ffffff 12%, transparent);
+  }
+
+  :global(html.dark-mode) .videos-icon-bar {
+    fill: color-mix(in srgb, #ffffff 25%, transparent);
+  }
+
+  :global(html.dark-mode) .videos-icon-progress {
+    fill: #ffffff;
+  }
+
+  /* Melding bij een filter zonder cursussen. */
+  .carousel-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.5rem;
+    border: 1.5px dashed color-mix(in srgb, var(--color-text) 35%, transparent);
+    border-radius: 12px;
+    color: var(--color-text);
+
+    & p {
+      margin: 0;
+      font-size: var(--size-base);
+    }
+  }
+
+  .carousel-empty[hidden] {
+    display: none;
+  }
+
+  .carousel-empty-btn {
+    font-family: var(--font-semi-bold);
+    font-size: var(--size-sm);
+    color: var(--color-text);
+    background: transparent;
+    border: 1.5px solid var(--color-text);
+    border-radius: 99px;
+    padding: 0.45rem 1.1rem;
+    cursor: pointer;
+  }
+
+  .carousel-empty-btn:hover {
+    background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  }
+
+  /* ASIDE/DETAIL */
+  .course-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background: var(--gradient-bg-cyan-card);
+    border-radius: 12px;
+    width: 100%;
+    opacity: 0;
+    overflow: hidden;
+    height: 0;
+    padding: 0;
+    transition:
+      height 0.4s ease,
+      opacity 0.4s ease,
+      padding 0.4s ease;
+  }
+
+  .course-detail.active {
+    opacity: 1;
+    height: auto;
+    padding: 1.5rem;
+    margin-left: 2rem;
+  }
+
+  /* Rechts boven de afbeelding; zelfde knop als de sluitknop van de vragennavigatie en de simulator. */
+  .detail-close-btn {
+    align-self: flex-end;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-text) 10%, transparent);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--color-text);
+    transition: background 0.15s;
+    flex-shrink: 0;
+
+    &:hover {
+      background: color-mix(in srgb, var(--color-text) 22%, transparent);
+    }
+  }
+
+  /* Wisselen van cursus: kleuren in het paneel springen direct om (de class staat één frame, zie script). */
+  .course-detail.is-switching * {
+    transition: none !important;
+  }
+
+  .detail-image {
+    width: 100%;
+    border-radius: 8px;
+    height: 260px; /* was 200px */
+    overflow: hidden;
+  }
+
+  .detail-image-placeholder {
+    width: 100%;
+    height: 260px; /* was 200px */
+    /* contain: de hele afbeelding is zichtbaar (cover sneed de randen eraf). */
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .detail-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex: 1;
+  }
+
+  .detail-content h3 {
+    margin: 0;
+    font-size: 1.375rem; /* was 1.2rem, zelfde als de titel op de cursuskaart */
+    color: var(--color-text);
+  }
+
+  .detail-progress {
+    font-size: 1rem; /* was 0.9rem */
+    margin: 0;
+    font-family: var(--font-bold);
+    /* Modulekleur, maar donkerder: lichte kleuren zoals geel zijn anders onleesbaar op wit. */
+    color: color-mix(in srgb, var(--detail-color, var(--color-cyan-dark)) 50%, black);
+  }
+
+  /* Dark mode: de modulekleuren zijn daar donker, dus lichter mengen voor de tekst. */
+  :global(html.dark-mode) .detail-progress {
+    color: color-mix(in srgb, var(--detail-color, var(--color-cyan-dark)) 25%, white);
+  }
+
+  .detail-description {
+    font-size: var(--size-card-text); /* was 0.9rem, zelfde als de tekst op de cursuskaart */
+    line-height: 1.5;
+    margin: 0;
+    color: var(--color-text);
+    font-family: var(--font-medium);
+  }
+
+  .detail-actions {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .detail-cta {
+    display: block;
+    text-align: center;
+    padding: 0.75rem;
+    background: var(--color-green);
+    color: var(--color-text);
+    border-radius: 9999px;
+    text-decoration: none;
+    font-family: var(--font-bold);
+    font-size: 1.0625rem; /* was 0.95rem */
+    transition: all 0.3s ease;
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--color-green) 85%, black);
+      scale: 1.02;
+    }
+  }
+
+  html.dark-mode .detail-cta:hover {
+    background-color: color-mix(in srgb, var(--color-green) 85%, white);
+  }
+
+  .detail-cta[hidden] {
+    display: none;
+  }
+
+  /* Tweede knop: zelfde vorm, alleen een rand. Bij een afgeronde cursus is "opnieuw starten" de tweede knop. */
+  .detail-cta.detail-cta--secondary {
+    background: transparent;
+    border: 2px solid var(--color-green);
+    padding: calc(0.75rem - 2px);
+
+    &:hover {
+      background: color-mix(in srgb, var(--color-text) 6%, transparent);
+    }
+  }
+
+  html.dark-mode .detail-cta.detail-cta--secondary:hover {
+    background: color-mix(in srgb, var(--color-text) 10%, transparent);
+  }
+
+  /* Keuzevenster op telefoon en tablet. */
+  .course-dialog {
+    width: min(100% - 2rem, 26rem);
+    border: none;
+    border-radius: 12px;
+    padding: 1.5rem;
+    /* De kaartachtergrond is in dark mode een doorzichtig verloop, dus eronder een effen kleur.
+       In light mode is de variabele een kleur; dan wordt background-image genegeerd en blijft de effen kleur. */
+    background-color: var(--color-surface);
+    background-image: var(--gradient-bg-cyan-card);
+    color: var(--color-text);
+  }
+
+  .course-dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+
+  .course-dialog h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+  }
+
+  .course-dialog p {
+    margin: 0 0 1.25rem;
+    font-family: var(--font-medium);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .course-dialog-close {
+    background: none;
+    border: none;
+    padding: 0.5rem;
+    color: var(--color-text);
+    font-family: var(--font-bold);
+    font-size: 0.95rem;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .course-dialog[open] {
+    animation: dialog-fade-in 0.2s ease-out;
+  }
+
+  .course-dialog[open]::backdrop {
+    animation: backdrop-fade-in 0.2s ease-out;
+  }
+
+  @keyframes dialog-fade-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  @keyframes backdrop-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Op telefoon en tablet: venster als "bottom sheet" onderaan het scherm, makkelijk bereikbaar met de duim. */
+  @media (max-width: 1023px) {
+    .course-dialog {
+      width: 100%;
+      max-width: 100%;
+      max-height: 85dvh;
+      margin: auto 0 0;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding: 1.75rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+    }
+
+    /* Greepje bovenaan, zodat het herkenbaar is als een paneel. */
+    .course-dialog::before {
+      content: "";
+      display: block;
+      width: 2.5rem;
+      height: 4px;
+      margin: -0.75rem auto 1.25rem;
+      border-radius: 9999px;
+      background: color-mix(in srgb, var(--color-text) 25%, transparent);
+    }
+
+    .course-dialog h2 {
+      font-size: 1.15rem;
+      line-height: 1.3;
+    }
+
+    .course-dialog .detail-cta {
+      padding: 0.9rem;
+      font-size: 1rem;
+    }
+
+    .course-dialog .detail-cta.detail-cta--secondary {
+      padding: calc(0.9rem - 2px);
+    }
+
+    .course-dialog-close {
+      padding: 0.75rem;
+    }
+
+    .course-dialog[open] {
+      animation-name: sheet-slide-up;
+      animation-duration: 0.25s;
+    }
+
+    @keyframes sheet-slide-up {
+      from {
+        transform: translateY(100%);
+      }
+    }
+  }
+
+  /* Op tablets niet over de volle breedte: dan worden de knoppen erg lang. Gecentreerd met een maximale breedte. */
+  @media (min-width: 600px) and (max-width: 1023px) {
+    .course-dialog {
+      max-width: 32rem;
+      margin: auto auto 0;
+      padding-inline: 1.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .course-dialog[open],
+    .course-dialog[open]::backdrop {
+      animation: none;
+    }
+  }
+
+  /* Geen vergroot-effect op touchscreens; dat blijft anders "hangen" na het tikken. */
+  @media (hover: none) {
+    .course-dialog .detail-cta:hover {
+      scale: none;
+    }
+  }
+
+  /* MEDIA */
+
+  @media (min-width: 768px) {
+    h1 {
+      font-size: var(--size-3xl);
+    }
+
+    h2 {
+      font-size: var(--size-2xl);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .dashboard {
+      flex-direction: row;
+      align-items: start;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .carousel {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .dashboard:has(.course-detail.active) .carousel {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .course-detail {
+      width: 0;
+      min-width: 0;
+      height: 82vh;
+      position: sticky;
+      top: 5rem;
+      transform: translateX(100%);
+      transition:
+        width 0.4s ease,
+        opacity 0.4s ease,
+        transform 0.4s ease,
+        padding 0.4s ease;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .course-detail.active {
+      /* Breder (was 320px), zodat knoppen als "Ga verder waar je gebleven was" op één regel passen. */
+      width: 380px;
+      min-width: 380px;
+      height: 82vh;
+      transform: translateX(0);
+      padding: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .carousel {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .dashboard:has(.course-detail.active) .carousel {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .dashboard:has(.course-detail.active) .carousel {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* Detailpaneel verbergen op telefoon en tablet */
+  @media (max-width: 1023px) {
+    .course-detail,
+    .course-detail.active {
+      display: none !important;
+    }
+  }
+</style>
+
+<!-- Bronnen
+  https://chatgpt.com/c/6a195d63-9e38-83eb-a00b-9b631d2b3a69  In deze chat heb ik ondersteuning gevraagd bij het ontwikkelen van een Astro- en Supabase-applicatie, waaronder authenticatie, adminfunctionaliteiten, cursusvoortgang en databasekoppelingen.
+  https://chatgpt.com/share/6a3295c2-7e6c-83eb-97ee-084f5489fad9 In deze chat heb ik ondersteuning gevraagd bij het ontwikkelen van een webapplicatie met Astro en Supabase, waaronder gebruikersauthenticatie, een admin dashboard, wachtwoordresets, cursusvoortgang, databasekoppelingen, API-routes, dynamische pagina’s en het opslaan en hervatten van cursusvoortgang.
+  https://supabase.com/docs/guides/auth/quickstarts/astrojs
+  https://supabase.com/docs/guides/database/overview
+  https://docs.astro.build/en/install-and-setup/
+  https://supabase.com/docs/guides/auth/signout
+  https://claude.ai/chat/7a489384-0eae-45cf-a0ff-6f39ff30a16e Voor hosting on Render -->

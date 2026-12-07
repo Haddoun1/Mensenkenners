@@ -10,87 +10,282 @@
   line-height: calc(1em + 0.5rem);
 }
 
+/* Lettertype: Inclusive Sans (SIL Open Font License), gemaakt voor goede leesbaarheid.
+   Zelf gehost (de Content-Security-Policy staat alleen lettertypes van deze site toe),
+   vaste gewichten uit Google Fonts, latin + latin-ext.
+
+   "Inclusive Sans" is de hele familie (gebruik font-weight 400-700).
+   De losse namen hieronder horen bij de --font-*-variabelen in html { }. Light en Extra Light
+   gebruiken bewust gewoon het normale gewicht (400): dunne letters waren slecht leesbaar. */
+
 @font-face {
-  font-family: "Plus Jakarta Sans Bold";
-  src: url("/fonts/PlusJakartaSans-Bold.woff2") format("woff2");
+  font-family: "Inclusive Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "Plus Jakarta Sans Bold Italic";
-  src: url("/fonts/PlusJakartaSans-BoldItalic.woff2") format("woff2");
+  font-family: "Inclusive Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: "Plus Jakarta Sans Extra Bold";
-  src: url("/fonts/PlusJakartaSans-ExtraBold.woff2") format("woff2");
+  font-family: "Inclusive Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "Plus Jakarta Sans Extra Bold Italic";
-  src: url("/fonts/PlusJakartaSans-ExtraBoldItalic.woff2") format("woff2");
+  font-family: "Inclusive Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-500-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: "Plus Jakarta Sans Extra Light";
-  src: url("/fonts/PlusJakartaSans-ExtraLight.woff2") format("woff2");
+  font-family: "Inclusive Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-600-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "Plus Jakarta Sans Extra Light Italic";
-  src: url("/fonts/PlusJakartaSans-ExtraLightItalic.woff2") format("woff2");
+  font-family: "Inclusive Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-600-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: "Plus Jakarta Sans Italic";
-  src: url("/fonts/PlusJakartaSans-Italic.woff2") format("woff2");
+  font-family: "Inclusive Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "Plus Jakarta Sans Light";
-  src: url("/fonts/PlusJakartaSans-Light.woff2") format("woff2");
+  font-family: "Inclusive Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-700-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: "Plus Jakarta Sans Light Italic";
-  src: url("/fonts/PlusJakartaSans-LightItalic.woff2") format("woff2");
+  font-family: "Inclusive Sans";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-400Italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "Plus Jakarta Sans Medium";
-  src: url("/fonts/PlusJakartaSans-Medium.woff2") format("woff2");
+  font-family: "Inclusive Sans";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-400Italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: "Plus Jakarta Sans Medium Italic";
-  src: url("/fonts/PlusJakartaSans-MediumItalic.woff2") format("woff2");
+  font-family: "Inclusive Sans";
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-500Italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "Plus Jakarta Sans Regular";
-  src: url("/fonts/PlusJakartaSans-Regular.woff2") format("woff2");
+  font-family: "Inclusive Sans";
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-500Italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: "Plus Jakarta Sans Semi Bold";
-  src: url("/fonts/PlusJakartaSans-SemiBold.woff2") format("woff2");
+  font-family: "Inclusive Sans";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-700Italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inclusive Sans";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-700Italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Inclusive Sans Regular";
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inclusive Sans Regular";
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Inclusive Sans Medium";
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inclusive Sans Medium";
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-500-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Inclusive Sans Semi Bold";
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-600-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inclusive Sans Semi Bold";
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-600-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Inclusive Sans Bold";
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inclusive Sans Bold";
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-700-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Inclusive Sans Italic";
+  font-style: italic;
+  font-weight: normal;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-400Italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inclusive Sans Italic";
+  font-style: italic;
+  font-weight: normal;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-400Italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Inclusive Sans Medium Italic";
+  font-style: italic;
+  font-weight: normal;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-500Italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inclusive Sans Medium Italic";
+  font-style: italic;
+  font-weight: normal;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-500Italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Inclusive Sans Bold Italic";
+  font-style: italic;
+  font-weight: normal;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-700Italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inclusive Sans Bold Italic";
+  font-style: italic;
+  font-weight: normal;
+  font-display: swap;
+  src: url("/fonts/InclusiveSans-700Italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 html {
   scroll-behavior: smooth;
 
-  --color-text: #222020;
+  --color-text: #000000; /* was #222020 */
   --color-background: #ffffff;
-  --color-green: #2AB789;
+  --color-green: #2adc9d; /* was #2AB789 */
   --color-cyan: #B1F2D9;
-  --color-cyan-dark: #1c7356;
+  --color-cyan-dark: #176049; /* donkerder voor contrast op lichtgroene vlakken (was #1c7356) */
   --color-pink: #FF94E1;
-  --color-blue: #6b82f0;
-  --color-red: #FF6631;
+  --color-blue: #8fbbff; /* was #6b82f0 */
+  --color-red: #ff9b38; /* was #FF6631 */
   --color-yellow: #E9F279;
-  --onboarding-text: #6a6363;
-  --onboarding-label:#66676d;
-  --onboarding-text-dark: #525252;
-  --onboarding-back-button: #5c605e;
+  --onboarding-text: #000000; /* zwart (was grijs #514b4b) */
+  --onboarding-label: #000000; /* zwart (was grijs #4f5056) */
+  --onboarding-text-dark: #000000; /* zwart (was grijs #525252) */
+  --onboarding-back-button: #000000; /* zwart (was grijs #5c605e) */
   --error-login: #b43f3f;
   --button-background: transparent;
 
@@ -102,7 +297,7 @@ html {
   --module-text-input: #ffffffcc;
 
   --color-text-inverse: #ffffff;
-  --color-text-muted: #5f6267;
+  --color-text-muted: #4d5055; /* donkerder voor contrast (was #5f6267) */
   --color-surface: #ffffff;
 
   --color-success-bg: #ecfff7;
@@ -134,12 +329,12 @@ html {
   --accent-intro: #B1F2D9;
   --accent-module-1: #FF94E1;
   --accent-module-2: #E9F279;
-  --accent-module-3: #FF6631;
-  --accent-module-4: #6b82f0;
+  --accent-module-3: #ff9b38; /* was #FF6631 */
+  --accent-module-4: #8fbbff; /* was #6b82f0 */
 
   --accent-intro-dark: #1e4d3a;
   --accent-module-1-dark: #7a3d63;
-  --accent-module-2-dark: #6b6e12;
+  --accent-module-2-dark: #423a00; /* was #6b6e12 */
   --accent-module-3-dark: #8a3318;
   --accent-module-4-dark: #2d3f8a;
 
@@ -147,19 +342,24 @@ html {
   --gradient-bg-cyan-card: #fff;
   --gradient-bg-header: radial-gradient(circle at 0% 0%, rgb(181 219 206 / 0.4) 0%, transparent);
 
-  --font-bold: 'Plus Jakarta Sans Bold', sans-serif;
-  --font-bold-italic: 'Plus Jakarta Sans Bold Italic', sans-serif;
-  --font-extra-bold: 'Plus Jakarta Sans Extra Bold', sans-serif;
-  --font-extra-bold-italic: 'Plus Jakarta Sans Extra Bold Italic', sans-serif;
-  --font-extra-light: 'Plus Jakarta Sans Extra Light', sans-serif;
-  --font-extra-light-italic: 'Plus Jakarta Sans Extra Light Italic', sans-serif;
-  --font-italic: 'Plus Jakarta Sans Italic', sans-serif;
-  --font-light: 'Plus Jakarta Sans Light', sans-serif;
-  --font-light-italic: 'Plus Jakarta Sans Light Italic', sans-serif;
-  --font-medium: 'Plus Jakarta Sans Medium', sans-serif;
-  --font-medium-italic: 'Plus Jakarta Sans Medium Italic', sans-serif;
-  --font-regular: 'Plus Jakarta Sans Regular', sans-serif;
-  --font-semi-bold: 'Plus Jakarta Sans Semi Bold', sans-serif;
+  /* Inclusive Sans (zie @font-face bovenaan). Licht en extra licht = normaal gewicht, extra vet = vet:
+     de namen blijven zodat de rest van de CSS niet hoeft te veranderen. */
+  --font-bold: 'Inclusive Sans Bold', sans-serif;
+  --font-bold-italic: 'Inclusive Sans Bold Italic', sans-serif;
+  --font-extra-bold: 'Inclusive Sans Bold', sans-serif;
+  --font-extra-bold-italic: 'Inclusive Sans Bold Italic', sans-serif;
+  --font-extra-light: 'Inclusive Sans Regular', sans-serif;
+  --font-extra-light-italic: 'Inclusive Sans Italic', sans-serif;
+  --font-italic: 'Inclusive Sans Italic', sans-serif;
+  --font-light: 'Inclusive Sans Regular', sans-serif;
+  --font-light-italic: 'Inclusive Sans Italic', sans-serif;
+  --font-medium: 'Inclusive Sans Medium', sans-serif;
+  --font-medium-italic: 'Inclusive Sans Medium Italic', sans-serif;
+  --font-regular: 'Inclusive Sans Regular', sans-serif;
+  --font-semi-bold: 'Inclusive Sans Semi Bold', sans-serif;
+
+  /* Leesbare tekst op de cursuskaarten en in de footer: even groot (17px, vanaf tablet 16px). */
+  --size-card-text: 1.0625rem;
 
   --size-xxs: 0.5rem;
   --size-xs: 0.75rem;
@@ -191,7 +391,7 @@ html.dark-mode {
   --color-pink: #7a3d63;
   --color-blue: #2d3f8a;
   --color-red: #8a3318;
-  --color-yellow: #6b6e12;
+  --color-yellow: #423a00; /* dark mode geel (was #6b6e12) */
   --onboarding-text: #fff;
   --onboarding-text-dark: #fff;
   --onboarding-label:#fff;
@@ -207,7 +407,7 @@ html.dark-mode {
   --module-text-input: #1b1f1dcc;
 
   --color-text-inverse: #142621;
-  --color-text-muted: #b9bec2;
+  --color-text-muted: #c9cdd1; /* lichter voor contrast (was #b9bec2) */
   --color-surface: #1b1f1d;
 
   --color-success-bg: #12301f;
@@ -242,11 +442,21 @@ html.dark-mode {
   --accent-module-3: var(--accent-module-3-dark);
   --accent-module-4: var(--accent-module-4-dark);
 
-  --gradient-bg-cyan: radial-gradient(circle at 0% 0%, rgb(59, 129, 102) 0%, rgb(26 26 26));
+  --gradient-bg-cyan: radial-gradient(circle at 0% 0%, rgb(40, 92, 72) 0%, rgb(26 26 26)); /* groen iets donkerder voor contrast (was rgb(59, 129, 102)) */
   --gradient-bg-cyan-card: radial-gradient(circle at 0% 0%, rgb(181 219 206 / 0.4) 0%, transparent);
   --gradient-bg-header: radial-gradient(circle at 0% 0%, rgb(4 5 5 / 40%) 0%, transparent);
 }
 
+
+/* Knoppen en formuliervelden gebruiken standaard het lettertype van de browser (bijv. Arial, 13px).
+   Zo krijgen ze het lettertype en de grootte van de site; eigen regels per knop gaan hier gewoon overheen. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
 
 img,
 svg {
@@ -279,7 +489,7 @@ svg {
   display: flex;
   flex-wrap: wrap;
   gap: 0.15em 0.9em;
-  font-size: var(--size-xs);
+  font-size: var(--size-sm);
   font-family: var(--font-light);
   color: var(--color-text-muted);
 }
@@ -288,8 +498,10 @@ svg {
   display: none;
 }
 
+/* Na de "/" staat wat een schermlezer voorleest in plaats van het teken. */
 .password-rules li::before {
   content: "✗";
+  content: "✗" / "nog niet: ";
   display: inline-block;
   width: 1.1em;
   color: var(--color-error-text);
@@ -301,5 +513,35 @@ svg {
 
 .password-rules li.is-met::before {
   content: "✓";
+  content: "✓" / "in orde: ";
   color: var(--color-success-text);
+}
+
+@media (min-width: 768px) {
+  html {
+    --size-card-text: 1rem;
+  }
+}
+
+/* "Naar de inhoud"-link (Layout.astro): onzichtbaar tot hij focus krijgt met Tab. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 1000;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  background: var(--color-cyan-dark);
+  color: #fff;
+  font-family: var(--font-bold);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* De hoofdinhoud krijgt focus via de skip-link; geen focusrand om het hele blok. */
+main[tabindex="-1"]:focus {
+  outline: none;
 }

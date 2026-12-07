@@ -21,30 +21,32 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
 ---
 
 <!-- Hamburger button -->
+<!-- Geen aria-label: NVDA leest in bladermodus dan toch de zichtbare stukjes los ("6", dan "/9").
+     De zichtbare "6/9" is aria-hidden; de verborgen tekst is wat de schermlezer in één keer voorleest. -->
 <button
   class="hamburger-btn"
   id="qnav-hamburger-btn"
-  aria-label={`Vragen, ${currentStep} van ${totalSteps}`}
   aria-expanded="false"
   aria-controls="qnav-panel"
   style={`--color-accent: ${accentColor}`}
 >
   <img class="table-of-contents-icon" src="/images/table-of-contents.svg" alt="">
-  {currentStep}<span class="step-total">/{totalSteps}</span>
+  <span class="step-count" aria-hidden="true">{currentStep}<span class="step-total">/{totalSteps}</span></span>
+  <span class="visually-hidden">Vragenoverzicht, vraag {currentStep} van {totalSteps}</span>
 </button>
 
 <!-- Overlay -->
 <div class="qnav-overlay" id="qnav-overlay"></div>
 
 <!-- Slide-in nav panel. inert zolang het dicht is: dan kun je er niet in tabben en leest een schermlezer het niet voor. -->
-<nav class="qnav-panel" id="qnav-panel" aria-label="Vragennavigatie" style={`--color-accent: ${accentColor}`} inert>
+<nav class="qnav-panel" id="qnav-panel" aria-label="Vragenoverzicht" style={`--color-accent: ${accentColor}`} inert>
   <div class="qnav-header">
     <div class="qnav-heading">
       <span class="qnav-title">{category}</span>
       <!-- Wordt door het script gevuld, bijvoorbeeld "3 van 9 gedaan". -->
       <span class="qnav-done-count" id="qnav-done-count" hidden></span>
     </div>
-    <button class="qnav-close-btn" id="qnav-close-btn" aria-label="Sluit vragennavigatie">&#10005;</button>
+    <button class="qnav-close-btn" id="qnav-close-btn" aria-label="Sluit vragenoverzicht"><span aria-hidden="true">&#10005;</span></button>
   </div>
   <ul class="qnav-list" data-category={categorySlug}>
     {categoryItems.map((navItem, idx) => (
@@ -54,15 +56,18 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
           class={idx + 1 === currentStep ? "active" : ""}
           aria-current={idx + 1 === currentStep ? "page" : undefined}
         >
-          <span class="qnav-step-num">{idx + 1}</span>
-          <span class="qnav-step-title">
+          {/* Zichtbaar: nummer, titel en vinkje als losse blokjes. NVDA las die in bladermodus één voor één
+              (eerst "1", dan pas de titel). Daarom zijn ze aria-hidden en leest de schermlezer de verborgen
+              tekst eronder in één keer: "Vraag 3: titel (gedaan)". */}
+          <span class="qnav-step-num" aria-hidden="true">{idx + 1}</span>
+          <span class="qnav-step-title" aria-hidden="true">
             {navItem.title || navItem.question || `Stap ${idx + 1}`}
           </span>
           <!-- Gedaan (vinkje) of nog niet gedaan (leeg rondje); wordt door het script gezet. -->
-          <span class="qnav-status" data-status hidden>
-            <span class="qnav-status-icon" aria-hidden="true"></span>
-            <span class="visually-hidden" data-status-text></span>
+          <span class="qnav-status" data-status aria-hidden="true" hidden>
+            <span class="qnav-status-icon"></span>
           </span>
+          <span class="visually-hidden">Vraag {idx + 1}: {navItem.title || navItem.question || `Stap ${idx + 1}`}<span data-status-text></span></span>
         </a>
       </li>
     ))}
@@ -136,7 +141,7 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
       const status = item.querySelector<HTMLElement>("[data-status]");
       const text = item.querySelector<HTMLElement>("[data-status-text]");
       if (status) status.hidden = false;
-      if (text) text.textContent = isDone ? "(gedaan)" : "(nog niet gedaan)";
+      if (text) text.textContent = isDone ? " (gedaan)" : " (nog niet gedaan)";
     });
 
     const count = document.getElementById("qnav-done-count");
@@ -189,7 +194,7 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
   }
 
   :global(html.dark-mode) .hamburger-btn:hover {
-    background: color-mix(in srgb, var(--color-accent) 85%, #ffffff);
+    background: color-mix(in srgb, var(--color-accent) 85%, #000000); /* donkerder: wit had te weinig contrast bij module 2 */
     border-color: color-mix(in srgb, var(--color-accent) 25%, #ffffff);
   }
 
@@ -205,7 +210,7 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
 
   .step-total {
     font-family: var(--font-light);
-    font-size: var(--size-xs);
+    font-size: var(--size-sm);
     /* Grijs is op de gekleurde moduleheader te licht; tekstkleur met wat transparantie blijft leesbaar. */
     color: var(--color-text);
     opacity: 0.8;
@@ -250,7 +255,8 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
     top: 0;
     left: 0;
     height: 100%;
-    width: 300px;
+    width: 340px; /* was 300px: ruimte voor de grotere tekst */
+    max-width: 90vw;
     background: var(--color-accent);
     z-index: 300;
     display: flex;
@@ -270,17 +276,17 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
     align-items: center;
     justify-content: space-between;
     padding: 1.25rem 1.25rem 1rem;
-    border-bottom: 1.5px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+    border-bottom: 1.5px solid color-mix(in srgb, var(--color-accent) 70%, var(--color-text));
     flex-shrink: 0;
-    background: var(--simulator-background-panel);
+    /* Kop in de modulekleur, zoals de knoppen bovenaan de vraagpagina. */
+    background: color-mix(in srgb, var(--color-accent) 45%, var(--simulator-background-panel));
   }
 
   .qnav-title {
-    font-family: var(--font-semi-bold);
-    font-size: var(--size-sm);
+    font-family: var(--font-bold);
+    font-size: var(--size-base); /* was --size-sm */
     letter-spacing: 0.07em;
     text-transform: uppercase;
-    opacity: 0.6;
     color: var(--color-text);
   }
 
@@ -288,8 +294,8 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--color-text) 10%, transparent);
-    border: none;
+    background: color-mix(in srgb, var(--color-accent) 60%, var(--simulator-background-panel));
+    border: 1px solid color-mix(in srgb, var(--color-text) 25%, transparent);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -301,7 +307,7 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
   }
 
   .qnav-close-btn:hover {
-    background: color-mix(in srgb, var(--color-text) 22%, transparent);
+    background: var(--simulator-background-panel);
   }
 
   .qnav-list {
@@ -317,38 +323,45 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.6rem 1.25rem;
+    padding: 0.7rem 1.25rem;
     text-decoration: none;
     color: var(--color-text);
     transition: background 0.15s;
   }
 
+  /* Hover en huidige vraag in de modulekleur (was grijs), zoals een gekozen antwoord in de vraag. */
   .qnav-list li a:hover {
-    background: color-mix(in srgb, var(--color-text) 7%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 22%, transparent);
   }
 
   .qnav-list li a.active {
-    background: color-mix(in srgb, var(--color-text) 12%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 50%, var(--simulator-background-panel));
+    box-shadow: inset 4px 0 0 color-mix(in srgb, var(--color-accent) 60%, var(--color-text));
     font-family: var(--font-bold);
   }
 
   .qnav-step-num {
     flex-shrink: 0;
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-    background: var(--simulator-num);
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--color-accent) 35%, var(--simulator-background-panel));
+    border: 1px solid color-mix(in srgb, var(--color-accent) 60%, var(--color-text));
     display: flex;
     align-items: center;
     justify-content: center;
     font-family: var(--font-bold);
-    font-size: var(--size-sm);
+    font-size: var(--size-base); /* was --size-sm */
     color: var(--color-text);
+  }
+
+  .qnav-list li a.active .qnav-step-num {
+    background: var(--color-accent);
   }
 
   .qnav-step-title {
     font-family: var(--font-semi-bold);
-    font-size: var(--size-sm);
+    font-size: var(--size-base); /* was --size-sm */
     line-height: 1.35;
     flex: 1;
     color: var(--color-text);
@@ -362,7 +375,7 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
 
   .qnav-done-count {
     font-family: var(--font-semi-bold);
-    font-size: var(--size-sm);
+    font-size: var(--size-base); /* was --size-sm */
     color: var(--color-text);
   }
 
@@ -387,7 +400,7 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
     border: 2px solid color-mix(in srgb, var(--color-text) 45%, transparent);
     display: grid;
     place-items: center;
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1;
   }
 
