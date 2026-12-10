@@ -15,7 +15,8 @@ export const toEmbedUrl = (url) => {
   // end-parameter springt de video naar 0:00 als iemand voorbij het einde klikt.
   // enablejsapi=1 laat de site de speler volgen; #einde=… is alleen voor ons script (YouTube negeert het).
   // cc_load_policy=0: ondertiteling staat niet vanzelf aan (en limitVideoEnds in videoLimit.js zet ze bij het afspelen uit).
-  const playerParams = `?cc_load_policy=0&enablejsapi=1${end ? `#einde=${end}` : ""}`;
+  // hl=nl: de knoppen en menu's van de speler in het Nederlands (anders leest een schermlezer ze in het Engels voor).
+  const playerParams = `?hl=nl&cc_load_policy=0&enablejsapi=1${end ? `#einde=${end}` : ""}`;
   if (url?.includes("youtube.com/watch?v=")) {
     const id = url.split("v=")[1]?.split("&")[0];
     return `https://www.youtube.com/embed/${id}${playerParams}`;
