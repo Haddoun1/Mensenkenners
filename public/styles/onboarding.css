@@ -77,12 +77,8 @@ html {
     align-items: center;
     text-align: center;
 
-    & .question-wrapper {
-      order: 1;
-    }
-
+    /* Geen "order" meer: de code staat al in de juiste volgorde (zie Layout-onboarding.astro). */
     & .progress-bar {
-      order: 2;
       align-items: center;
       justify-content: center;
     }

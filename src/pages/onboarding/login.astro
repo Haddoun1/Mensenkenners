@@ -70,11 +70,12 @@ export const prerender = false;
     </fieldset>
 
     <div class="buttons-onboarding">
-      <!-- "Ga terug" gaat altijd naar het dashboard. -->
+      <!-- Hoofdknop eerst: zo staat hij ook in de code (en dus voor VoiceOver en Tab) vóór "Ga terug",
+           net als op het scherm. "Ga terug" gaat altijd naar het dashboard. -->
+      <button type="submit">Inloggen</button>
       <a class="button-back" href="/" id="back-btn" aria-label="Ga terug naar Dashboard">
         <span class="onboarding-btn">Ga terug</span>
       </a>
-      <button type="submit">Inloggen</button>
     </div>
   </form>
 </MainLayout>

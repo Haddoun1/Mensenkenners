@@ -119,6 +119,24 @@ const {
             transition:animate="none"
             transition:name={(hasQuestion ?? Astro.slots.has("question")) ? "content-quiz" : "content"}
           >
+            {/* Volgorde in de code = volgorde op het scherm: kop en tekst, dan de vraag, dan de voortgang.
+                Een schermlezer volgt de code; eerst stonden de antwoorden vóór de kop en werden ze eerst voorgelezen. */}
+            <div class="questionnaire">
+              {/* Geen lege kop: die leest een schermlezer voor als "kop 1" zonder tekst.
+                  Pagina's zonder headingText (login, registreren) hebben hun eigen kop in het formulier. */}
+              {headingText && <h1>{headingText}</h1>}
+              {/* Een lege regel (\n\n) in de bodyText wordt een nieuwe alinea met witregel ertussen. */}
+              {String(bodyText).split(/\n\s*\n/).filter((paragraph) => paragraph.trim()).map((paragraph) => <p>{paragraph}</p>)}
+            </div>
+
+            {
+              (hasQuestion ?? Astro.slots.has("question")) && (
+                <div class="question-wrapper">
+                  <slot name="question" />
+                </div>
+              )
+            }
+
             {
               showProgress && (
                 <div class="progress-bar">
@@ -130,21 +148,6 @@ const {
                 </div>
               )
             }
-
-            {
-              (hasQuestion ?? Astro.slots.has("question")) && (
-                <div class="question-wrapper">
-                  <slot name="question" />
-                </div>
-              )
-            }
-            <div class="questionnaire">
-              {/* Geen lege kop: die leest een schermlezer voor als "kop 1" zonder tekst.
-                  Pagina's zonder headingText (login, registreren) hebben hun eigen kop in het formulier. */}
-              {headingText && <h1>{headingText}</h1>}
-              {/* Een lege regel (\n\n) in de bodyText wordt een nieuwe alinea met witregel ertussen. */}
-              {String(bodyText).split(/\n\s*\n/).filter((paragraph) => paragraph.trim()).map((paragraph) => <p>{paragraph}</p>)}
-            </div>
           </div>
 
           <!-- Links die eruitzien als knop. Geen <button> in de <a>: dat is ongeldige HTML en geeft
