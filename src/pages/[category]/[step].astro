@@ -1360,13 +1360,14 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
   }
 
   function closeSetting() {
-    // Stond de focus in het paneel, zet hem dan terug op de knop; anders raakt hij kwijt als het paneel inert wordt.
+    // Stond de focus in het paneel, haal hem daar dan weg. Niet terug naar de Simulator-knop: die is
+    // verborgen voor schermlezers, maar met focus erop leest een schermlezer hem toch voor.
     const hadFocus = settingPanel?.contains(document.activeElement);
     settingPanel?.classList.remove("open");
     settingOverlay?.classList.remove("open");
     settingBtn?.setAttribute("aria-expanded", "false");
     if (settingPanel) settingPanel.inert = true;
-    if (hadFocus) settingBtn?.focus();
+    if (hadFocus) document.activeElement?.blur();
   }
 
   settingBtn?.addEventListener("click", () =>
