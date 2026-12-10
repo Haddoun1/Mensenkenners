@@ -417,6 +417,22 @@ const {
 
   document.addEventListener("astro:page-load", setupNavigation);
 
+  // Na een stapwissel (zonder dat de pagina opnieuw laadt) blijft de focus van een schermlezer anders
+  // staan waar hij was: op "Ga verder" onderaan, en VoiceOver begint dan daar op de nieuwe stap.
+  // Daarom gaat de focus naar de kop van de nieuwe stap, zodat het voorlezen weer bovenaan begint.
+  // Niet bij de eerste keer laden: dan begint de schermlezer zelf al bovenaan.
+  let swappedPage = false;
+  document.addEventListener("astro:after-swap", () => { swappedPage = true; });
+  document.addEventListener("astro:page-load", () => {
+    if (!swappedPage) return;
+    swappedPage = false;
+    const target =
+      document.querySelector("main h1, main [role='heading'][aria-level='1']") ?? document.querySelector("main");
+    if (!target) return;
+    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+    target.focus({ preventScroll: true });
+  });
+
   document.addEventListener("astro:after-swap", () => {
     document.documentElement.classList.toggle("is-going-back", goingBack);
     goingBack = false;

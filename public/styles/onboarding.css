@@ -893,3 +893,9 @@ html.dark-mode .login-link a {
 html.dark-mode .forgot-password {
   color: var(--color-success-text);
 }
+
+/* De kop krijgt na een stapwissel de focus (voor schermlezers, zie Layout-onboarding.astro);
+   geen focusrand om een kop die je niet kunt aanklikken. */
+main [tabindex="-1"]:focus {
+  outline: none;
+}
