@@ -1381,6 +1381,33 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
   });
 </script>
 
+<script>
+  // Kom je hier vanaf een andere vraag (Volgende, Vorige of het vragenoverzicht), dan blijft VoiceOver op
+  // iPhone/iPad anders op de knop "Verder naar volgende vraag" staan: die staat op elke vraag op dezelfde
+  // plek. Daarom gaat de focus naar de kop van de nieuwe vraag, zodat het voorlezen weer bovenaan begint.
+  // Niet als je van een andere pagina komt (zoals het dashboard): dan begint de schermlezer zelf bovenaan.
+  const fromOtherStep = (() => {
+    try {
+      const from = new URL(document.referrer);
+      return from.origin === location.origin && /^\/[^/]+\/\d+\/?$/.test(from.pathname) && from.pathname !== location.pathname;
+    } catch {
+      return false;
+    }
+  })();
+
+  if (fromOtherStep) {
+    const target = document.querySelector("main h1") ?? document.querySelector("main .card");
+    if (target) {
+      if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+      // VoiceOver zet zijn cursor soms pas na het laden neer; daarom na het laden nog een keer.
+      window.addEventListener("load", () => {
+        if (document.activeElement === document.body) target.focus({ preventScroll: true });
+      }, { once: true });
+    }
+  }
+</script>
+
 
 <!-- MARK: CSS -->
 
@@ -1509,6 +1536,12 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
+  }
+
+  /* Kop en kaart krijgen alleen focus via het script (voor de schermlezer), geen kader nodig. */
+  .card-title[tabindex="-1"]:focus,
+  .card[tabindex="-1"]:focus {
+    outline: none;
   }
 
   .card-title {
