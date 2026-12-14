@@ -265,6 +265,10 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
             </div>
           )}
 
+        <!-- Tekst onder de video (after_video in de JSON): een kopje met uitleg, bijvoorbeeld wat je meeneemt uit het filmpje. -->
+          {item.after_video?.title && <h2 class="question-text reflection-question">{item.after_video.title}</h2>}
+          {item.after_video?.text && <p class="card-body card-body--after-video">{item.after_video.text}</p>}
+
         <!-- Videocarousel: één video tegelijk, bladeren met de knoppen. -->
           {carouselVideos.length > 0 && (
             <div class="video-carousel" data-video-carousel role="region" aria-roledescription="carousel" aria-label={item.title}>

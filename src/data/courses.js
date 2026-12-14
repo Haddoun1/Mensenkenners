@@ -14,7 +14,7 @@ export const courses = [
     title: "Onboarding",
     image: onboardingImage,
     description:
-      "Welkom bij de onboarding! In deze cursus maken we je wegwijs in het platform en leggen we uit wat je kunt verwachten in de verschillende delen van de cursus.",
+      "Begin hier. Je leert wat Mensenkenners is en hoe de training werkt. Daarna beantwoord je een paar korte vragen over je eigen ervaring.",
     progress: 0,
     href: "/onboarding/welkom",
     color: "var(--color-green)",
@@ -70,7 +70,7 @@ export const courses = [
 // daar via de Dashboard-knop bovenaan weg, waardoor die stap niet wordt opgeslagen en de module op 90% bleef staan.
 export const totals = {
   onboarding: 10,
-  module_1: 8,
+  module_1: 7,
   module_2: 9,
   module_3: 11,
   module_4: 9,

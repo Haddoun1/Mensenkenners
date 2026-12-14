@@ -45,7 +45,7 @@
       "type": "content",
       "section": "module_1_inclusief_contact",
       "title": "Module 1 - Inclusief contact",
-      "text": "Inclusief contact begint niet met precies weten wat iemand nodig heeft, maar met open, rustig en respectvol reageren. In deze module oefen je met basisprincipes die in veel situaties toepasbaar zijn. Deze module duurt ongeveer 15 minuten.",
+      "text": "Je hoeft niet precies te weten wat iemand nodig heeft. Goed contact begint met open, rustig en respectvol reageren. In deze les oefen je met de basis. Die kun je in veel situaties gebruiken.",
       "Category": "Module 1"
     },
     {
@@ -57,7 +57,7 @@
         "Spreek de persoon zelf aan.",
         "Vraag voordat je helpt.",
         "Doe geen aannames.",
-        "Geef iemand de ruimte om op diens eigen manier te reageren."
+        "Geef iemand de ruimte om op zijn eigen manier te reageren."
       ],
       "Category": "Module 1"
     },
@@ -66,8 +66,12 @@
       "type": "video",
       "section": "module_1_inclusief_contact",
       "title": "Video over inclusief contact",
-      "subtitle": "Bekijk het fragment. Let op wat er in het contact gebeurt.",
+      "subtitle": "Bekijk het filmpje. Let op wat er in het contact gebeurt.",
       "url": "https://vimeo.com/reviews/cc07abb6-20d0-4d53-9768-7278306dcb9a/videos/1238261246",
+      "after_video": {
+        "title": "Wat neem je mee uit het filmpje?",
+        "text": "Iedereen laten meedoen, ook mensen met een beperking, doe je altijd. Niet alleen als het jou goed uitkomt."
+      },
       "optional": true,
       "Category": "Module 1"
     },
@@ -75,18 +79,9 @@
       "id": "m1_reflectie_buitengesloten",
       "type": "content",
       "section": "module_1_inclusief_contact",
-      "title": "Sta er even bij stil",
-      "text": "Ook in een bijeenkomst, in een wachtruimte of aan de telefoon kan iemand die doof is buitengesloten raken van een gesprek zonder dat je het doorhebt.",
-      "question": "Herken je deze situatie?",
-      "Category": "Module 1"
-    },
-    {
-      "id": "m1_video_youtube",
-      "type": "video",
-      "section": "module_1_inclusief_contact",
-      "title": "Bekijk deze korte video",
-      "library_title": "Onbeperkt werken begint met de vraag: Heb je iets nodig?",
-      "url": "https://youtu.be/Exd7KPKudOI?si=6mTWNFaArUTTinZX",
+      "title": "Sta er even bij stil, en ga dan pas door naar de volgende vraag",
+      "text": "Soms doet iemand die doof is niet mee aan een gesprek, zonder dat jij het merkt. Dat kan gebeuren in een bijeenkomst, in een wachtruimte of aan de telefoon.",
+      "question": "Heb je dit weleens meegemaakt?",
       "Category": "Module 1"
     },
     {
@@ -144,7 +139,7 @@
       "type": "content",
       "section": "module_2_perspectief_inlevingsvermogen",
       "title": "Module 2 - Perspectief en inlevingsvermogen",
-      "text": "Perspectief en inlevingsvermogen gaat niet over medelijden of kinderachtige taal gebruiken, maar om iemand als gelijke behandelen. In deze module oefen je met perspectief nemen aan de hand van herkenbare momenten. Deze module duurt ongeveer 15 minuten.",
+      "text": "Je inleven in een ander betekent niet dat je medelijden hebt of praat als tegen een kind. Het betekent dat je iemand als gelijke behandelt. In deze les oefen je met situaties die je herkent. Zo leer je kijken vanuit de ander.",
       "Category": "Module 2"
     },
     {
@@ -153,6 +148,10 @@
       "section": "module_2_perspectief_inlevingsvermogen",
       "title": "Video over wanneer iets vanzelfsprekend lijkt",
       "url": "https://www.youtube.com/watch?v=LeG7fpxKnW0&end=119",
+      "after_video": {
+        "title": "Wat neem je mee uit het filmpje?",
+        "text": "Over de stoep lopen is voor de meeste mensen heel gewoon. Maar zit je in een rolstoel? Dan kom je veel dingen tegen die het lastig maken, zoals een hoge stoeprand of een kapotte tegel. Zo gaat het vaak voor mensen met een beperking. Elke dag komen ze dingen tegen die jij misschien nooit ziet. Daar gaat deze les over."
+      },
       "Category": "Module 2"
     },
     {
@@ -160,8 +159,11 @@
       "type": "video",
       "section": "module_2_perspectief_inlevingsvermogen",
       "title": "Video over een hand geven",
-      "text": "Een hand geven voelt voor veel mensen vanzelfsprekend. Maar niet iedereen kan of wil op dezelfde manier begroeten. Vraag wat iemand prettig vindt en stem je begroeting daarop af.",
       "url": "https://vimeo.com/reviews/cc07abb6-20d0-4d53-9768-7278306dcb9a/videos/1238261148",
+      "after_video": {
+        "title": "Wat neem je mee uit het filmpje?",
+        "text": "Voor veel mensen is een hand geven heel normaal. Maar niet iedereen kan of wil op dezelfde manier begroeten. Vraag wat iemand fijn vindt, en begroet hem of haar op die manier."
+      },
       "Category": "Module 2"
     },
     {
@@ -169,8 +171,8 @@
       "type": "question",
       "section": "module_2_perspectief_inlevingsvermogen",
       "title": "Wanneer iets vanzelfsprekend lijkt",
-      "text": "Sommige dingen doe je zonder na te denken. Voor een ander kan precies dat een drempel zijn.",
-      "question": "Wat doe jij vanzelfsprekend in contact met anderen, waar anderen misschien niet bij stilstaan?",
+      "text": "Sommige dingen doe je zonder erover na te denken. Maar voor een ander kan juist dat lastig zijn.",
+      "question": "Wat doe jij in contact met mensen heel vanzelfsprekend, maar is voor een ander niet zo makkelijk?",
       "input_type": "long_text",
       "required": true,
       "Category": "Module 2"
@@ -180,8 +182,11 @@
       "type": "video",
       "section": "module_2_perspectief_inlevingsvermogen",
       "title": "Video over onzekerheid bij het vragen om hulp",
-      "text": "Niet iedereen vraagt gemakkelijk om hulp. Daarom is het belangrijk om ondersteuning aan te bieden zonder deze op te dringen.",
       "url": "https://vimeo.com/reviews/cc07abb6-20d0-4d53-9768-7278306dcb9a/videos/1238260903",
+      "after_video": {
+        "title": "Wat neem je mee uit het filmpje?",
+        "text": "Niet iedereen vraagt makkelijk om hulp. Bied daarom zelf hulp aan, maar laat de ander kiezen. Dring je hulp niet op."
+      },
       "Category": "Module 2"
     },
     {
@@ -189,7 +194,7 @@
       "type": "question",
       "section": "module_2_perspectief_inlevingsvermogen",
       "title": "Aanname of vraag?",
-      "text": "Weten of je wel of juist niet hulp moet aanbieden, is voor veel mensen lastig. Hoe ga jij hiermee om? Je krijgt hieronder 3 situaties te zien, kies bij elk wat jij zou doen.",
+      "text": "Soms weet je niet goed of je hulp moet aanbieden. Hoe doe jij dat? Je ziet zo 3 situaties. Kies bij elke situatie wat jij zou doen.",
       "scenario_label": "Situatie",
       "input_type": "scenarios",
       "required": true,
