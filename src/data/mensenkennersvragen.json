@@ -289,7 +289,7 @@
       "type": "content",
       "section": "module_3_toegankelijkheid_werkplek",
       "title": "Module 3 - Toegankelijkheid van jouw werkplek",
-      "text": "Toegankelijkheid is helaas niet op elke locatie vanzelfsprekend. Door te weten wat obstakels kunnen zijn en te kunnen informeren, kan je mensen met een beperking helpen inschatten of ze extra ondersteuning nodig hebben op locatie. Deze module duurt ongeveer 15 minuten.",
+      "text": "Niet elke plek is goed toegankelijk. Soms zijn er dingen die het lastig maken, zoals een trap of een smalle deur. Weet je wat die dingen zijn op jouw werk? Dan kun je mensen met een beperking goed informeren. Zo weten ze van tevoren of ze hulp nodig hebben op die plek.",
       "Category": "Module 3"
     },
     {
@@ -298,6 +298,10 @@
       "section": "module_3_toegankelijkheid_werkplek",
       "title": "Video over een toegankelijke werkplek",
       "url": "https://www.youtube.com/watch?v=pLw4ZjlX5xM&t=13s",
+      "after_video": {
+        "title": "Wat neem je mee uit het filmpje?",
+        "text": "Een plek is niet alleen toegankelijk door een lift. Wilma vertelt over veel dingen die het lastig maken. Bijvoorbeeld snoeren onder het bureau, of collega's die een printer niet willen verplaatsen. Het is belangrijk dat je weet wat er op jouw werkplek lastig kan zijn, en hoe jij kunt helpen om het beter te maken. Daar gaat deze les over."
+      },
       "optional": true,
       "Category": "Module 3"
     },
@@ -307,8 +311,8 @@
       "section": "module_3_toegankelijkheid_werkplek",
       "title": "Wat maakt een werkplek toegankelijk?",
       "paragraphs": [
-        "Een toegankelijke plek of locatie gaat niet alleen over de vraag of er een lift, een drempelvrije ingang of een aangepast toilet aanwezig is. Het gaat er net zo goed om dat je kan meedenken over toegankelijkheid en obstakels begrijpt.",
-        "We gaan kijken naar de fysieke toegankelijkheid van jouw eigen werkplek: wat er al is, en wat er nog beter kan."
+        "Een plek is niet alleen toegankelijk door een lift, een ingang zonder drempel of een aangepast toilet. Het is ook belangrijk dat jij weet wat lastig kan zijn voor iemand en dat je meedenkt.",
+        "We kijken nu naar je eigen werkplek. Hoe makkelijk kom je er binnen en hoe makkelijk beweeg je je er? Wat is er al goed, en wat kan beter?"
       ],
       "Category": "Module 3"
     },
@@ -317,7 +321,7 @@
       "type": "question",
       "section": "module_3_toegankelijkheid_werkplek",
       "title": "Toegankelijkheid inschatten",
-      "question": "Hoe toegankelijk schat je jouw locatie in?",
+      "question": "Welk cijfer geef je jouw werkplek van 1 tot 5? Hoe makkelijk kan iemand met een beperking er komen en zich er bewegen?",
       "input_type": "rating",
       "required": true,
       "scale": {
@@ -333,7 +337,7 @@
       "type": "content",
       "section": "module_3_toegankelijkheid_werkplek",
       "title": "Vindbare informatie",
-      "text": "Het kunnen informeren over toegankelijkheid is essentieel om een bezoek voor iedereen goed te laten verlopen. Een toegankelijke ingang of een rustige ruimte helpt een bezoeker namelijk pas echt als die ook weet dat hij er is, en jij die informatie duidelijk en zonder aarzelen kan geven.",
+      "text": "Goede informatie over toegankelijkheid is heel belangrijk. Dan verloopt een bezoek voor iedereen goed. Een ingang zonder drempel of een rustige ruimte helpt alleen als de bezoeker weet dat die er is. Daarom is het belangrijk dat jij die informatie duidelijk kunt geven.",
       "Category": "Module 3"
     },
     {
@@ -341,15 +345,15 @@
       "type": "question",
       "section": "module_3_toegankelijkheid_werkplek",
       "title": "Vindbare informatie",
-      "question": "Welke informatie over toegankelijkheid is eenvoudig te vinden op jullie website of communicatiekanalen?",
+      "question": "Welke informatie over toegankelijkheid vind je makkelijk op jullie website of in andere berichten van jullie organisatie?",
       "input_type": "multiple_choice",
       "required": true,
       "max_selections": 3,
       "options": [
         "Informatie over de ingang",
-        "Informatie over toegankelijke toiletten",
-        "Informatie over hulpmiddelen",
-        { "text": "Geen informatie/Niet duidelijk", "exclusive": true }
+        "Informatie over toiletten voor mensen met een beperking",
+        "Informatie over hulpmiddelen (bijvoorbeeld een rolstoel of een hellingbaan)",
+        { "text": "Geen van deze / weet ik niet", "exclusive": true }
       ],
       "Category": "Module 3"
     },
@@ -358,14 +362,15 @@
       "type": "question",
       "section": "module_3_toegankelijkheid_werkplek",
       "title": "Ontbrekende informatie",
-      "question": "Welke informatie ontbreekt volgens jou of kan duidelijker?",
+      "question": "Welke informatie mist nog? Wat kun je toevoegen?",
       "input_type": "multiple_choice",
       "required": true,
       "max_selections": 3,
       "options": [
         "Informatie over de ingang",
-        "Informatie over toegankelijke toiletten",
-        "Informatie over hulpmiddelen"
+        "Informatie over toiletten voor mensen met een beperking",
+        "Informatie over hulpmiddelen",
+        { "text": "Iets anders, namelijk:", "other": true }
       ],
       "Category": "Module 3"
     },
@@ -374,11 +379,11 @@
       "type": "question",
       "section": "module_3_toegankelijkheid_werkplek",
       "title": "Verbeterpunt",
-      "question": "Een verbetering die direct verschil zou maken voor bezoekers is...",
+      "question": "Iets wat ik meteen kan verbeteren voor bezoekers is …",
       "input_type": "sentence_completion",
       "required": true,
       "Category": "Module 3",
-      "example_answer": "Bijvoorbeeld: Een verbetering die direct verschil zou maken voor bezoekers is duidelijke informatie op de website over toegankelijkheid en beschikbare voorzieningen."
+      "example_answer": "Bijvoorbeeld: Iets wat ik meteen kan verbeteren voor bezoekers is duidelijke informatie op de website over toegankelijkheid en de voorzieningen die er zijn."
     },
     {
       "id": "m3_video_toegankelijkheid_wijzer",
@@ -386,6 +391,10 @@
       "section": "module_3_toegankelijkheid_werkplek",
       "title": "Je hoeft niet iedereen te wijzen op toegankelijkheid",
       "url": "https://vimeo.com/reviews/cc07abb6-20d0-4d53-9768-7278306dcb9a/videos/1238260904",
+      "after_video": {
+        "title": "Wat neem je mee uit het filmpje?",
+        "text": "Je hoeft niet iedereen uit jezelf te vertellen over toegankelijkheid. Zorg wel dat de informatie makkelijk te vinden is voor wie het nodig heeft."
+      },
       "optional": true,
       "Category": "Module 3"
     },
@@ -422,7 +431,7 @@
       "type": "content",
       "section": "module_4_praktijksituaties_toepassing",
       "title": "Module 4 - Praktijksituaties en toepassing",
-      "text": "Het leren toepassen van de kennis uit deze online training maakt het verschil voor mensen met een beperking in de praktijk. Test je reacties in deze module.",
+      "text": "Wat je in deze training hebt geleerd, maakt pas echt verschil als je het gebruikt. In deze les oefen je met situaties uit de praktijk. Zo test je hoe jij reageert.",
       "Category": "Module 4"
     },
     {
@@ -430,25 +439,25 @@
       "type": "question",
       "section": "module_4_praktijksituaties_toepassing",
       "title": "Scenario: auditieve beperking",
-      "question": "Een bezoeker aan de balie lijkt je niet goed te verstaan en vraagt je iets te herhalen. Wat doe je?",
+      "question": "Een bezoeker aan de balie verstaat je niet goed. Hij vraagt of je het nog een keer wilt zeggen. Wat doe je?",
       "input_type": "single_choice",
       "required": true,
       "options": [
         {
           "id": "A",
-          "text": "Ik praat harder, zodat de bezoeker mij beter hoort.",
-          "feedback": "Dat kan helpen als er gewoon veel omgevingsgeluid is, maar bij een gehoorbeperking maakt harder praten het geluid vaak vervormder in plaats van duidelijker, en het kan overkomen als ongeduld. Tip: probeer eerst rustiger en duidelijker te articuleren voordat je het volume verhoogt."
+          "text": "Ik praat harder.",
+          "feedback": "Als er veel lawaai is, kan dat helpen. Maar hoort iemand slecht? Dan maakt harder praten het geluid vaak minder duidelijk. Het kan ook overkomen alsof je ongeduldig bent.\n\nTip: Praat eerst rustig en duidelijk. Praat pas harder als dat niet helpt."
         },
         {
           "id": "B",
-          "text": "Ik herhaal het rustig, kijk de bezoeker aan en bied aan om het ook op te schrijven.",
+          "text": "Ik zeg het nog een keer rustig. Ik kijk de bezoeker aan en vraag of ik het ook kan opschrijven.",
           "is_correct": true,
-          "feedback": "Dat werkt hier goed, want je houdt het contact in stand en geeft de bezoeker een alternatief als spreken niet aanslaat. Tip: door de bezoeker aan te kijken terwijl je praat, houd je ook liplezen mogelijk."
+          "feedback": "Dit werkt goed. Je blijft in contact met de bezoeker. En als praten niet goed werkt, is er een andere manier: opschrijven.\n\nTip: Kijk de bezoeker aan als je praat. Dan kan hij of zij ook liplezen."
         },
         {
           "id": "C",
-          "text": "Ik vraag een collega het over te nemen.",
-          "feedback": "Dat kan een goede aanvulling zijn als een collega bijvoorbeeld gebarentaal beheerst, maar als eerste reactie kan het overkomen alsof je de bezoeker doorschuift voordat je zelf iets hebt geprobeerd. Tip: probeer eerst zelf te schakelen, en schakel een collega in als dat niet genoeg blijkt."
+          "text": "Ik vraag of een collega het van me overneemt.",
+          "feedback": "Dat kan helpen als een collega bijvoorbeeld gebarentaal kent. Maar doe je dit meteen? Dan kan het voelen alsof je de bezoeker doorstuurt, zonder dat je het zelf hebt geprobeerd.\n\nTip: Probeer het eerst zelf op een andere manier. Lukt dat niet? Vraag dan een collega om hulp."
         }
       ],
       "Category": "Module 4"
@@ -458,30 +467,30 @@
       "type": "question",
       "section": "module_4_praktijksituaties_toepassing",
       "title": "Scenario: visuele beperking",
-      "question": "Een bezoeker met een blindengeleidehond komt binnen en aarzelt om door te lopen. Wat doe je?",
+      "question": "Een bezoeker met een blindengeleidehond komt binnen. Hij of zij blijft staan en lijkt te twijfelen. Wat doe je?",
       "input_type": "single_choice",
       "required": true,
       "options": [
         {
           "id": "A",
-          "text": "Ik loop naar de bezoeker toe en vraag: kan ik iets voor je doen?",
+          "text": "Ik loop naar de bezoeker toe en vraag: \"Kan ik iets voor je doen?\"",
           "is_correct": true,
-          "feedback": "Dat werkt hier goed, dit is dezelfde aanpak die ook al in de rest van de training terugkomt: eerst vragen in plaats van aannemen. Tip: wacht het antwoord af voordat je iets doet, ook als je denkt te weten wat nodig is."
+          "feedback": "Dit werkt goed. Je vraagt eerst wat iemand nodig heeft, in plaats van dat je zelf iets bedenkt. Dat heb je ook al in de andere lessen geleerd.\n\nTip: Wacht op het antwoord voordat je iets doet. Ook als je denkt dat je al weet wat nodig is."
         },
         {
           "id": "B",
-          "text": "Ik weiger de hond, want honden zijn verboden op deze locatie",
-          "feedback": "Een geleidehond is wettelijk altijd toegestaan, ook op plekken waar honden in het algemeen niet mogen. Tip: behandel een geleidehond nooit als een gewoon huisdier en aai de hond niet."
+          "text": "Ik zeg dat de hond niet naar binnen mag, want honden zijn hier niet toegestaan.",
+          "feedback": "Een geleidehond mag volgens de wet bijna overal naar binnen, ook op plekken waar andere honden niet mogen.\n\nTip: Een geleidehond is geen gewoon huisdier. De hond is aan het werk. Aai de hond daarom niet, en praat of speel er ook niet mee."
         },
         {
           "id": "C",
           "text": "Ik roep van een afstand dat de balie links is.",
-          "feedback": "De intentie om snel te helpen is goed, maar roepen van een afstand geeft geen houvast en kan verwarrend zijn. Tip: loop naar de bezoeker toe in plaats van vanaf een afstand te communiceren."
+          "feedback": "Je wilt snel helpen, en dat is goed. Maar als je van een afstand roept, weet de bezoeker niet goed waar je bent. Dat kan verwarrend zijn.\n\nTip: Loop naar de bezoeker toe. Praat pas als je bij de bezoeker bent."
         },
         {
           "id": "D",
           "text": "Ik wacht tot de bezoeker zelf iets vraagt.",
-          "feedback": "Dat kan passend zijn als je weet dat iemand liever zelfstandig blijft, maar bij zichtbare aarzeling kan wachten ook aanvoelen als onopgemerkt blijven. Tip: een korte \"kan ik iets voor je doen?\" kost weinig en laat de bezoeker zelf bepalen of hij hulp wil."
+          "feedback": "Soms wil iemand liever alles zelf doen. Maar als iemand twijfelt, kan het voelen alsof niemand hem of haar ziet.\n\nTip: Vraag kort: \"Kan ik iets voor je doen?\" Dat kost weinig. En de bezoeker kiest zelf of hij of zij hulp wil."
         }
       ],
       "Category": "Module 4"
@@ -491,22 +500,25 @@
       "type": "question",
       "section": "module_4_praktijksituaties_toepassing",
       "title": "Scenario: motorische beperking",
-      "question": "Een bezoeker in een rolstoel belt van tevoren om te vragen of de locatie rolstoeltoegankelijk is. Wat doe je?",
+      "question": "Een bezoeker in een rolstoel belt voordat hij of zij langskomt. Hij of zij wil weten of je met een rolstoel goed naar binnen kunt en je goed kunt bewegen. Wat doe je?",
       "input_type": "single_choice",
       "required": true,
       "options": [
         {
           "id": "A",
-          "text": "Je zegt dat het waarschijnlijk wel lukt."
+          "text": "Ik geef een eerlijk en duidelijk antwoord, ook als het antwoord nee is.",
+          "is_correct": true,
+          "feedback": "Dit werkt goed. De bezoeker kan zich dan voorbereiden of iets anders regelen. Dat helpt veel meer dan een vaag \"het komt wel goed\".\n\nTip: Zeg precies wat wel en niet goed te doen is met een rolstoel. Bijvoorbeeld: \"De ingang is goed te doen, maar het toilet is te klein voor een rolstoel.\""
         },
         {
           "id": "B",
-          "text": "Je geeft eerlijk en concreet aan wat wel en niet toegankelijk is.",
-          "is_correct": true
+          "text": "Ik zeg dat het wel goed komt, maar ik weet het eigenlijk niet zeker.",
+          "feedback": "Dat voelt op dat moment vriendelijk. Maar als het niet klopt, krijgt de bezoeker een vervelende verrassing. Dat had je kunnen voorkomen.\n\nTip: Weet je het niet zeker? Zeg dat dan eerlijk. Maak bijvoorbeeld een afspraak om terug te bellen en vraag het na."
         },
         {
           "id": "C",
-          "text": "Je zegt dat de bezoeker het zelf het beste even kan proberen."
+          "text": "Ik stuur de bezoeker door naar iemand anders, zonder zelf iets te zeggen.",
+          "feedback": "Dat kan goed zijn als jij het antwoord echt niet weet en een collega wel. Maar het voelt voor de bezoeker prettiger als je eerst vertelt wat je zelf wél weet.\n\nTip: Vertel eerst wat je al weet. Stuur de bezoeker daarna door voor de rest."
         }
       ],
       "explanation": "Geef duidelijke informatie en beloof niets wat je niet zeker weet.",
@@ -517,7 +529,7 @@
       "type": "question",
       "section": "module_4_praktijksituaties_toepassing",
       "title": "Scenario: spraakbeperking",
-      "question": "Een bezoeker stottert tijdens het stellen van vragen. Wat doe je?",
+      "question": "Een bezoeker stelt je een vraag en stottert. Wat doe je?",
       "input_type": "multiple_choice",
       "min_selections": 2,
       "max_selections": 2,
@@ -525,25 +537,25 @@
       "options": [
         {
           "id": "A",
-          "text": "Ik maak de zin af om het gesprek sneller te laten verlopen.",
-          "feedback": "Dit komt vaak voort uit een goede intentie, namelijk het gesprek soepel laten verlopen, maar het kan de bezoeker het gevoel geven niet de tijd te krijgen om zichzelf uit te drukken. Tip: laat de bezoeker de zin afmaken, ook als dat langer duurt dan je gewend bent."
+          "text": "Ik maak de zin voor de bezoeker af, dan hoeft hij of zij niet zo lang te stotteren.",
+          "feedback": "Je bedoelt het goed: je wilt het gesprek makkelijker maken. Maar de bezoeker kan dan het gevoel krijgen dat hij of zij niet de tijd krijgt om zelf te zeggen wat hij of zij wil.\n\nTip: Laat de bezoeker de zin zelf afmaken, ook als dat langer duurt dan je gewend bent."
         },
         {
           "id": "B",
-          "text": "Ik geef de bezoeker rustig de tijd om uit te spreken.",
+          "text": "Ik geef de bezoeker rustig de tijd om de zin af te maken.",
           "is_correct": true,
-          "feedback": "Dat werkt hier goed, want je laat zien dat er geen haast bij is en dat de bezoeker de ruimte krijgt. Tip: vermijd het invullen van woorden, ook als je denkt te weten wat er komt."
+          "feedback": "Dit werkt goed. Je laat zien dat er geen haast is en dat de bezoeker de tijd krijgt.\n\nTip: Zeg geen woorden voor de bezoeker, ook als je denkt dat je weet wat hij of zij wil zeggen."
         },
         {
           "id": "C",
-          "text": "Ik vraag of schrijven makkelijker is.",
-          "feedback": "Dat kan een prettig alternatief zijn voor sommige bezoekers, maar niet iedereen die stottert vindt schrijven per se makkelijker. Tip: bied het aan als optie, maar laat de bezoeker zelf kiezen in plaats van het als vanzelfsprekend voor te stellen."
+          "text": "Ik vraag of opschrijven makkelijker is.",
+          "feedback": "Voor sommige bezoekers is dat fijn. Maar niet iedereen die stottert vindt opschrijven makkelijker.\n\nTip: Je kunt het aanbieden, maar laat de bezoeker zelf kiezen. Ga er niet vanuit dat opschrijven beter is."
         },
         {
           "id": "D",
-          "text": "Ik vraag wat de bezoeker van mij nodig heeft.",
+          "text": "Ik vraag de bezoeker wat hij of zij van mij nodig heeft.",
           "is_correct": true,
-          "feedback": "Dat werkt minstens zo goed als rustig wachten, want je legt de regie direct bij de bezoeker zelf. Tip: een open vraag als deze werkt in bijna elke situatie waarin je niet zeker weet wat iemand nodig heeft."
+          "feedback": "Dit werkt net zo goed als rustig wachten. Want de bezoeker bepaalt zelf wat er gebeurt.\n\nTip: Deze vraag kun je bijna altijd stellen als je niet zeker weet wat iemand nodig heeft. Stel deze vraag als de bezoeker klaar is met praten."
         }
       ],
       "Category": "Module 4"
@@ -553,25 +565,25 @@
       "type": "question",
       "section": "module_4_praktijksituaties_toepassing",
       "title": "Scenario: opvallend uiterlijk",
-      "question": "Een bezoeker met een opvallend uiterlijk komt binnen. Je merkt dat je nieuwsgierig bent. Wat doe je?",
+      "question": "Een bezoeker die er anders uitziet dan je gewend bent, komt binnen. Je bent nieuwsgierig. Wat doe je?",
       "input_type": "single_choice",
       "required": true,
       "options": [
         {
           "id": "A",
-          "text": "Ik voer een gesprek zoals bij elke bezoeker (niet over het uiterlijk).",
+          "text": "Ik praat met de bezoeker zoals met iedere andere bezoeker. Ik begin niet over hoe hij of zij eruitziet.",
           "is_correct": true,
-          "feedback": "Dat werkt hier goed, want de bezoeker komt voor een zaak, niet om over zijn uiterlijk te praten. Tip: nieuwsgierigheid mag er zijn, het gaat erom dat je er niet naar handelt tijdens het gesprek."
+          "feedback": "Dit werkt goed. De bezoeker komt met een reden. Hij of zij komt niet om over zijn of haar uiterlijk te praten.\n\nTip: Het is normaal dat je nieuwsgierig bent. Maar laat het niet merken in het gesprek."
         },
         {
           "id": "B",
-          "text": "Ik vraag naar de reden van het uiterlijk.",
-          "feedback": "Dat komt vaak voort uit oprechte interesse, maar het kan voor de bezoeker voelen alsof die eerst wordt aangesproken op het uiterlijk voordat er over de eigenlijke vraag wordt gepraat. Tip: laat dit initiatief bij de bezoeker; als die er zelf over begint, mag je daar natuurlijk op ingaan."
+          "text": "Ik vraag waarom de bezoeker er zo uitziet.",
+          "feedback": "Vaak vraag je dit omdat je echt geïnteresseerd bent. Maar voor de bezoeker kan het voelen alsof het eerst over het uiterlijk gaat, en pas daarna over de reden waarom hij of zij kwam.\n\nTip: Begin er zelf niet over. Begint de bezoeker er wel over? Dan kun je er gewoon op ingaan."
         },
         {
           "id": "C",
-          "text": "Ik kijk zo min mogelijk en doe extra formeel.",
-          "feedback": "Dat komt vaak voort uit de wens om niet onbeleefd te zijn, maar overdreven formeel gedrag kan juist opvallen en afstandelijk overkomen. Tip: je zo normaal mogelijk opstellen werkt meestal beter dan een bewust andere houding aannemen."
+          "text": "Ik kijk de bezoeker zo weinig mogelijk aan en doe extra beleefd en afstandelijk.",
+          "feedback": "Je wilt niet onbeleefd zijn, en dat is goed. Maar als je je anders gedraagt dan normaal, valt dat juist op. Het kan ook afstandelijk overkomen.\n\nTip: Doe zo normaal mogelijk. Dat werkt meestal beter dan dat je je expres anders gedraagt."
         }
       ],
       "Category": "Module 4"
@@ -614,14 +626,62 @@
       "Category": "Module 4"
     },
     {
-      "id": "m4_meenemen",
-      "type": "question",
+      "id": "m4_afgerond_mensenkenners",
+      "type": "content",
+      "section": "module_4_praktijksituaties_toepassing",
+      "title": "Je hebt Mensenkenners afgerond",
+      "balance_title": true,
+      "text": "Goed gedaan! Je hebt alle vier de modules gedaan. Je hebt gekeken, geoefend en nagedacht over sociale toegankelijkheid.",
+      "Category": "Module 4"
+    },
+    {
+      "id": "m4_wat_neem_je_mee",
+      "type": "content",
       "section": "module_4_praktijksituaties_toepassing",
       "title": "Wat neem je mee?",
-      "question": "Wat neem je uit deze module mee naar je eigen dag, bijeenkomst of activiteit?",
+      "list_numbered": true,
+      "list": [
+        { "title": "Vraag het gewoon.", "text": "Denk niet dat je al weet wat iemand nodig heeft. Vraag: \"Kan ik iets voor je doen?\" Zegt iemand nee? Dat is ook goed." },
+        { "title": "Praat met de persoon zelf.", "text": "Dus niet met de begeleider of de tolk." },
+        { "title": "Iedereen hoort erbij.", "text": "Mensen met een beperking hebben hetzelfde recht om mee te doen. Dat is geen gunst. Het is ook niet alleen jouw taak. Ook je organisatie kan zorgen dat iedereen mee kan doen." }
+      ],
+      "Category": "Module 4"
+    },
+    {
+      "id": "m4_anders_doen_meenemen",
+      "type": "question",
+      "section": "module_4_praktijksituaties_toepassing",
+      "title": "Wat ga jij na deze training anders doen?",
       "note": "Goed om te weten: je groepsleider (bijvoorbeeld je leidinggevende) en Stichting Mensenkenners kunnen je antwoord lezen, zonder je naam of e-mailadres. Zo zien we samen wat de training oplevert.",
       "input_type": "long_text",
       "required": true,
+      "Category": "Module 4"
+    },
+    {
+      "id": "m4_wanneer_eerste_keer",
+      "type": "question",
+      "section": "module_4_praktijksituaties_toepassing",
+      "title": "Wanneer ga je dit voor het eerst doen?",
+      "input_type": "single_choice",
+      "required": true,
+      "options": [
+        { "id": "A", "text": "Morgen" },
+        { "id": "B", "text": "Deze week" },
+        { "id": "C", "text": "De volgende keer als ik iemand met een beperking zie" }
+      ],
+      "Category": "Module 4"
+    },
+    {
+      "id": "m4_pas_het_begin",
+      "type": "content",
+      "section": "module_4_praktijksituaties_toepassing",
+      "title": "Dit is pas het begin",
+      "paragraphs": [
+        "Mensenkenners is een eerste kennismaking. Je hoeft niet alles te weten. Blijf open staan. En blijf vragen stellen.",
+        "We hebben deze training gemaakt samen met mensen die zelf een beperking hebben. Bedankt voor jullie verhalen.",
+        "Wil je meer hierover leren?"
+      ],
+      "link": { "text": "Bekijk de extra video's", "href": "/videos" },
       "Category": "Module 4"
     },
     {
@@ -646,13 +706,9 @@
       "Category": "Module 4"
     },
     {
-      "id": "m4_submit",
-      "type": "content",
-      "section": "module_4_praktijksituaties_toepassing",
-      "title": "Module 4 afgerond",
-      "paragraphs": [
-        "Goed gedaan! Je hebt alle modules afgerond. Wil je nog meer leren? Bekijk hier korte video's over de omgang met verschillende beperkingen, of ga terug naar het dashboard. Kies hieronder een onderwerp om alleen die video's te zien."
-      ],
+      "id": "extra_videos",
+      "type": "video_library",
+      "description": "Geen slide (geen Category): de extra video's voor de videopagina (/videos). Zie src/lib/videos.js.",
       "videos": [
         {
           "category": "Doof",
@@ -749,8 +805,7 @@
           "title": "MKB Toegankelijk: Gastvrijheidsbooster met Cynthia",
           "url": "https://www.youtube.com/watch?v=5RUIdzKcPwM"
         }
-      ],
-      "Category": "Module 4"
+      ]
     },
     {
       "id": "m1_meenemen",

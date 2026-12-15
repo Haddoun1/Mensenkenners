@@ -227,22 +227,46 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 
       <!-- Contentkaart met tekst, video, vraag of eindscherm. -->
         <section class="card">
-          {item.title && <h1 class="card-title">{item.title}</h1>}
+          {item.title && <h1 id="card-title" class:list={["card-title", { "card-title--balanced": item.balance_title }]}>{item.title}</h1>}
           {item.subtitle && <h2 class="question-text reflection-question">{item.subtitle}</h2>}
           {item.paragraphs && Array.isArray(item.paragraphs) ? (
             item.paragraphs.map((paragraph) => <p class="card-body">{paragraph}</p>)
           ) : (
             item.text && <p class="card-body">{item.text}</p>
           )}
-          {item.list && Array.isArray(item.list) && (
-            <ul class="card-list">
-              {item.list.map((point) => <li>{point}</li>)}
-            </ul>
-          )}
+          {/* role="list": Safari laat een lijst zonder opsommingstekens (list-style: none) anders niet als lijst voorlezen.
+              Een punt mag ook { "title", "text" } zijn: de titel vet, de uitleg erachter.
+              "list_numbered": true maakt er een genummerde lijst van. */}
+          {item.list && Array.isArray(item.list) && (() => {
+            const ListTag = item.list_numbered ? "ol" : "ul";
+            return (
+              <ListTag class:list={["card-list", { "card-list--numbered": item.list_numbered }]} role="list">
+                {item.list.map((point) =>
+                  typeof point === "string" ? (
+                    <li>{point}</li>
+                  ) : (
+                    <li><span><strong class="card-list-title">{point.title}</strong> <span class="card-list-text">{point.text}</span></span></li>
+                  ),
+                )}
+              </ListTag>
+            );
+          })()}
 
         <!-- Reflectievraag op een contentpagina: alleen om over na te denken, zonder invoer. -->
           {item.type === "content" && item.question && (
             <h2 class="question-text reflection-question">{item.question}</h2>
+          )}
+
+          {/* Knop naar een andere pagina ("link" in de JSON), bijvoorbeeld de pagina met alle video's.
+              Opent in een nieuw tabblad, zodat je daarna gewoon verdergaat met de module. */}
+          {item.link?.href && (
+            <p class="card-link-row">
+              <a class="btn btn--primary" href={item.link.href} target="_blank" rel="noopener">
+                {item.link.text}
+                <span class="sr-only">(opent in een nieuw tabblad)</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </p>
           )}
 
           {item.source && (
@@ -355,11 +379,12 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
               )}
 
               {item.input_type === "long_text" && (
-                <textarea class:list={["text-area", { "has-example": item.placeholder }]} rows="5" placeholder={item.placeholder || "Typ hier je antwoord"} />
+                // aria-labelledby: een schermlezer leest bij het tekstvak de vraag voor (of de titel, als er geen aparte vraag is).
+                <textarea class:list={["text-area", { "has-example": item.placeholder }]} rows="5" placeholder={item.placeholder || "Typ hier je antwoord"} aria-labelledby={item.question ? "question-title" : "card-title"} />
               )}
 
               {item.input_type === "single_choice" && (
-                <div role="radiogroup" aria-labelledby="question-title"><ul class="options-list">
+                <div role="radiogroup" aria-labelledby={item.question ? "question-title" : "card-title"}><ul class="options-list">
                   {options.map((option, index) => {
                     const text = typeof option === "string" ? option : option.text;
                     const feedback = typeof option === "object" ? option.feedback || option.explanation || "" : "";
@@ -388,7 +413,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
               {item.input_type === "multiple_choice" && (
                 <div data-multiple-choice data-max-selections={maxSelections} data-min-selections={minSelections}>
                   <p class="mc-hint" id="mc-hint">Selecteer maximaal {maxSelections} opties</p>
-                  <div role="group" aria-labelledby="question-title mc-hint"><ul class="options-list">
+                  <div role="group" aria-labelledby={`${item.question ? "question-title" : "card-title"} mc-hint`}><ul class="options-list">
                   {options.map((option, index) => {
                     const text = typeof option === "string" ? option : option.text;
                     const feedback = typeof option === "object" ? option.feedback || option.explanation || "" : "";
@@ -403,6 +428,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
                             data-correct={typeof option === "object" && option.is_correct === true ? "true" : "false"}
                             data-feedback={feedback}
                             data-exclusive={typeof option === "object" && option.exclusive === true ? "true" : undefined}
+                            data-other={typeof option === "object" && option.other === true ? "true" : undefined}
+                            aria-controls={typeof option === "object" && option.other === true ? `${item.id}-other` : undefined}
                             />
                             <span class="option-key">{String.fromCharCode(65 + index)}</span>
                             <span class="option-text">{text}</span>
@@ -411,6 +438,14 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
                       );
                     })}
                   </ul></div>
+                  {/* Optie met "other": true in de JSON ("Iets anders, namelijk:"): dan verschijnt dit tekstvak.
+                      Tonen en verbergen regelt het script bij "Beperkt het aantal keuzes"; opslaan gaat vanzelf mee. */}
+                  {options.some((option) => typeof option === "object" && option.other === true) && (
+                    <div class="mc-other" data-mc-other hidden>
+                      <label class="mc-other-label" for={`${item.id}-other`}>Vul je eigen antwoord in</label>
+                      <textarea id={`${item.id}-other`} class="text-area" rows="3" maxlength="500" placeholder="Typ hier je antwoord" />
+                    </div>
+                  )}
                   <div class="mc-error" role="alert" aria-live="polite" id="mc-error" hidden>
                     Je kunt maximaal {maxSelections} opties selecteren.
                   </div>
@@ -571,9 +606,11 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
             </div>
           )}
 
-          <!-- Eindscherm met dashboardlink en optionele link naar de volgende module. -->
+          <!-- Eindscherm met dashboardlink en optionele link naar de volgende module.
+               Ook op de laatste stap van een module zonder apart eindscherm (zoals module 4),
+               zodat je de module altijd met een knop kunt afsluiten. -->
 
-          {item.id?.endsWith("_submit") && (
+          {(item.id?.endsWith("_submit") || !nextPage) && (
             <div class="action-row">
               <a href="/" class="btn btn--ghost" aria-label="Terug naar Dashboard">Dashboard</a>
               {nextSectionUrl && (
@@ -834,6 +871,22 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
       .replaceAll("'", "&#039;");
   }
 
+  // Een lege regel (\n\n) in de feedback uit de JSON wordt een nieuwe alinea, bijvoorbeeld voor de tip.
+  function paragraphsHtml(text) {
+    return String(text || "")
+      .split(/\n\s*\n/)
+      .filter((paragraph) => paragraph.trim())
+      .map((paragraph) => `<p>${escapeHtml(paragraph.trim())}</p>`)
+      .join("");
+  }
+
+  // Feedback bij meerdere gekozen opties: per optie de optie zelf (vet) en daaronder de uitleg en tip.
+  function choiceFeedbackHtml(items) {
+    return items
+      .map((item) => `<p><strong>${escapeHtml(item.label)}</strong></p>${paragraphsHtml(item.feedback)}`)
+      .join("");
+  }
+
   // Haalt het zichtbare label van een antwoordoptie op.
   function getOptionLabel(input) {
     const label = input.closest(".option-label");
@@ -950,6 +1003,10 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
         valid: true,
         correct: checkedBoxes.every((cb) => cb.dataset.correct === "true") && correctBoxes.every((cb) => cb.checked),
         correctOptions: getCorrectOptionLabels(),
+        // Feedback bij elke gekozen optie, met de optie erboven zodat duidelijk is waar het over gaat.
+        choiceFeedback: checkedBoxes
+          .filter((cb) => cb.dataset.feedback)
+          .map((cb) => ({ label: getOptionLabel(cb), feedback: cb.dataset.feedback })),
       };
     }
 
@@ -1003,7 +1060,9 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
       markChoiceFeedback();
       if (result.matchingCorrections) markMatchingFeedback();
       answerFeedback.className = "answer-feedback answer-feedback--correct";
-      answerFeedback.textContent = explanation ? `Goed! ${explanation}` : "Goed! Dit antwoord klopt.";
+      answerFeedback.innerHTML = result.choiceFeedback?.length
+        ? `<p>Goed!</p>${choiceFeedbackHtml(result.choiceFeedback)}`
+        : explanation ? paragraphsHtml(`Goed! ${explanation}`) : "<p>Goed! Dit antwoord klopt.</p>";
     } else {
       markChoiceFeedback();
       answerFeedback.className = "answer-feedback answer-feedback--incorrect";
@@ -1011,13 +1070,13 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
       const correctOptions = result.correctOptions || [];
       const matchingCorrections = result.matchingCorrections || [];
 
-      let feedbackHtml = explanation
-        ? `<p>${escapeHtml(explanation)}</p>`
-        : "";
+      let feedbackHtml = result.choiceFeedback?.length
+        ? choiceFeedbackHtml(result.choiceFeedback)
+        : explanation ? paragraphsHtml(explanation) : "";
 
       if (correctOptions.length > 0) {
         feedbackHtml += `
-          <p><strong>Het juiste antwoord${correctOptions.length > 1 ? "en waren" : " was"}:</strong></p>
+          <p><strong>${correctOptions.length > 1 ? "De juiste antwoorden waren" : "Het juiste antwoord was"}:</strong></p>
           <div class="correct-answer-list">
             ${correctOptions
               .map((option, index) => `<div class="correct-answer-row">${index + 1}. ${escapeHtml(option)}</div>`)
@@ -1095,6 +1154,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
   // Zet "Check antwoord" pas aan als er genoeg opties zijn aangevinkt (min_selections in de JSON).
   // Wordt ook aangeroepen nadat bewaarde antwoorden zijn teruggezet.
   let updateMcCheckButton = () => {};
+  let updateMcOther = () => {};
 
   // Beperkt het aantal keuzes bij multiple-choicevragen.
   const mcBlock = document.querySelector("[data-multiple-choice]");
@@ -1102,6 +1162,14 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     const checkboxes = mcBlock.querySelectorAll("input[type='checkbox']");
     const errorEl = document.getElementById("mc-error");
     const minSelections = Number(mcBlock.dataset.minSelections || 1);
+
+    // "Iets anders, namelijk:": het tekstvak alleen tonen als die optie is aangevinkt.
+    const otherCheckbox = mcBlock.querySelector("input[data-other='true']");
+    const otherBox = mcBlock.querySelector("[data-mc-other]");
+    updateMcOther = () => {
+      if (otherBox && otherCheckbox) otherBox.hidden = !otherCheckbox.checked;
+    };
+    updateMcOther();
 
     updateMcCheckButton = () => {
       if (!checkAnswerBtn || minSelections <= 1) return;
@@ -1135,6 +1203,10 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
         } else {
           if (errorEl) errorEl.hidden = true;
         }
+
+        updateMcOther();
+        // Net "Iets anders" aangevinkt: meteen in het tekstvak kunnen typen.
+        if (e.target === otherCheckbox && e.target.checked) otherBox?.querySelector("textarea")?.focus();
       });
     });
   }
@@ -1301,6 +1373,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     }
 
     updateMcCheckButton();
+    updateMcOther();
     updateMatchingOptions();
 
     // Was het antwoord al nagekeken of ingestuurd? Toon dan opnieuw de feedback en zet "Volgende" vrij.
@@ -1555,6 +1628,12 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     margin: 0;
   }
 
+  /* "balance_title": true in de JSON: een titel van twee regels wordt over twee ongeveer
+     even lange regels verdeeld, zodat er geen los woord op de tweede regel staat. */
+  .card-title--balanced {
+    text-wrap: balance;
+  }
+
   .card-body {
     font-family: var(--font-light);
     font-size: var(--size-lg);
@@ -1590,6 +1669,38 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     margin-top: 0.55rem;
     border-radius: 50%;
     background: var(--color-accent);
+  }
+
+  /* Genummerde lijst: een cijfer in een rondje in plaats van een bolletje. */
+  .card-list--numbered {
+    counter-reset: card-list;
+    gap: 1rem;
+  }
+
+  .card-list--numbered li {
+    counter-increment: card-list;
+  }
+
+  .card-list--numbered li::before {
+    content: counter(card-list);
+    width: 1.9rem;
+    height: 1.9rem;
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-bold);
+    font-size: var(--size-base);
+    color: var(--color-text);
+  }
+
+  /* Punt met titel en uitleg: de uitleg in de gewone tekststijl. */
+  .card-list-text {
+    font-family: var(--font-light);
+  }
+
+  .card-link-row {
+    margin: 0;
   }
 
   .card-source {
@@ -2052,6 +2163,21 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
   }
 
   .mc-error[hidden] { display: none; }
+
+  /* Tekstvak bij "Iets anders, namelijk:". */
+  .mc-other {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+
+  .mc-other[hidden] { display: none; }
+
+  .mc-other-label {
+    font-family: var(--font-semi-bold);
+    font-size: var(--size-sm);
+  }
 
   /* RATING */
 

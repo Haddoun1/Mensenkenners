@@ -46,8 +46,8 @@ export const prepareVideos = (videos = []) =>
 // Onderwerpen van de video's, in de volgorde waarin ze voorkomen.
 export const videoCategoriesOf = (videos) => [...new Set(videos.map((video) => video.category).filter(Boolean))];
 
-// Alle video's om verder te kijken: de lijst aan het eind van module 4 (m4_submit in de JSON).
-export const extraVideos = prepareVideos(data.blocks.find((block) => block.id === "m4_submit")?.videos);
+// Alle video's om verder te kijken: het blok "extra_videos" in de JSON (geen slide, alleen voor de videopagina).
+export const extraVideos = prepareVideos(data.blocks.find((block) => block.id === "extra_videos")?.videos);
 
 // De video's die in de modules zelf staan (videoblokken met een url), onder het onderwerp "Uit de modules".
 // label toont uit welke module de video komt. "library_title" in de JSON overschrijft een te algemene titel.
