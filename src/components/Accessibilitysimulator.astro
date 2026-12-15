@@ -7,8 +7,19 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
 <!-- Laag over de pagina (onder het simulatorpaneel) voor wazig zicht, helderheid en contrast. -->
 <div class="sim-filter-layer" id="simFilterLayer" aria-hidden="true" hidden></div>
 
-<!-- Vertraagde cursor stip (motorieke beperking simulatie) -->
-<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+<!-- Vertraagde muisaanwijzer (motorieke beperking simulatie). Een eigen pijltje dat de echte muis
+     langzaam volgt; de punt van de pijl (3,2 in het SVG) is de plek waar je klikt. -->
+<div class="cursor-dot" id="cursorDot" aria-hidden="true">
+  <svg class="cursor-arrow" width="28" height="28" viewBox="0 0 24 24" focusable="false">
+    <path
+      d="M3 2 L3 19.5 L7.8 15.2 L10.9 22.2 L14.1 20.8 L11 13.9 L17.6 13.9 Z"
+      fill="#111"
+      stroke="#fff"
+      stroke-width="1.6"
+      stroke-linejoin="round"
+    />
+  </svg>
+</div>
 
 <!-- Setting overlay (backdrop) -->
 <div class="setting-overlay" id="settingOverlay"></div>
@@ -327,7 +338,7 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
   function followCursor(e) {
     document.body.style.setProperty("--client-x", e.clientX);
     document.body.style.setProperty("--client-y", e.clientY);
-    // Boven het simulatorpaneel: gewone muisaanwijzer, zonder vertraagde stip.
+    // Boven het simulatorpaneel: gewone muisaanwijzer, zonder vertraagde pijl.
     document.body.classList.toggle("cursor-in-panel", Boolean(e.target.closest?.(".setting-panel")));
   }
 
@@ -679,31 +690,41 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
 
   /* ── Cursor vertraging ───────────────────────────────────────── */
 
-  body.cursor-delayed {
-    cursor: none;
+  /* Verberg de echte muisaanwijzer overal, ook boven knoppen, links en tekstvakken. Die hebben zelf
+     een eigen cursor (pointer, text), dus alleen de body op "none" zetten is niet genoeg: dan komt de
+     gewone aanwijzer daar weer terug en lijkt de vertraging weg. Het simulatorpaneel doet niet mee. */
+  :global(body.cursor-delayed),
+  :global(body.cursor-delayed *:not(.setting-panel, .setting-panel *)) {
+    cursor: none !important;
   }
 
   .cursor-dot {
     display: none;
-    width: 14px;
-    height: 14px;
-    background: red;
-    border-radius: 50%;
+    width: 28px;
+    height: 28px;
     position: fixed;
+    top: 0;
+    left: 0;
     z-index: 9999;
     pointer-events: none;
     translate:
       calc(var(--client-x, -100) * 1px)
       calc(var(--client-y, -100) * 1px);
-    margin-left: -7px;
-    margin-top: -7px;
+    /* De punt van de pijl staat op (3,2) van 24 in het SVG; bij 28px is dat ongeveer (3.5px, 2.3px). */
+    margin-left: -3.5px;
+    margin-top: -2.3px;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
+  }
+
+  .cursor-arrow {
+    display: block;
   }
 
   body.cursor-delayed .cursor-dot {
     display: block;
   }
 
-  /* Het simulatorpaneel doet niet mee met de cursorvertraging: daar een gewone muisaanwijzer en geen stip. */
+  /* Het simulatorpaneel doet niet mee met de cursorvertraging: daar een gewone muisaanwijzer en geen vertraagde pijl. */
   :global(body.cursor-delayed) .setting-panel {
     cursor: auto;
   }

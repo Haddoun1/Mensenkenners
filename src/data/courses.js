@@ -71,7 +71,7 @@ export const courses = [
 export const totals = {
   onboarding: 10,
   module_1: 7,
-  module_2: 9,
+  module_2: 11,
   module_3: 11,
   module_4: 13,
 };
