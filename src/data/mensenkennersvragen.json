@@ -45,7 +45,7 @@
       "type": "content",
       "section": "module_1_inclusief_contact",
       "title": "Module 1 - Inclusief contact",
-      "text": "Je hoeft niet precies te weten wat iemand nodig heeft. Goed contact begint met open, rustig en respectvol reageren. In deze les oefen je met de basis. Die kun je in veel situaties gebruiken.",
+      "text": "Je hoeft niet precies te weten wat iemand nodig heeft. Goed contact begint met open, rustig en respectvol reageren. In deze module oefen je met de basis. Die kun je in veel situaties gebruiken.",
       "Category": "Module 1"
     },
     {
@@ -89,8 +89,8 @@
       "type": "question",
       "section": "module_1_inclusief_contact",
       "title": "Gedrag en effect",
-      "text": "Jouw gedrag heeft invloed op de persoon met wie je in contact bent. Deze oefening vraagt je om stil te staan bij het effect dat je kunt hebben in een gesprek met iemand met een auditieve beperking.",
-      "question": "Matching oefening: koppel gedrag aan het effect dat je denkt dat het gedrag heeft. Elk effect kun je maar één keer kiezen.",
+      "text": "Wat jij doet, heeft invloed op de ander. In deze oefening denk je na over wat jouw gedrag doet in een gesprek met iemand die slecht hoort.",
+      "question": "Koppel het gedrag aan het effect dat het volgens jou heeft. Elk effect kun je maar één keer kiezen.",
       "input_type": "matching",
       "required": true,
       "pairs": [
@@ -104,7 +104,7 @@
         },
         {
           "prompt": "Je vraagt of opschrijven ook werkt.",
-          "answer": "De bezoeker krijgt zelf de regie over hoe het gesprek verloopt."
+          "answer": "De bezoeker kiest zelf hoe het gesprek gaat."
         }
       ],
       "Category": "Module 1"
@@ -114,21 +114,21 @@
       "type": "question",
       "section": "module_1_inclusief_contact",
       "title": "Situatie en reactie",
-      "text": "Je weet niet altijd wat iemand nodig heeft als een gesprek anders verloopt dan je gewend bent. Je weet ook niet altijd wat voor beperking iemand heeft, en dat is ook niet altijd belangrijk voor het gesprek. Probeer te bedenken hoe je gepast op de volgende situaties reageert.",
-      "question": "Matching oefening nu met voorbeelden uit de praktijk: bijeenkomst, activiteit, harder praten vs. rustig herhalen. Elke reactie kun je maar één keer kiezen.",
+      "text": "Soms gaat een gesprek anders dan je gewend bent. Je weet dan niet altijd wat iemand nodig heeft. Je weet ook niet altijd welke beperking iemand heeft. Dat is ook niet altijd belangrijk. Bedenk hoe je goed reageert in de volgende situaties.",
+      "question": "Koppel elke situatie aan een goede reactie. Elke reactie kun je maar één keer kiezen.",
       "input_type": "matching",
       "required": true,
       "pairs": [
         {
           "prompt": "Een bezoeker kijkt je bij binnenkomst aan en reageert traag op je vraag.",
-          "answer": "Je geeft rustig de tijd en herhaalt de vraag zo nodig op een andere manier."
+          "answer": "Je geeft rustig de tijd. Als het nodig is, stel je de vraag nog een keer op een andere manier."
         },
         {
           "prompt": "Een bezoeker wijst alleen naar een formulier in plaats van te spreken.",
-          "answer": "Je vraagt op een neutrale toon waarmee je kunt helpen, zonder aannames."
+          "answer": "Je vraagt rustig waarmee je kunt helpen. Je vult niets in voor de bezoeker."
         },
         {
-          "prompt": "Een bezoeker communiceert via een gebarentolk of een tolkapp.",
+          "prompt": "Een bezoeker praat met je via een gebarentolk of een tolkapp.",
           "answer": "Je richt je tot de bezoeker zelf, niet tot de tolk."
         }
       ],
@@ -139,7 +139,7 @@
       "type": "content",
       "section": "module_2_perspectief_inlevingsvermogen",
       "title": "Module 2 - Perspectief en inlevingsvermogen",
-      "text": "Je inleven in een ander betekent niet dat je medelijden hebt of praat als tegen een kind. Het betekent dat je iemand als gelijke behandelt. In deze les oefen je met situaties die je herkent. Zo leer je kijken vanuit de ander.",
+      "text": "Je inleven in een ander betekent niet dat je medelijden hebt of praat als tegen een kind. Het betekent dat je iemand als gelijke behandelt. In deze module oefen je met situaties die je herkent. Zo leer je kijken vanuit de ander.",
       "Category": "Module 2"
     },
     {
@@ -150,7 +150,7 @@
       "url": "https://www.youtube.com/watch?v=LeG7fpxKnW0&end=119",
       "after_video": {
         "title": "Wat neem je mee uit het filmpje?",
-        "text": "Over de stoep lopen is voor de meeste mensen heel gewoon. Maar zit je in een rolstoel? Dan kom je veel dingen tegen die het lastig maken, zoals een hoge stoeprand of een kapotte tegel. Zo gaat het vaak voor mensen met een beperking. Elke dag komen ze dingen tegen die jij misschien nooit ziet. Daar gaat deze les over."
+        "text": "Over de stoep lopen is voor de meeste mensen heel gewoon. Maar zit je in een rolstoel? Dan kom je veel dingen tegen die het lastig maken, zoals een hoge stoeprand of een kapotte tegel. Zo gaat het vaak voor mensen met een beperking. Elke dag komen ze dingen tegen die jij misschien nooit ziet. Daar gaat deze module over."
       },
       "Category": "Module 2"
     },
@@ -258,7 +258,7 @@
       "input_type": "scenarios",
       "required": true,
       "quotes": {
-        "aanname": "Als iemand me steeds ongevraagd helpt, voel ik me niet geholpen maar continu herinnerd aan wat ik niet kan.",
+        "aanname": "Als iemand me steeds ongevraagd helpt, voel ik me niet geholpen. Ik word dan steeds herinnerd aan wat ik niet kan.",
         "vraag": "\"Kan ik iets voor je doen?\" is een vraag waar ik makkelijk nee op kan zeggen. Dat maakt het prettig."
       },
       "scenarios": [
@@ -292,7 +292,7 @@
       "type": "content",
       "section": "module_2_perspectief_inlevingsvermogen",
       "title": "\"Nee?\"",
-      "text": "Veel mensen met een zichtbare beperking worden in de openbare ruimte geconfronteerd met hun beperking, door mensen die geschrokken reageren of ongevraagd ingrijpen. Soms is iemand dus al vaak aangesproken op hun beperking. Het kan ook zo zijn dat iemand zelfredzamer is dan je denkt. Als je hulp wordt afgeslagen, is het niet persoonlijk.",
+      "text": "Veel mensen met een zichtbare beperking krijgen buiten vaak reacties op hun beperking. Mensen schrikken, of helpen zonder het te vragen. Iemand heeft dit dus misschien al heel vaak meegemaakt. Of iemand kan veel meer zelf dan jij denkt. Zegt iemand nee tegen je hulp? Dan gaat het niet om jou.",
       "Category": "Module 2"
     },
     {
@@ -300,26 +300,26 @@
       "type": "question",
       "section": "module_2_perspectief_inlevingsvermogen",
       "title": "Kleine keuzes, groot verschil",
-      "text": "Hieronder staan enkele uitgangspunten voor de omgang met iemand met een beperking.",
-      "question": "Koppel deze principes aan hoe dit eruitziet in de praktijk. Elk voorbeeld kun je maar één keer kiezen.",
+      "text": "Hieronder staan een paar regels voor contact met iemand met een beperking.",
+      "question": "Koppel elke regel aan een voorbeeld uit de praktijk. Elk voorbeeld kun je maar één keer kiezen.",
       "input_type": "matching",
       "required": true,
       "pairs": [
         {
-          "prompt": "Iemand rechtstreeks aanspreken",
-          "answer": "Bij een bezoeker met een beperking spreek je altijd de persoon zelf aan in plaats van het gezelschap."
+          "prompt": "Praat met de persoon zelf",
+          "answer": "Je praat met de bezoeker zelf, niet met de mensen die met hem of haar meekomen."
         },
         {
-          "prompt": "Rustig tempo aanhouden",
+          "prompt": "Neem de tijd",
           "answer": "Je wacht net iets langer op een antwoord voordat je je vraag herhaalt."
         },
         {
-          "prompt": "Neutraal taalgebruik",
-          "answer": "Je hebt het alleen over een beperking als het relevant is in de situatie (meestal is het niet relevant)."
+          "prompt": "Praat niet zomaar over de beperking",
+          "answer": "Je praat alleen over een beperking als dat nodig is. Meestal is dat niet nodig."
         },
         {
-          "prompt": "Niet voor iemand invullen",
-          "answer": "Je vraagt door in plaats van te veronderstellen wat iemand bedoelt."
+          "prompt": "Vul niets in voor een ander",
+          "answer": "Je vraagt wat iemand bedoelt, in plaats van dat je het zelf invult."
         }
       ],
       "Category": "Module 2"
@@ -359,7 +359,7 @@
       "url": "https://www.youtube.com/watch?v=pLw4ZjlX5xM&t=13s",
       "after_video": {
         "title": "Wat neem je mee uit het filmpje?",
-        "text": "Een plek is niet alleen toegankelijk door een lift. Wilma vertelt over veel dingen die het lastig maken. Bijvoorbeeld snoeren onder het bureau, of collega's die een printer niet willen verplaatsen. Het is belangrijk dat je weet wat er op jouw werkplek lastig kan zijn, en hoe jij kunt helpen om het beter te maken. Daar gaat deze les over."
+        "text": "Een plek is niet alleen toegankelijk door een lift. Wilma vertelt over veel dingen die het lastig maken. Bijvoorbeeld snoeren onder het bureau, of collega's die een printer niet willen verplaatsen. Het is belangrijk dat je weet wat er op jouw werkplek lastig kan zijn, en hoe jij kunt helpen om het beter te maken. Daar gaat deze module over."
       },
       "optional": true,
       "Category": "Module 3"
@@ -387,7 +387,7 @@
         "min": 1,
         "max": 5,
         "min_label": "Niet toegankelijk",
-        "max_label": "Zeer toegankelijk"
+        "max_label": "Heel goed toegankelijk"
       },
       "Category": "Module 3"
     },
@@ -461,26 +461,26 @@
       "id": "m3_q04_matching_toegankelijkheidsinformatie",
       "type": "question",
       "section": "module_3_toegankelijkheid_werkplek",
-      "title": "Toegankelijkheidsinformatie geven",
-      "question": "Koppel de vraag van een bezoeker aan de informatie die je zou moeten kunnen geven. Elk antwoord kun je maar één keer kiezen.",
+      "title": "Informatie geven over toegankelijkheid",
+      "question": "Koppel elke vraag van een bezoeker aan de informatie die je dan geeft. Elk antwoord kun je maar één keer kiezen.",
       "input_type": "matching",
       "required": true,
       "pairs": [
         {
           "prompt": "Kan ik zelfstandig naar binnen?",
-          "answer": "Informatie over ingang, drempels, deurbreedte en eventuele hulp."
+          "answer": "Hoe de ingang is: zijn er drempels, hoe breed is de deur, en is er hulp?"
         },
         {
           "prompt": "Is er een toegankelijk toilet?",
-          "answer": "Informatie over aanwezigheid, locatie en bereikbaarheid van het toilet."
+          "answer": "Of er een toilet is, waar het is en hoe je er komt."
         },
         {
           "prompt": "Kan ik mij makkelijk door de ruimte bewegen?",
-          "answer": "Informatie over doorgangen, obstakels, tafels, stoelen of rekken."
+          "answer": "Hoe breed de doorgangen zijn, en of er dingen in de weg staan, zoals tafels, stoelen of rekken."
         },
         {
           "prompt": "Hoe kom ik vanaf het openbaar vervoer bij jullie locatie?",
-          "answer": "Een duidelijke routebeschrijving met relevante obstakels of alternatieven."
+          "answer": "Een duidelijke route. En wat er onderweg lastig kan zijn, en hoe het anders kan."
         }
       ],
       "Category": "Module 3"
@@ -490,14 +490,14 @@
       "type": "content",
       "section": "module_4_praktijksituaties_toepassing",
       "title": "Module 4 - Praktijksituaties en toepassing",
-      "text": "Wat je in deze training hebt geleerd, maakt pas echt verschil als je het gebruikt. In deze les oefen je met situaties uit de praktijk. Zo test je hoe jij reageert.",
+      "text": "Wat je in deze training hebt geleerd, maakt pas echt verschil als je het gebruikt. In deze module oefen je met situaties uit de praktijk. Zo test je hoe jij reageert.",
       "Category": "Module 4"
     },
     {
       "id": "m4_q01_scenario_auditief",
       "type": "question",
       "section": "module_4_praktijksituaties_toepassing",
-      "title": "Scenario: auditieve beperking",
+      "title": "Situatie: iemand die slecht hoort",
       "question": "Een bezoeker aan de balie verstaat je niet goed. Hij vraagt of je het nog een keer wilt zeggen. Wat doe je?",
       "input_type": "single_choice",
       "required": true,
@@ -525,7 +525,7 @@
       "id": "m4_q02_scenario_visueel",
       "type": "question",
       "section": "module_4_praktijksituaties_toepassing",
-      "title": "Scenario: visuele beperking",
+      "title": "Situatie: iemand die slecht of niet ziet",
       "question": "Een bezoeker met een blindengeleidehond komt binnen. Hij of zij blijft staan en lijkt te twijfelen. Wat doe je?",
       "input_type": "single_choice",
       "required": true,
@@ -558,7 +558,7 @@
       "id": "m4_q03_scenario_motorisch",
       "type": "question",
       "section": "module_4_praktijksituaties_toepassing",
-      "title": "Scenario: motorische beperking",
+      "title": "Situatie: iemand in een rolstoel",
       "question": "Een bezoeker in een rolstoel belt voordat hij of zij langskomt. Hij of zij wil weten of je met een rolstoel goed naar binnen kunt en je goed kunt bewegen. Wat doe je?",
       "input_type": "single_choice",
       "required": true,
@@ -587,7 +587,7 @@
       "id": "m4_q04_scenario_spraak",
       "type": "question",
       "section": "module_4_praktijksituaties_toepassing",
-      "title": "Scenario: spraakbeperking",
+      "title": "Situatie: iemand die stottert",
       "question": "Een bezoeker stelt je een vraag en stottert. Wat doe je?",
       "input_type": "multiple_choice",
       "min_selections": 2,
@@ -623,7 +623,7 @@
       "id": "m4_q05_scenario_opvallend_uiterlijk",
       "type": "question",
       "section": "module_4_praktijksituaties_toepassing",
-      "title": "Scenario: opvallend uiterlijk",
+      "title": "Situatie: iemand die er anders uitziet",
       "question": "Een bezoeker die er anders uitziet dan je gewend bent, komt binnen. Je bent nieuwsgierig. Wat doe je?",
       "input_type": "single_choice",
       "required": true,
@@ -651,8 +651,8 @@
       "id": "m4_q06_matching_eindtoepassing",
       "type": "question",
       "section": "module_4_praktijksituaties_toepassing",
-      "title": "Kernprincipes toepassen",
-      "question": "Je ziet hieronder 3 situaties, kies bij elk wat jij zou doen.",
+      "title": "De basis in de praktijk",
+      "question": "Je ziet hieronder 3 situaties. Kies bij elke situatie wat jij zou doen.",
       "input_type": "scenarios",
       "scenario_label": "Situatie",
       "required": true,
@@ -666,19 +666,19 @@
         {
           "situation": "Een bezoeker komt samen met een begeleider naar de balie om een toegangspas op te halen. Je merkt dat je automatisch naar de begeleider kijkt.",
           "best": "Spreek de persoon zelf aan.",
-          "fit": "Dat past hier goed, want de pas is voor de bezoeker, dus het gesprek ook. De begeleider kan altijd nog aanvullen als de bezoeker dat wil.",
-          "other": "Dat kan ook, al speelt hier vooral \"spreek de persoon zelf aan\". De pas is voor de bezoeker, dus het gesprek ook. De begeleider kan altijd nog aanvullen als de bezoeker dat wil."
+          "fit": "Dat past hier goed. De pas is voor de bezoeker, dus praat je ook met de bezoeker. De begeleider kan altijd nog iets aanvullen als de bezoeker dat wil.",
+          "other": "Dat kan ook, al speelt hier vooral \"spreek de persoon zelf aan\". De pas is voor de bezoeker, dus praat je ook met de bezoeker. De begeleider kan altijd nog iets aanvullen als de bezoeker dat wil."
         },
         {
           "situation": "Bij een evenement vraagt een bezoeker op een briefje waar de lift is. De lift is vandaag buiten gebruik.",
           "best": "Geef duidelijke informatie.",
-          "fit": "Dat past hier goed, want de bezoeker moet weten wat er wél kan. Zeg eerlijk dat de lift het niet doet en wijs, het liefst ook op papier, de andere route aan.",
+          "fit": "Dat past hier goed, want de bezoeker moet weten wat er wél kan. Zeg eerlijk dat de lift het niet doet. Wijs de andere route aan, het liefst ook op papier.",
           "other": "Dat kan ook, al speelt hier vooral \"geef duidelijke informatie\". De bezoeker moet weten wat er wél kan: dat de lift het niet doet en welke andere route er is, het liefst ook op papier."
         },
         {
           "situation": "Een collega zegt over een vaste bezoeker met autisme: \"Die wil vast weer in de stille ruimte zitten, dat doet die altijd.\"",
           "best": "Doe geen aannames.",
-          "fit": "Dat past hier goed, want wat iemand vorige keer nodig had, hoeft vandaag niet hetzelfde te zijn. Je kunt de stille ruimte gewoon aanbieden en de bezoeker laten kiezen.",
+          "fit": "Dat past hier goed, want wat iemand vorige keer nodig had, hoeft vandaag niet hetzelfde te zijn. Bied de stille ruimte gewoon aan en laat de bezoeker kiezen.",
           "other": "Dat kan ook, al speelt hier vooral \"doe geen aannames\". Wat iemand vorige keer nodig had, hoeft vandaag niet hetzelfde te zijn. Bied de stille ruimte aan en laat de bezoeker kiezen."
         }
       ],
@@ -736,7 +736,7 @@
       "section": "module_4_praktijksituaties_toepassing",
       "title": "Dit is pas het begin",
       "paragraphs": [
-        "Mensenkenners is een eerste kennismaking. Je hoeft niet alles te weten. Blijf open staan. En blijf vragen stellen.",
+        "Mensenkenners is een eerste kennismaking. Je hoeft niet alles te weten. Blijf openstaan. En blijf vragen stellen.",
         "We hebben deze training gemaakt samen met mensen die zelf een beperking hebben. Bedankt voor jullie verhalen.",
         "Wil je meer hierover leren?"
       ],
@@ -748,8 +748,8 @@
       "type": "question",
       "section": "module_4_praktijksituaties_toepassing",
       "title": "Feedback geven?",
-      "text": "We willen deze training blijven verbeteren, en jouw ervaring helpt daarbij. Kies je 'Ja', dan kan Stichting Mensenkenners je via je e-mailadres benaderen voor een kort online gesprek. Je zit nergens aan vast.",
-      "question": "Mogen we je benaderen om in een online gesprek feedback te geven op deze training?",
+      "text": "We willen deze training steeds beter maken. Jouw ervaring helpt daarbij. Kies je 'Ja'? Dan kan Stichting Mensenkenners je mailen voor een kort online gesprek. Je zit nergens aan vast.",
+      "question": "Mogen we contact met je opnemen voor een kort online gesprek over deze training?",
       "input_type": "single_choice",
       "required": false,
       "options": [

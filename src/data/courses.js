@@ -24,7 +24,7 @@ export const courses = [
     id: "module_1",
     title: "Module 1: Inclusief contact",
     description:
-      "In deze module oefen je met basisprincipes die in veel situaties toepasbaar zijn.",
+      "In deze module oefen je met de basis. Die kun je in veel situaties gebruiken.",
     image: module1Image,
     progress: 0,
     href: "/module-1/1",
@@ -46,7 +46,7 @@ export const courses = [
     id: "module_3",
     title: "Module 3: Toegankelijkheid van jouw werkplek",
     description:
-      "In deze module ga je leren hoe je jouw werplek concreet inclusief kunt maken.",
+      "In deze module leer je hoe je jouw werkplek beter toegankelijk maakt.",
     image: module3Image,
     progress: 0,
     href: "/module-3/1",

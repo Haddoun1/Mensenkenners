@@ -28,7 +28,7 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
      en leest een schermlezer het niet voor. [step].astro zet inert uit bij openen. -->
 <section class="setting-panel" id="settingPanel" aria-label="Simulator" style={`--color-accent: ${accentColor}`} inert>
   <div class="setting-panel-header">
-    <span class="setting-panel-title">Toegankelijkheidservaring</span>
+    <span class="setting-panel-title">Simulator</span>
     <button class="setting-close-btn" id="settingCloseBtn" aria-label="Sluit simulator"
       ><span aria-hidden="true">&#10005;</span></button
     >
@@ -38,18 +38,18 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
     <div class="setting-section sim-intro">
       <h2 class="sim-intro-title">Kijk eens door andere ogen</h2>
       <p class="sim-intro-text">
-        Met deze simulator kun je een aantal beperkingen nabootsen, zoals slechtziendheid,
-        dyslexie of een trillende hand. Zo ervaar je zelf hoe het is om deze website te gebruiken
-        wanneer het niet allemaal vanzelf gaat. Het doel hiervan is om meer inzicht en begrip te krijgen in hoe mensen met een beperking het web ervaren.
+        Met deze simulator ervaar je hoe het is om deze website te gebruiken met een beperking.
+        Bijvoorbeeld als je slecht ziet, dyslexie hebt of een trillende hand hebt. Zo begrijp je
+        beter hoe mensen met een beperking een website gebruiken.
       </p>
       <details class="sim-intro-more">
         <summary>Goed om te weten</summary>
         <ul>
-          <li>Een simulatie is altijd een benadering. Iedere beperking is anders en iedereen ervaart die op zijn eigen manier.</li>
-          <li>Je kunt instellingen combineren om te zien hoe beperkingen elkaar versterken.</li>
-          <li>Merk je dat iets lastig wordt? Dan is dat precies waar toegankelijk ontwerpen het verschil maakt.</li>
+          <li>De simulator is maar een proefje. Elke beperking is anders. En iedereen ervaart een beperking op een eigen manier.</li>
+          <li>Je kunt instellingen samen gebruiken. Dan zie je dat het nog lastiger wordt.</li>
+          <li>Merk je dat iets lastig wordt? Daar kan een goed gemaakte website het verschil maken.</li>
           <li>Met <em>Reset alle instellingen</em> onderaan zet je alles weer terug.</li>
-          <li>Lukt het resetten niet meer, bijvoorbeeld omdat de pagina te wazig is of te veel trilt? Ververs dan de pagina (Druk F5 of ververs bovenaan in je scherm), dan staat alles weer op de standaardinstellingen.</li>
+          <li>Lukt het terugzetten niet, omdat de pagina te wazig is of te veel trilt? Laad de pagina dan opnieuw. Druk op F5, of klik bovenaan in je browser op het pijltje om opnieuw te laden. Dan staat alles weer zoals eerst.</li>
         </ul>
       </details>
     </div>
@@ -58,7 +58,7 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
       <h3 class="sim-section-title">Kleuren &amp; contrast</h3>
 
       <div class="setting-row">
-        <div class="setting-label"><label id="contrastLabel" for="contrastRange">Contrast</label><small id="contrastDesc">Verminderde contrastgevoeligheid, bijv. bij staar (cataract)</small></div>
+        <div class="setting-label"><label id="contrastLabel" for="contrastRange">Contrast</label><small id="contrastDesc">Je ziet minder verschil tussen kleuren, bijvoorbeeld bij staar</small></div>
         <div class="setting-slider-wrap">
           <input type="range" id="contrastRange" aria-labelledby="contrastLabel" aria-describedby="contrastDesc" min="0" max="100" value="100" step="1" />
           <span class="setting-val" id="contrastVal">100%</span>
@@ -66,7 +66,7 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
       </div>
 
       <div class="setting-row">
-        <div class="setting-label"><label id="brightnessLabel" for="brightnessRange">Helderheid</label><small id="brightnessDesc">Lichtgevoeligheid of nachtblindheid</small></div>
+        <div class="setting-label"><label id="brightnessLabel" for="brightnessRange">Helderheid</label><small id="brightnessDesc">Als je slecht tegen licht kunt, of slecht ziet in het donker</small></div>
         <div class="setting-slider-wrap">
           <input type="range" id="brightnessRange" aria-labelledby="brightnessLabel" aria-describedby="brightnessDesc" min="10" max="200" value="100" step="1" />
           <span class="setting-val" id="brightnessVal">100%</span>
@@ -78,7 +78,7 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
       <h3 class="sim-section-title">Zicht &amp; focus</h3>
 
       <div class="setting-row">
-        <div class="setting-label"><label id="blurLabel" for="blurRange">Wazig zicht</label><small id="blurDesc">Slechtziendheid, bijv. bijziendheid of staar</small></div>
+        <div class="setting-label"><label id="blurLabel" for="blurRange">Wazig zicht</label><small id="blurDesc">Als je slecht ziet, bijvoorbeeld bij staar</small></div>
         <div class="setting-slider-wrap">
           <input type="range" id="blurRange" aria-labelledby="blurLabel" aria-describedby="blurDesc" min="0" max="10" value="0" step="0.1" />
           <span class="setting-val" id="blurVal">0</span>
@@ -90,7 +90,7 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
       <h3 class="sim-section-title">Lezen &amp; tekst</h3>
 
       <div class="setting-row">
-        <div class="setting-label"><span id="dyslexiaLabel">Dyslexie</span><small id="dyslexiaDesc">Leesstoornis: letters lijken door elkaar te lopen</small></div>
+        <div class="setting-label"><span id="dyslexiaLabel">Dyslexie</span><small id="dyslexiaDesc">Moeite met lezen: letters lijken door elkaar te lopen</small></div>
         <div class="setting-radios" id="dyslexiaGroup" role="group" aria-labelledby="dyslexiaLabel" aria-describedby="dyslexiaDesc">
           <button type="button" class="setting-chip active" aria-pressed="true" data-val="0">Uit</button>
           <button type="button" class="setting-chip" aria-pressed="false" data-val="1">Licht</button>
@@ -104,7 +104,7 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
       <h3 class="sim-section-title">Beweging &amp; interactie</h3>
 
       <div class="setting-row">
-        <div class="setting-label"><label id="tremorLabel" for="tremorRange">Trilling</label><small id="tremorDesc">Tremor, bijv. bij de ziekte van Parkinson</small></div>
+        <div class="setting-label"><label id="tremorLabel" for="tremorRange">Trilling</label><small id="tremorDesc">Een trillende hand, bijvoorbeeld bij de ziekte van Parkinson</small></div>
         <div class="setting-slider-wrap">
           <input type="range" id="tremorRange" aria-labelledby="tremorLabel" aria-describedby="tremorDesc" min="0" max="5" value="0" step="0.5" />
           <span class="setting-val" id="tremorVal">0</span>
@@ -112,7 +112,7 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
       </div>
 
       <div class="setting-row">
-        <div class="setting-label"><span id="cursorDelayLabel">Cursor vertraging</span><small id="cursorDelayDesc">Motorische beperking, bijv. bij MS of RSI</small></div>
+        <div class="setting-label"><span id="cursorDelayLabel">Cursor vertraging</span><small id="cursorDelayDesc">De muis gaat langzaam mee, bijvoorbeeld bij MS of RSI</small></div>
         <div class="setting-radios" id="cursorDelayGroup" role="group" aria-labelledby="cursorDelayLabel" aria-describedby="cursorDelayDesc">
           <button type="button" class="setting-chip active" aria-pressed="true" data-val="0">Uit</button>
           <button type="button" class="setting-chip" aria-pressed="false" data-val="0.8">Aan</button>
@@ -467,7 +467,7 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
 
   }
 
-  /* Geen hoofdletters: "Toegankelijkheidservaring" is één lang woord en paste dan niet naast de sluitknop. */
+  /* Geen hoofdletters (de titel was eerst het lange woord "Toegankelijkheidservaring", dat paste niet naast de sluitknop). */
   .setting-panel-title {
     font-family: var(--font-bold);
     font-size: 1.125rem; /* was --size-sm in hoofdletters */
