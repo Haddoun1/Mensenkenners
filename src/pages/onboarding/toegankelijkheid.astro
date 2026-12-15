@@ -1,0 +1,21 @@
+---
+export const prerender = false;
+import MainLayout from "../../layouts/Layout-onboarding.astro";
+import OnboardingImage from "../../components/OnboardingImage.astro";
+---
+
+<!-- Tip voor slechtziende gebruikers. Bewust zonder stepId: telt niet mee in de voortgang,
+     zodat de stapnummers en opgeslagen voortgang van de onboarding niet verschuiven. -->
+<MainLayout
+  title="Tip voor slechtziende gebruikers"
+  nextHref="/onboarding/step-1"
+  backHref="/onboarding/welkom"
+  headingText="Ben je slechtziend?"
+  bodyText={"Gebruik je een computer zonder de schermlezer NVDA? Dan raden we je aan om de cursus te volgen op een iPad of iPhone.\n\nDaar werkt de cursus het best met de ingebouwde schermlezer VoiceOver."}
+  showProgress={false}
+>
+  <OnboardingImage class="mockup"
+    src="/images/Mensenkennerskadervisueel.webp"
+    alt="Blinde man met een witte taststok"
+  />
+</MainLayout>
