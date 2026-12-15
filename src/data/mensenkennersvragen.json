@@ -178,6 +178,65 @@
       "Category": "Module 2"
     },
     {
+      "id": "m2_sim_lezen",
+      "type": "question",
+      "section": "module_2_perspectief_inlevingsvermogen",
+      "title": "Probeer het zelf: lezen",
+      "text": "Lezen gaat voor de meeste mensen vanzelf. Probeer eens hoe het is als je slecht ziet.",
+      "list_numbered": true,
+      "list": [
+        "Klik rechtsboven op de knop Simulator.",
+        "Zet Wazig zicht op 3 en Contrast op 40%.",
+        "Sluit de simulator. Lees de informatie hieronder en beantwoord de vraag."
+      ],
+      "screenreader_note": "Gebruik je een schermlezer? De simulator werkt niet met een schermlezer. Lees de informatie hieronder en beantwoord de vraag.",
+      "sample_text": {
+        "title": "Informatie voor bezoekers",
+        "text": "De lift zit achter de balie, naast de garderobe. Het toilet voor mensen met een beperking is op de eerste verdieping. Neem de lift en ga daarna rechtsaf."
+      },
+      "question": "Waar is het toilet voor mensen met een beperking?",
+      "input_type": "single_choice",
+      "required": true,
+      "options": [
+        {
+          "id": "A",
+          "text": "Naast de garderobe",
+          "feedback": "Dat is de lift. Lezen was best lastig, hè? Zo gaat het voor veel mensen die slecht zien, elke dag.\n\nTip: Houd informatie kort en duidelijk. Zet het belangrijkste vooraan."
+        },
+        {
+          "id": "B",
+          "text": "Op de eerste verdieping",
+          "is_correct": true,
+          "feedback": "Kostte het lezen je meer moeite dan normaal? Zo gaat het voor veel mensen die slecht zien, elke dag.\n\nTip: Houd informatie kort en duidelijk. Zet het belangrijkste vooraan."
+        },
+        {
+          "id": "C",
+          "text": "Achter de balie",
+          "feedback": "Daar zit de lift. Lezen was best lastig, hè? Zo gaat het voor veel mensen die slecht zien, elke dag.\n\nTip: Houd informatie kort en duidelijk. Zet het belangrijkste vooraan."
+        }
+      ],
+      "Category": "Module 2"
+    },
+    {
+      "id": "m2_sim_klikken",
+      "type": "question",
+      "section": "module_2_perspectief_inlevingsvermogen",
+      "title": "Probeer het zelf: klikken",
+      "text": "Op een knop klikken of iets typen doe je zonder nadenken. Probeer eens hoe het is als je hand trilt.",
+      "list_numbered": true,
+      "list": [
+        "Klik rechtsboven op de knop Simulator.",
+        "Zet Trilling op 3 en zet Cursor vertraging aan.",
+        "Sluit de simulator. Klik in het tekstvak hieronder en beantwoord de vraag."
+      ],
+      "screenreader_note": "Gebruik je een schermlezer? De simulator werkt niet met een schermlezer. Denk aan een moment waarop iets voor jou niet vanzelf ging, en beantwoord de vraag.",
+      "question": "Hoe ging het klikken en typen? Wat merkte je?",
+      "input_type": "long_text",
+      "required": true,
+      "example_answer": "Voor iemand met een trillende hand kost klikken en typen veel tijd en moeite. Aan de balie is dat net zo. Geef iemand de tijd en neem het niet zomaar over. Vraag eerst of iemand hulp wil.",
+      "Category": "Module 2"
+    },
+    {
       "id": "m2_content_02",
       "type": "video",
       "section": "module_2_perspectief_inlevingsvermogen",
