@@ -116,7 +116,7 @@ import { allVideos } from "../lib/videos";
           >
           <a href={courses[0].href} class="detail-cta" id="detail-cta"
             aria-describedby="detail-progress detail-description"
-            >Ga verder met deze cursus</a
+            >Ga verder met deze module</a
           >
         </div>
       </div>
@@ -125,10 +125,10 @@ import { allVideos } from "../lib/videos";
     <!-- Keuzevenster op telefoon en tablet bij een afgeronde cursus (daar is geen detailpaneel). -->
     <dialog class="course-dialog" id="course-dialog" aria-labelledby="course-dialog-title">
       <h2 id="course-dialog-title">{courses[0].title}</h2>
-      <p>Je hebt deze cursus afgerond. Wil je opnieuw beginnen of je antwoorden terugkijken?</p>
+      <p id="course-dialog-text">Je hebt deze module afgerond. Wil je opnieuw beginnen of je antwoorden terugkijken?</p>
       <div class="detail-actions">
         <a href={courses[0].href} class="detail-cta" id="dialog-review">Bekijk je antwoorden</a>
-        <a href={courses[0].href} class="detail-cta detail-cta--secondary" id="dialog-restart">Start deze cursus opnieuw</a>
+        <a href={courses[0].href} class="detail-cta detail-cta--secondary" id="dialog-restart">Start deze module opnieuw</a>
         <button type="button" class="course-dialog-close" id="dialog-close">Annuleren</button>
       </div>
     </dialog>
@@ -457,6 +457,11 @@ import { allVideos } from "../lib/videos";
     if (!inside) courseDialog.close();
   });
 
+  // Hoe de knoppen een kaart noemen: de onboarding heet "de onboarding", de rest is een module.
+  function courseNoun(courseId) {
+    return courseId === "onboarding" ? "de onboarding" : "deze module";
+  }
+
   document.querySelectorAll(".carousel-item").forEach((item) => {
     item.addEventListener("click", (e) => {
       e.preventDefault();
@@ -473,7 +478,11 @@ import { allVideos } from "../lib/videos";
           dialogReview.href = reviewHref(courseId, href);
           const dialogTitle = courseData[courseId]?.title || "";
           dialogReview.setAttribute("aria-label", `Bekijk je antwoorden: ${dialogTitle}`);
-          dialogRestart.setAttribute("aria-label", `Start deze cursus opnieuw: ${dialogTitle}`);
+          const what = courseNoun(courseId);
+          dialogRestart.textContent = `Start ${what} opnieuw`;
+          dialogRestart.setAttribute("aria-label", `Start ${what} opnieuw: ${dialogTitle}`);
+          document.getElementById("course-dialog-text").textContent =
+            `Je hebt ${what} afgerond. Wil je opnieuw beginnen of je antwoorden terugkijken?`;
           // Zelfde modulekleur als in het detailpaneel.
           const color = courseData[courseId]?.color;
           if (color) {
@@ -515,12 +524,13 @@ import { allVideos } from "../lib/videos";
       cta.href = resumeHref;
       cta.dataset.status = status;
       cta.dataset.courseId = courseId;
+      const what = courseNoun(courseId);
       cta.textContent =
         status === "completed"
-          ? "Start deze cursus opnieuw"
+          ? `Start ${what} opnieuw`
           : status === "in-progress"
             ? "Ga verder waar je gebleven was"
-            : "Start deze cursus";
+            : `Start ${what}`;
       // Schermlezer: ook de naam van de cursus, zodat de link los te begrijpen is.
       cta.setAttribute("aria-label", `${cta.textContent}: ${data.title}`);
 

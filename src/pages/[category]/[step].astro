@@ -194,7 +194,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
         class="content-col"
         data-step-id={String(currentStep)}
         data-category={categorySlug}
-        data-requires-check={(isCheckableQuestion && !isSubmitOnlyQuestion) || isScenarioGame ? "true" : "false"}
+        data-requires-check={item.required !== false && ((isCheckableQuestion && !isSubmitOnlyQuestion) || isScenarioGame) ? "true" : "false"}
         data-input-type={item.input_type || ""}
         data-question-id={item.type === "question" ? item.id : undefined}
       >
@@ -228,12 +228,19 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
       <!-- Contentkaart met tekst, video, vraag of eindscherm. -->
         <section class="card">
           {item.title && <h1 id="card-title" class:list={["card-title", { "card-title--balanced": item.balance_title }]}>{item.title}</h1>}
+          {/* Melding dat je een opdracht mag overslaan ("skip_note" in de JSON), bijvoorbeeld bij een
+              simulatoropdracht: die is niet te doen als je slechtziend bent of een schermlezer gebruikt.
+              Zet bij zo'n vraag ook "required": false, anders kun je niet verder zonder antwoord. */}
+          {item.skip_note && (
+            <p class="answer-note answer-note--skip">{item.skip_note}</p>
+          )}
           {item.subtitle && <h2 class="question-text reflection-question">{item.subtitle}</h2>}
           {item.paragraphs && Array.isArray(item.paragraphs) ? (
             item.paragraphs.map((paragraph) => <p class="card-body">{paragraph}</p>)
           ) : (
             item.text && <p class="card-body">{item.text}</p>
           )}
+
           {/* role="list": Safari laat een lijst zonder opsommingstekens (list-style: none) anders niet als lijst voorlezen.
               Een punt mag ook { "title", "text" } zijn: de titel vet, de uitleg erachter.
               "list_numbered": true maakt er een genummerde lijst van. */}
@@ -251,10 +258,6 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
               </ListTag>
             );
           })()}
-
-          {/* Simulatoropdracht: de simulator werkt niet met een schermlezer (hij is daarvoor verborgen).
-              "screenreader_note" vertelt schermlezergebruikers wat ze in plaats daarvan doen. */}
-          {item.screenreader_note && <p class="sr-only">{item.screenreader_note}</p>}
 
           {/* Een stukje tekst om te lezen, bijvoorbeeld bij een simulatoropdracht ("sample_text" in de JSON). */}
           {item.sample_text?.text && (
@@ -2037,6 +2040,12 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
   }
 
   /* Wolkje in een rondje in de modulekleur. */
+  /* Melding om een opdracht over te slaan: zonder icoon en iets groter, zodat hij goed opvalt. */
+  .answer-note--skip {
+    display: block;
+    font-size: var(--size-base);
+  }
+
   .answer-note-icon {
     flex-shrink: 0;
     display: grid;
