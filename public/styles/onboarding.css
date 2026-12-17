@@ -77,12 +77,8 @@ html {
     align-items: center;
     text-align: center;
 
-    & .question-wrapper {
-      order: 1;
-    }
-
+    /* Geen "order" meer: de code staat al in de juiste volgorde (zie Layout-onboarding.astro). */
     & .progress-bar {
-      order: 2;
       align-items: center;
       justify-content: center;
     }
@@ -892,4 +888,10 @@ html.dark-mode .login-link a {
 
 html.dark-mode .forgot-password {
   color: var(--color-success-text);
+}
+
+/* De kop krijgt na een stapwissel de focus (voor schermlezers, zie Layout-onboarding.astro);
+   geen focusrand om een kop die je niet kunt aanklikken. */
+main [tabindex="-1"]:focus {
+  outline: none;
 }

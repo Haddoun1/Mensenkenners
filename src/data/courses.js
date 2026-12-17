@@ -14,7 +14,7 @@ export const courses = [
     title: "Onboarding",
     image: onboardingImage,
     description:
-      "Welkom bij de onboarding! In deze cursus maken we je wegwijs in het platform en leggen we uit wat je kunt verwachten in de verschillende delen van de cursus.",
+      "Begin hier. Je leert wat Mensenkenners is en hoe de training werkt. Daarna beantwoord je een paar korte vragen over je eigen ervaring.",
     progress: 0,
     href: "/onboarding/welkom",
     color: "var(--color-green)",
@@ -24,7 +24,7 @@ export const courses = [
     id: "module_1",
     title: "Module 1: Inclusief contact",
     description:
-      "In deze module oefen je met basisprincipes die in veel situaties toepasbaar zijn.",
+      "In deze module oefen je met de basis. Die kun je in veel situaties gebruiken.",
     image: module1Image,
     progress: 0,
     href: "/module-1/1",
@@ -46,7 +46,7 @@ export const courses = [
     id: "module_3",
     title: "Module 3: Toegankelijkheid van jouw werkplek",
     description:
-      "In deze module ga je leren hoe je jouw werplek concreet inclusief kunt maken.",
+      "In deze module leer je hoe je jouw werkplek beter toegankelijk maakt.",
     image: module3Image,
     progress: 0,
     href: "/module-3/1",
@@ -66,14 +66,14 @@ export const courses = [
 ];
 
 // Totale aantal vragen per cursus, gebruikt om het voortgangspercentage te berekenen.
-// Het afrondscherm aan het eind van een module (bijv. m4_submit) telt niet mee: veel deelnemers gaan
+// Het afrondscherm aan het eind van een module (bijv. m3_submit) telt niet mee: veel deelnemers gaan
 // daar via de Dashboard-knop bovenaan weg, waardoor die stap niet wordt opgeslagen en de module op 90% bleef staan.
 export const totals = {
   onboarding: 10,
-  module_1: 8,
-  module_2: 9,
+  module_1: 7,
+  module_2: 11,
   module_3: 11,
-  module_4: 9,
+  module_4: 13,
 };
 
 // Telt deze opgeslagen stap mee voor de voortgang? Alleen stap 1 t/m het totaal hierboven.

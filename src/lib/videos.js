@@ -15,7 +15,8 @@ export const toEmbedUrl = (url) => {
   // end-parameter springt de video naar 0:00 als iemand voorbij het einde klikt.
   // enablejsapi=1 laat de site de speler volgen; #einde=… is alleen voor ons script (YouTube negeert het).
   // cc_load_policy=0: ondertiteling staat niet vanzelf aan (en limitVideoEnds in videoLimit.js zet ze bij het afspelen uit).
-  const playerParams = `?cc_load_policy=0&enablejsapi=1${end ? `#einde=${end}` : ""}`;
+  // hl=nl: de knoppen en menu's van de speler in het Nederlands (anders leest een schermlezer ze in het Engels voor).
+  const playerParams = `?hl=nl&cc_load_policy=0&enablejsapi=1${end ? `#einde=${end}` : ""}`;
   if (url?.includes("youtube.com/watch?v=")) {
     const id = url.split("v=")[1]?.split("&")[0];
     return `https://www.youtube.com/embed/${id}${playerParams}`;
@@ -45,8 +46,8 @@ export const prepareVideos = (videos = []) =>
 // Onderwerpen van de video's, in de volgorde waarin ze voorkomen.
 export const videoCategoriesOf = (videos) => [...new Set(videos.map((video) => video.category).filter(Boolean))];
 
-// Alle video's om verder te kijken: de lijst aan het eind van module 4 (m4_submit in de JSON).
-export const extraVideos = prepareVideos(data.blocks.find((block) => block.id === "m4_submit")?.videos);
+// Alle video's om verder te kijken: het blok "extra_videos" in de JSON (geen slide, alleen voor de videopagina).
+export const extraVideos = prepareVideos(data.blocks.find((block) => block.id === "extra_videos")?.videos);
 
 // De video's die in de modules zelf staan (videoblokken met een url), onder het onderwerp "Uit de modules".
 // label toont uit welke module de video komt. "library_title" in de JSON overschrijft een te algemene titel.

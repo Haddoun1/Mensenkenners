@@ -3,9 +3,9 @@
     "id": 1,
     "title": "Stap 1",
     "nextHref": "/onboarding/step-2",
-    "backHref": "/onboarding/welkom",
+    "backHref": "/onboarding/toegankelijkheid",
     "headingText": "Wat is Mensenkenners?",
-    "bodyText": "Met Mensenkenners trainen we onze inclusiviteitsspier. Mensen met een beperking passen zich dagelijks aan en het is tijd dat wij dat ook doen: Kleine bewuste keuzes maken de publieke ruimte al een stuk toegankelijker.",
+    "bodyText": "Mensenkenners is een training. Je oefent hoe je goed omgaat met mensen met een beperking. Zij passen zich elke dag aan. Nu is het tijd dat wij dat ook doen. Met kleine keuzes maak je een plek al veel toegankelijker.",
     "step": 1,
     "totalSteps": 10,
     "stepId": "onboarding_step-1",
@@ -33,7 +33,7 @@
     "nextHref": "/onboarding/step-4",
     "backHref": "/onboarding/step-2",
     "headingText": "Jouw dashboard",
-    "bodyText": "Op het dashboard vind je alle modules van de training. Elke module behandelt een ander onderwerp, van inclusief contact tot praktijksituaties. Je ziet hier ook hoe ver je bent en welke modules je al hebt afgerond. Zo kun je altijd verdergaan waar je gebleven was.",
+    "bodyText": "Op het dashboard vind je alle modules van de training. Elke module gaat over een ander onderwerp, van inclusief contact tot situaties uit de praktijk. Je ziet hier ook hoe ver je bent en welke modules je al hebt afgerond. Zo kun je altijd verdergaan waar je gebleven was.",
     "step": 3,
     "totalSteps": 10,
     "stepId": "onboarding_step-3",
@@ -47,7 +47,7 @@
     "nextHref": "/onboarding/step-5",
     "backHref": "/onboarding/step-3",
     "headingText": "De Simulator",
-    "bodyText": "Rechtsboven in elke cursuspagina vind je de knop 'Simulator'. Daarmee kun je een idee krijgen van de  invloed van bepaalde beperkingen op het bezoeken van de Mensenkenners website, zoals met wazig zicht, weinig contrast, dyslexie of een trillende hand. Zo krijg je een klein proefje van  als niet alles vanzelf gaat.\n\nHet is een benadering: de echte ervaring van iemand met een beperking kun je hiermee niet evenaren of nabootsen. Je kunt instellingen combineren en met 'Reset alle instellingen' zet je alles weer terug.",
+    "bodyText": "Rechtsboven op elke pagina van een module staat de knop 'Simulator'. Daarmee ervaar je hoe het is om deze website te gebruiken met een beperking. Bijvoorbeeld als je wazig ziet, dyslexie hebt of een trillende hand hebt.\n\nHet is maar een proefje. Hoe iemand met een beperking het echt ervaart, kun je niet nadoen. Je kunt instellingen samen gebruiken. Met 'Reset alle instellingen' zet je alles weer terug.",
     "step": 4,
     "totalSteps": 10,
     "stepId": "onboarding_step-4",
@@ -62,7 +62,7 @@
     "nextHref": "/onboarding/step-6",
     "backHref": "/onboarding/step-4",
     "headingText": "Vragenlijst",
-    "bodyText": "We gaan je een aantal vragen stellen over jouw ervaringen in de openbare ruimte. Dit doen we zodat jij een beter beeld krijgt van jouw ervaringen en behoeften.",
+    "bodyText": "We stellen je een paar vragen over jouw ervaring met mensen met een beperking. Zo krijg je een beter beeld van wat je al weet en wat je nog wilt leren.",
     "step": 5,
     "totalSteps": 10,
     "stepId": "onboarding_step-5",
@@ -76,7 +76,7 @@
     "nextHref": "/onboarding/step-7",
     "backHref": "/onboarding/step-5",
     "headingText": "Voordat je begint",
-    "bodyText": "Deze cursus leert je meer over het omgaan met mensen met een beperking. Er bestaan geen foute antwoorden, vul in wat voor jou klopt. De hele cursus duurt ongeveer 60 minuten, maar is verdeeld in delen van 15 minuten.",
+    "bodyText": "In deze training leer je hoe je omgaat met mensen met een beperking. Er zijn geen foute antwoorden. Vul in wat voor jou klopt. De hele training duurt ongeveer 60 minuten. Je doet hem in delen van 15 minuten.",
     "step": 6,
     "totalSteps": 10,
     "stepId": "onboarding_step-6",
@@ -142,7 +142,7 @@
     "question": {
       "type": "single",
       "name": "houding",
-      "options": ["Iedereen hetzelfde", "Rekening houden", "Niet altijd zeker hoe", "Ongemakkelijk"]
+      "options": ["Ik behandel iedereen hetzelfde.", "Ik houd rekening met wat iemand nodig heeft.", "Ik wil rekening houden, maar weet niet altijd hoe.", "Ik voel me soms ongemakkelijk."]
     }
   },
   {
@@ -163,6 +163,7 @@
       "type": "single",
       "name": "motivatie",
       "other": "Anders...",
+      "confirmation": "Goed dat je hier bent.",
       "options": [
         "Ik wil me zekerder voelen in contact met bezoekers",
         "Ik wil weten wat wél werkt, niet alleen wat niet mag",
@@ -178,7 +179,7 @@
     "nextLabel": "Naar het dashboard",
     "backHref": "/onboarding/step-10",
     "headingText": "Welkom bij Mensenkenners!",
-    "bodyText": "Je hebt de intro afgerond. Je kunt nu aan de slag met de cursussen op het dashboard. Veel succes!",
+    "bodyText": "Je hebt de onboarding afgerond. Je kunt nu beginnen met de modules op het dashboard. Veel succes!",
     "showProgress": false,
     "stepId": "onboarding_step-11",
     "category": "onboarding",

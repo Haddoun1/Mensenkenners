@@ -22,7 +22,8 @@ const { question, options, name, confirmation, other } = Astro.props;
       <textarea name={`${name}-anders`} rows="3" maxlength="500" placeholder="Typ hier je antwoord"></textarea>
     </label>
   )}
-  {confirmation && <p class="confirmation-text" hidden>{confirmation}</p>}
+  {/* role="status": een schermlezer leest de zin voor zodra hij verschijnt. */}
+  {confirmation && <p class="confirmation-text" role="status" hidden>{confirmation}</p>}
 </div>
 
 <style>

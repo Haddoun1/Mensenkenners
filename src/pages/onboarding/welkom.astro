@@ -1,0 +1,22 @@
+---
+export const prerender = false;
+import MainLayout from "../../layouts/Layout-onboarding.astro";
+import OnboardingImage from "../../components/OnboardingImage.astro";
+---
+
+<MainLayout
+  title="Welkom"
+  nextHref="/onboarding/toegankelijkheid"
+  headingText="Welkom bij Mensenkenners"
+  bodyText="In deze training leer je de basis van toegankelijkheid en inclusief gedrag. Je oefent in korte lessen met situaties met mensen met een beperking. Zo leer je hoe je respectvol met iedereen omgaat."
+  step={1}
+  totalSteps={5}
+  showBack={false}
+  showProgress={false}
+>
+
+  <OnboardingImage class="mockup"
+    src="/images/mockupmensenkenners.webp"
+    alt="Telefoon met een vraag uit de Mensenkenners-training: een filmje waarin een zus zich inleeft in haar visueel beperkte broer"
+  />
+</MainLayout>
