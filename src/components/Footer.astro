@@ -1,13 +1,18 @@
 ---
+// Footer: de voettekst onderaan elke pagina met Layout.astro (dashboard, profiel, 404). Geen props.
+// Bevat het logo, een lijst met cursussen, accountlinks en een onderste regel met copyright en links.
 import { courses } from "../data/courses.js";
 import ThemeLogo from "./ThemeLogo.astro";
 
+// Jaartal voor de copyright-regel, zodat dit niet elk jaar met de hand hoeft te worden aangepast.
 const currentYear = new Date().getFullYear();
 ---
 
 <footer>
+  <!-- Bovenste deel: drie kolommen (merk, cursussen, account); op mobiel onder elkaar. -->
   <div class="footer-inner">
 
+    <!-- Logo (link naar home) met de slogan. -->
     <div class="footer-brand">
       <a href="/" class="footer-logo">
         <ThemeLogo class="footer-logo-image" alt="Stichting Mensenkenners, naar de homepagina" />
@@ -18,12 +23,15 @@ const currentYear = new Date().getFullYear();
     <nav class="footer-nav" aria-label="Cursusnavigatie">
       <p class="footer-nav-title">Cursussen</p>
       <ul>
+        {/* Eén link per cursus uit src/data/courses.js. Alleen het deel vóór de dubbele punt van de titel,
+            dus "Module 1" in plaats van de hele titel. */}
         {courses.map((c) => (
           <li><a href={c.href}>{c.title.split(":")[0]}</a></li>
         ))}
       </ul>
     </nav>
 
+    <!-- Links naar het eigen profiel en de inlogpagina van het adminpaneel. -->
     <div class="footer-links">
       <p class="footer-nav-title">Account</p>
       <ul>
@@ -34,6 +42,7 @@ const currentYear = new Date().getFullYear();
 
   </div>
 
+  <!-- Onderste regel. De puntjes ertussen zijn aria-hidden: alleen versiering, niet voorlezen. -->
   <div class="footer-bottom">
     <span>© {currentYear} Mensenkenners</span>
     <span class="divider" aria-hidden="true">·</span>
@@ -53,6 +62,7 @@ const currentYear = new Date().getFullYear();
     font-family: var(--font-regular);
   }
 
+  /* Drie kolommen; de eerste (logo) iets breder. Max. 1100px breed en gecentreerd. */
   .footer-inner {
     max-width: 1100px;
     margin: 0 auto;
@@ -96,6 +106,7 @@ const currentYear = new Date().getFullYear();
     color: var(--color-text);
   }
 
+  /* Lijsten zonder opsommingstekens, links onder elkaar. Deze stijlen gelden alleen in de footer (scoped CSS). */
   ul {
     list-style: none;
     margin: 0;
@@ -117,6 +128,7 @@ const currentYear = new Date().getFullYear();
     color: var(--color-cyan-dark);
   }
 
+  /* Onderste regel met een lijn erboven. */
   .footer-bottom {
     max-width: 1100px;
     margin: 0 auto;
@@ -153,6 +165,7 @@ const currentYear = new Date().getFullYear();
     color: var(--color-cyan-dark);
   }
 
+  /* Mobiel: de kolommen onder elkaar. */
   @media (max-width: 640px) {
     .footer-inner {
       grid-template-columns: 1fr;

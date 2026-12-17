@@ -1,6 +1,15 @@
 ---
 // QuestionNav.astro
 // Gebruik: <QuestionNav category={category} categorySlug={categorySlug} categoryItems={categoryItems} currentStep={currentStep} totalSteps={totalSteps} accentColor={accentColor} />
+// Het vragenoverzicht van een module: een knop bovenaan de vraagpagina ("3/9") die een paneel
+// van links laat inschuiven met alle stappen. Gebruikt in src/pages/[category]/[step].astro.
+// Props:
+// - category: naam van de module, als kop in het paneel.
+// - categorySlug: stuk van de url (/{categorySlug}/{stap}); ook gebruikt om de voortgang te filteren.
+// - categoryItems: alle stappen van de module; title (of anders question) wordt de linktekst.
+// - currentStep: nummer van de huidige stap (telt vanaf 1).
+// - totalSteps: aantal stappen in de module.
+// - accentColor: modulekleur, wordt de CSS-variabele --color-accent.
 
 interface NavItem {
   id?: string;
@@ -36,6 +45,7 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
 </button>
 
 <!-- Overlay -->
+<!-- Donkere laag achter het open paneel; klikken erop sluit het paneel. -->
 <div class="qnav-overlay" id="qnav-overlay"></div>
 
 <!-- Slide-in nav panel. inert zolang het dicht is: dan kun je er niet in tabben en leest een schermlezer het niet voor. -->
@@ -48,6 +58,8 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
     </div>
     <button class="qnav-close-btn" id="qnav-close-btn" aria-label="Sluit vragenoverzicht"><span aria-hidden="true">&#10005;</span></button>
   </div>
+  {/* Eén link per stap. data-step (1, 2, 3...) gebruikt het script om de stap met de voortgang te vergelijken.
+      aria-current="page" vertelt een schermlezer welke stap de huidige is. */}
   <ul class="qnav-list" data-category={categorySlug}>
     {categoryItems.map((navItem, idx) => (
       <li data-step={idx + 1}>
@@ -82,6 +94,7 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
   const panel = document.getElementById("qnav-panel");
   const closeBtn = document.getElementById("qnav-close-btn");
 
+  // Opent het paneel: classes voor de animatie, aria-expanded voor de schermlezer en inert uit.
   function open() {
     panel?.classList.add("open");
     overlay?.classList.add("open");
@@ -121,19 +134,23 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
     const list = panel?.querySelector<HTMLElement>(".qnav-list");
     if (!list) return;
 
+    // Niet ingelogd: geen voortgang om op te halen. De vinkjes en de teller blijven dan verborgen.
     const {
       data: { session },
     } = await supabase.auth.getSession();
     if (!session) return;
 
+    // Voortgang ophalen via de eigen API; authHeaders() stuurt het login-token mee.
     const response = await fetch("/api/get-progress", { method: "POST", headers: await authHeaders() });
     if (!response.ok) return;
     const { data: rows } = (await response.json()) as { data: { category: string; step_id: string }[] | null };
 
+    // Set met de stapnummers (als tekst) die in deze module gedaan zijn.
     const done = new Set(
       (rows || []).filter((row) => row.category === list.dataset.category).map((row) => String(row.step_id)),
     );
 
+    // Per stap: class is-done (groen vinkje via CSS), het statusicoon tonen en de verborgen tekst voor de schermlezer vullen.
     const items = [...list.querySelectorAll<HTMLElement>("li[data-step]")];
     items.forEach((item) => {
       const isDone = done.has(item.dataset.step ?? "");
@@ -156,6 +173,7 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
 </script>
 
 <style>
+  /* Knop "6/9" bovenaan de vraagpagina, in de modulekleur. */
   .hamburger-btn {
     font-family: var(--font-semi-bold);
     font-size: var(--size-base);
@@ -235,6 +253,7 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
     }
   }
 
+  /* Overlay en paneel: z-index 250 en 300, zodat ze boven de rest van de pagina liggen. */
   .qnav-overlay {
     position: fixed;
     inset: 0;
@@ -250,6 +269,7 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
     pointer-events: all;
   }
 
+  /* Paneel staat standaard links buiten beeld (translateX(-100%)) en schuift erin met de class "open". */
   .qnav-panel {
     position: fixed;
     top: 0;
@@ -315,6 +335,7 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
     background: var(--simulator-background-panel);
   }
 
+  /* De lijst met stappen scrolt zelf als hij langer is dan het scherm. */
   .qnav-list {
     list-style: none;
     padding: 0.75rem 0;
@@ -426,6 +447,7 @@ const { category, categorySlug, categoryItems, currentStep, totalSteps, accentCo
     color: #142621;
   }
 
+  /* Alleen voor schermlezers: wel in de HTML, niet zichtbaar op het scherm. */
   .visually-hidden {
     position: absolute;
     width: 1px;

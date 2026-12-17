@@ -1,5 +1,9 @@
 ---
 // @ts-nocheck
+// AccessibilitySimulator: een paneel dat van rechts inschuift, waarmee je beperkingen nabootst op de pagina
+// (minder contrast, helderheid, wazig zicht, dyslexie, trillende hand, vertraagde muis).
+// Gebruikt in src/pages/[category]/[step].astro; die pagina opent en sluit het paneel
+// (classes "open" op #settingPanel en #settingOverlay). Dit bestand regelt alleen de instellingen zelf.
 // accentColor: de kleur van de module, zodat het paneel dezelfde stijl heeft als het vragenmenu.
 const { accentColor = "var(--accent-intro)" } = Astro.props;
 ---
@@ -22,6 +26,7 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
 </div>
 
 <!-- Setting overlay (backdrop) -->
+<!-- Donkere laag achter het open paneel; het openen en sluiten regelt [step].astro. -->
 <div class="setting-overlay" id="settingOverlay"></div>
 
 <!-- Slide-in setting panel (from right). inert zolang het dicht is: dan kun je er niet in tabben
@@ -35,6 +40,7 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
   </div>
   <div class="setting-content">
 
+    <!-- Uitleg bovenaan. <details> is standaard ingeklapt en werkt vanzelf met toetsenbord en schermlezer. -->
     <div class="setting-section sim-intro">
       <h2 class="sim-intro-title">Kijk eens door andere ogen</h2>
       <p class="sim-intro-text">
@@ -54,6 +60,9 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
       </details>
     </div>
 
+    <!-- Elke instelling: een label met korte uitleg (<small>) en een schuifje of knoppen.
+         aria-labelledby/aria-describedby koppelen label en uitleg aan het schuifje, zodat een schermlezer beide voorleest.
+         Het getal rechts (setting-val) wordt door het script bijgewerkt. -->
     <div class="setting-section">
       <h3 class="sim-section-title">Kleuren &amp; contrast</h3>
 
@@ -89,6 +98,8 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
     <div class="setting-section">
       <h3 class="sim-section-title">Lezen &amp; tekst</h3>
 
+      <!-- Knoppen in plaats van een schuifje: vier vaste standen. role="group" bundelt ze onder de naam "Dyslexie";
+           aria-pressed zegt welke knop aan staat. data-val is de stand die het script gebruikt. -->
       <div class="setting-row">
         <div class="setting-label"><span id="dyslexiaLabel">Dyslexie</span><small id="dyslexiaDesc">Moeite met lezen: letters lijken door elkaar te lopen</small></div>
         <div class="setting-radios" id="dyslexiaGroup" role="group" aria-labelledby="dyslexiaLabel" aria-describedby="dyslexiaDesc">
@@ -111,6 +122,7 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
         </div>
       </div>
 
+      <!-- data-val is hier de vertraging in seconden (0 = uit). -->
       <div class="setting-row">
         <div class="setting-label"><span id="cursorDelayLabel">Cursor vertraging</span><small id="cursorDelayDesc">De muis gaat langzaam mee, bijvoorbeeld bij MS of RSI</small></div>
         <div class="setting-radios" id="cursorDelayGroup" role="group" aria-labelledby="cursorDelayLabel" aria-describedby="cursorDelayDesc">
@@ -151,6 +163,7 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
   // RANGES - ACCESSIBILITY //
   ////////////////////////////
 
+  // Huidige waarden van de drie filters. Alle drie samen vormen één backdrop-filter, dus we bewaren ze hier.
   let filterState = { contrast: 100, brightness: 100, blur: 0 };
 
   // Wazig zicht, helderheid en contrast gelden voor de pagina, niet voor het simulatorpaneel zelf:
@@ -158,6 +171,8 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
   // Zo blijft het paneel (en "Reset alle instellingen") goed te lezen, en verandert er aan de pagina zelf niets.
   const simFilterLayer = document.getElementById("simFilterLayer");
 
+  // Werkt de filterlaag bij. overrides: alleen de waarde(n) die veranderd zijn, bv. { blur: 2 }.
+  // Alleen filters die afwijken van normaal komen in de string; is er geen enkele, dan wordt de laag verborgen.
   function applyFilters(overrides = {}) {
     Object.assign(filterState, overrides);
     let f = "";
@@ -172,6 +187,7 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
     simFilterLayer.hidden = !f;
   }
 
+  // Eén functie per schuifje: getal naast het schuifje bijwerken en het filter toepassen.
   function updateSettingContrast(e) {
     const value = e.currentTarget.value;
     document.getElementById("contrastVal").textContent = value + "%";
@@ -190,6 +206,7 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
     applyFilters({ blur: Number(value) });
   }
 
+  // "input" (en niet "change"): het effect verandert al tijdens het schuiven, niet pas bij loslaten.
   function iniRangeAccessibility() {
     document.getElementById("contrastRange").addEventListener("input", updateSettingContrast);
     document.getElementById("brightnessRange").addEventListener("input", updateSettingBrightness);
@@ -204,6 +221,8 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
   // RANDOM LETTERS //
   ////////////////////
 
+  // Dyslexie nabootsen: in woorden van 4+ letters wisselen steeds twee letters van plek (de eerste en
+  // laatste letter blijven staan). textNodes: alle stukjes tekst op de pagina met de plek van elk woord.
   let textNodes = [];
   let letterChangeInterval;
 
@@ -212,6 +231,8 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
     iniDyslexiaChips();
   }
 
+  // Klik op een dyslexie-knop: die knop actief maken en de stand kiezen.
+  // Hogere stand = grotere kans per woord (chance) en sneller husselen (tempo in milliseconden).
   function updateSettingDyslexia(e) {
     const valueDyslexia = e.currentTarget.dataset.val;
     document.querySelectorAll('#dyslexiaGroup .setting-chip').forEach(b => b.classList.remove("active"));
@@ -231,6 +252,8 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
     });
   }
 
+  // Loopt met een TreeWalker langs alle tekstknopen in de body en onthoudt per knoop waar de woorden staan.
+  // Tekst in het simulatorpaneel zelf wordt overgeslagen, zodat je de instellingen kunt blijven lezen.
   function findTextNodes() {
     textNodes = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -268,11 +291,13 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
     }, tempo);
   }
 
+  // Korte woorden (minder dan 4 letters) blijven heel; anders alleen het middenstuk husselen.
   function messUpWord(word) {
     if(word.length < 4) return word;
     return word[0] + messUpMessyPart(word.slice(1, -1)) + word[word.length - 1];
   }
 
+  // Kiest twee verschillende plekken a < b en verwisselt die twee letters.
   function messUpMessyPart(messyPart) {
     let a, b;
     while(!(a < b)) {
@@ -304,14 +329,25 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
 
   let tremorInterval;
 
+  // Trilling: elke 80 ms schuift de inhoud van de stap (main .card) een willekeurig stukje op. Hoe hoger
+  // de waarde, hoe verder (maximaal value * 3 px per richting). 0 = uit en de inhoud terug op zijn plek.
+  // Bewust niet op <body>: een transform op body maakt body het referentiepunt voor alle position: fixed-
+  // elementen. Dan sprongen dit paneel, de onderste navigatie en het stappenmenu weg (soms uit beeld),
+  // en was "Reset alle instellingen" niet meer te bereiken.
+  function tremorTargets() {
+    const cards = document.querySelectorAll("main .card");
+    return cards.length ? [...cards] : [document.querySelector("main")].filter(Boolean);
+  }
+
   function setTremor(value) {
     clearInterval(tremorInterval);
-    document.body.style.transform = "";
+    const targets = tremorTargets();
+    targets.forEach((el) => (el.style.transform = ""));
     if(value == 0) return;
     tremorInterval = setInterval(() => {
       const x = ((Math.random() - 0.5) * value * 6).toFixed(1);
       const y = ((Math.random() - 0.5) * value * 6).toFixed(1);
-      document.body.style.transform = `translate(${x}px, ${y}px)`;
+      targets.forEach((el) => (el.style.transform = `translate(${x}px, ${y}px)`));
     }, 80);
   }
 
@@ -335,6 +371,8 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
 
   const cursorDot = document.getElementById("cursorDot");
 
+  // Zet de muispositie in CSS-variabelen (--client-x/--client-y). De CSS verplaatst daarmee de nep-pijl;
+  // door de transition op translate komt die pijl er langzaam achteraan.
   function followCursor(e) {
     document.body.style.setProperty("--client-x", e.clientX);
     document.body.style.setProperty("--client-y", e.clientY);
@@ -342,6 +380,8 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
     document.body.classList.toggle("cursor-in-panel", Boolean(e.target.closest?.(".setting-panel")));
   }
 
+  // 0 = uit: listener weg en de gewone muis terug. Anders: muis volgen, echte muis verbergen
+  // (class cursor-delayed) en de vertraging als transition-duur instellen.
   function setCursorDelay(seconds) {
     if(seconds == 0) {
       document.body.removeEventListener("pointermove", followCursor);
@@ -375,6 +415,8 @@ const { accentColor = "var(--accent-intro)" } = Astro.props;
   // RESET           //
   /////////////////////
 
+  // Zet alles terug naar normaal: filters, schuifjes en getallen, de eerste knop ("Uit") van elke
+  // knoppengroep actief, en dyslexie, trilling en cursorvertraging uit.
   function resetSimulator() {
     applyFilters({ contrast: 100, brightness: 100, blur: 0 });
     document.getElementById("contrastRange").value   = 100;

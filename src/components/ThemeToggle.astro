@@ -1,7 +1,11 @@
+<!-- Light/dark-knop. Een verborgen checkbox met een ronde <label> als zichtbare knop: aangevinkt = donkere modus.
+     Een checkbox werkt vanzelf met toetsenbord (spatie) en schermlezer. Gebruikt in Header.astro en
+     FixedThemeToggle.astro. Geen props. Let op: vaste id, dus maar één ThemeToggle per pagina. -->
 <input type="checkbox" id="theme-toggle-checkbox" class="theme-toggle-checkbox" />
 
 <label for="theme-toggle-checkbox" class="theme-toggle-label">
 <span class="visually-hidden">Donkere modus</span>
+<!-- Twee iconen (zon en maan); de CSS toont er één, afhankelijk van html.dark-mode. -->
 <span class="theme-toggle-icon-light" aria-hidden="true">
   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="12" cy="12" r="4"/>
@@ -25,6 +29,7 @@
 </label>
 
 <style>
+  /* Checkbox onzichtbaar, maar niet display: none: zo blijft hij bereikbaar met Tab. */
   .theme-toggle-checkbox {
     position: absolute;
     opacity: 0;
@@ -33,6 +38,7 @@
     overflow: hidden;
   }
 
+  /* De checkbox zelf is onzichtbaar, dus de focusrand komt op de label ernaast. */
   .theme-toggle-checkbox:focus + .theme-toggle-label {
     outline: 3px solid var(--color-text);
     outline-offset: 4px;
@@ -78,6 +84,8 @@
 
   :global(html.dark-mode) .theme-toggle-icon-dark { display: flex; }
 
+  /* Tijdens het wisselen van thema (class theme-switching, gezet door het script hieronder) alle
+     transities uit, zodat alles in één keer van kleur verandert. */
   :global(html.theme-switching *),
   :global(html.theme-switching *::before),
   :global(html.theme-switching *::after) {
@@ -87,11 +95,16 @@
 
 <script>
 //@ts-nocheck
+  // Koppelt de checkbox aan het thema. De keuze gaat naar localStorage ("theme"), zodat
+  // theme-init.js hem bij de volgende pagina meteen weer toepast.
   function setupThemeToggle() {
     const themeToggleCheckbox = document.getElementById("theme-toggle-checkbox");
+    // data-theme-bound: voorkomt dat de change-listener twee keer wordt gekoppeld
+    // (de functie draait zowel direct als bij "astro:page-load").
     if (!themeToggleCheckbox || themeToggleCheckbox.dataset.themeBound) return;
     themeToggleCheckbox.dataset.themeBound = "true";
 
+    // Vinkje gelijkzetten met het thema dat al actief is (bijv. donker uit een vorig bezoek).
     if (document.documentElement.classList.contains("dark-mode")) {
       themeToggleCheckbox.checked = true;
     }
@@ -101,13 +114,12 @@
       // Transities even uit, zodat kleuren niet langzaam overlopen naar het nieuwe thema.
       html.classList.add("theme-switching");
 
-      if (themeToggleCheckbox.checked) {
-        html.classList.add("dark-mode");
-        localStorage.setItem("theme", "dark");
-      } else {
-        html.classList.remove("dark-mode");
-        localStorage.setItem("theme", "light");
-      }
+      html.classList.toggle("dark-mode", themeToggleCheckbox.checked);
+      // try/catch: als opslag geblokkeerd is, gooit setItem een fout. Dan werkt de wissel nog steeds
+      // (alleen niet onthouden), en wordt theme-switching hieronder gewoon weer weggehaald.
+      try {
+        localStorage.setItem("theme", themeToggleCheckbox.checked ? "dark" : "light");
+      } catch {}
 
       // Stijlen direct laten toepassen (met transities uit), daarna transities weer aan.
       void html.offsetHeight;
@@ -116,6 +128,7 @@
   }
   setupThemeToggle();
 
+  // Ook na een paginawissel met view transitions (dan laadt de pagina niet opnieuw).
   document.addEventListener("astro:page-load", setupThemeToggle);
 </script>
 

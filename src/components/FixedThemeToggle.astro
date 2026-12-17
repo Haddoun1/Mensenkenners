@@ -1,13 +1,17 @@
 ---
+// FixedThemeToggle: de light/dark-knop (ThemeToggle) los rechtsboven op het scherm.
+// Voor pagina's zonder Header, zoals het adminpaneel (src/pages/admin/index.astro). Geen props.
 import ThemeToggle from "./ThemeToggle.astro";
 ---
 
 <!-- Light/dark mode toggle voor pagina's zonder Header, op dezelfde plek als in de navbar (rechtsboven) -->
+<!-- transition:persist: bij een paginawissel met view transitions blijft deze knop staan in plaats van opnieuw te worden gemaakt. -->
 <div class="theme-toggle-fixed" transition:persist="theme-toggle">
   <ThemeToggle />
 </div>
 
 <style>
+  /* Vast rechtsboven, boven de pagina-inhoud (z-index 200). */
   .theme-toggle-fixed {
     position: fixed;
     top: 1rem;
@@ -15,6 +19,8 @@ import ThemeToggle from "./ThemeToggle.astro";
     z-index: 200;
   }
 
+  /* :global() is nodig omdat .theme-toggle-label in ThemeToggle.astro staat; scoped CSS van dit bestand
+     komt daar anders niet bij. Een eigen achtergrond, want er staat geen header-kleur achter de knop. */
   .theme-toggle-fixed :global(.theme-toggle-label) {
     background-color: var(--color-surface);
   }
@@ -23,6 +29,7 @@ import ThemeToggle from "./ThemeToggle.astro";
     background-color: var(--color-cyan);
   }
 
+  /* Op mobiel verborgen. */
   @media (max-width: 600px) {
     .theme-toggle-fixed {
       display: none;

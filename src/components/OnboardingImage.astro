@@ -1,5 +1,8 @@
 ---
 // @ts-nocheck
+// OnboardingImage: de afbeelding (mockup) op de onboardingpagina's. Gebruikt in Layout-onboarding.astro
+// (via mockupSrc) en direct in onboarding/welkom.astro en onboarding/toegankelijkheid.astro.
+// Props: src (pad als "/images/x.webp"), class (standaard "mockup"), animated (true bij een bewegende WebP).
 import { Image, getImage } from "astro:assets";
 
 // Zoekt een afbeelding uit src/assets/images op bestandsnaam. Zo kunnen pagina's en
@@ -15,6 +18,8 @@ const images = import.meta.glob("../assets/images/*.{webp,png,jpg,jpeg}", { eage
 const { src, alt: _alt, class: className = "mockup", animated = false, ...rest } = Astro.props;
 const alt = "";
 
+// Bestandsnaam uit het pad halen ("/images/x.webp" -> "x.webp") en het bijbehorende bestand in src/assets zoeken.
+// small: alleen voor animated een verkleinde versie van 400px breed laten maken.
 const fileName = src?.split("/").pop();
 const match = Object.entries(images).find(([path]) => path.endsWith(`/${fileName}`));
 const asset = match?.[1].default;

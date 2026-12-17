@@ -1,13 +1,20 @@
 ---
+// CourseCard: een klikbare kaart voor één cursus (of de videokaart) op het dashboard (src/pages/index.astro).
+// De hele kaart is één link, met afbeelding, titel, beschrijving, duur en een voortgangsbalk.
 import { Image } from "astro:assets";
 
 const {
+  // Titel van de cursus; wordt ook gebruikt om unieke id's te maken (zie uid hieronder).
   title,
   description = '',
+  // Afbeelding uit src/assets (geïmporteerd), zodat Astro's <Image /> hem kan verkleinen.
   image,
+  // Voortgang in procenten (0-100). Het dashboardscript werkt dit later bij via data-progress-bar/-text.
   progress = 0,
   href = '#',
+  // Achtergrondkleur van de kaart (wordt de CSS-variabele --bg-color).
   color = '#2AB789',
+  // Duur in minuten, voor het label rechtsboven ("15 min").
   duration = null,
   // Tekst voor het label rechtsboven in plaats van de duur, bijvoorbeeld "21 video's".
   badge = null,
@@ -18,6 +25,7 @@ const {
 } = Astro.props;
 
 // Unieke id's per kaart voor de schermlezer-naam (zie aria-labelledby hieronder).
+// De titel wordt omgezet naar kleine letters en streepjes, bv. "Module 1: Inclusief contact" -> "kaart-module-1-inclusief-contact".
 const uid = `kaart-${String(title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 ---
 
@@ -31,6 +39,7 @@ const uid = `kaart-${String(title).toLowerCase().replace(/[^a-z0-9]+/g, "-").rep
   aria-describedby={description ? `${uid}-desc` : undefined}
 >
 
+  {/* Label rechtsboven: de duur met een klokje, of anders de badge-tekst met een afspeelicoon. */}
   {duration && (
     <span class="duration-badge" aria-hidden="true">
       <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -50,6 +59,8 @@ const uid = `kaart-${String(title).toLowerCase().replace(/[^a-z0-9]+/g, "-").rep
     </span>
   )}
 
+  <!-- Afbeelding met alt="": de titel zegt al waar de kaart over gaat. widths/sizes laten de browser
+       een passende grootte kiezen; imagePriority bepaalt of hij direct of pas bij scrollen laadt. -->
   <div class="image-wrapper">
     {image ? (
       <Image
@@ -84,6 +95,8 @@ const uid = `kaart-${String(title).toLowerCase().replace(/[^a-z0-9]+/g, "-").rep
         {progress}%
       </progress>
 
+      {/* data-progress-bar en data-progress-text: hiermee zoekt het script in index.astro deze elementen
+          op om de voortgang bij te werken. */}
       <span
         data-progress-text
         class="progress-label"
@@ -148,6 +161,7 @@ const uid = `kaart-${String(title).toLowerCase().replace(/[^a-z0-9]+/g, "-").rep
     background-color: color-mix(in srgb, var(--bg-color) 85%, black);
   }
 
+  /* Label rechtsboven op de kaart: donker, half doorzichtig vlak met witte tekst. */
   .duration-badge {
     position: absolute;
     top: var(--size-base);
@@ -176,6 +190,8 @@ const uid = `kaart-${String(title).toLowerCase().replace(/[^a-z0-9]+/g, "-").rep
     background-color: color-mix(in srgb, var(--bg-color) 45%, black); /* was 60%: wit percentage op geel/mintgroen te weinig contrast */
   }
 
+  /* Voortgangsbalk. Elke browser tekent <progress> anders, daarom aparte regels voor
+     Chrome/Safari (::-webkit-...) en Firefox (::-moz-...). */
   progress {
     flex: 1;
     height: 8px;

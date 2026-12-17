@@ -1,6 +1,9 @@
 ---
+// Foutpagina "Pagina niet gevonden". Astro toont deze pagina automatisch als iemand een adres
+// opent dat niet bestaat (bijv. een typfout of een oude link). Geen Supabase of data nodig.
 import MainLayout from "../layouts/Layout.astro";
 
+// Stuurt ook echt statuscode 404 mee, zodat browsers en zoekmachines weten dat de pagina niet bestaat.
 Astro.response.status = 404;
 ---
 
@@ -21,6 +24,8 @@ Astro.response.status = 404;
 </MainLayout>
 
 <script>
+  // "Ga terug": naar de vorige pagina in de browsergeschiedenis. Is er geen vorige pagina
+  // (bijv. de link is in een nieuw tabblad geopend), dan naar het dashboard.
   document.getElementById("back-btn")?.addEventListener("click", () => {
     if (history.length > 1) {
       history.back();
@@ -31,6 +36,7 @@ Astro.response.status = 404;
 </script>
 
 <style>
+  /* Kaart in het midden van het scherm met de foutcode, uitleg en twee knoppen. */
   .not-found {
     display: flex;
     justify-content: center;
@@ -60,6 +66,7 @@ Astro.response.status = 404;
     color: var(--color-cyan-dark);
   }
 
+  /* :global omdat de class dark-mode op <html> staat, buiten deze pagina. */
   :global(html.dark-mode) .not-found-code {
     color: #6ecfab;
   }
@@ -83,6 +90,7 @@ Astro.response.status = 404;
     margin-top: 0.5rem;
   }
 
+  /* Knoppen: "Terug naar home" gevuld, "Ga terug" met alleen een rand. */
   .btn-primary,
   .btn-secondary {
     padding: 0.6rem 1.5rem;

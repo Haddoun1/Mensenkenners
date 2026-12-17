@@ -1,4 +1,7 @@
 ---
+// Header: de bovenste balk met logo, navigatielinks, "Mijn Profiel"/"Inloggen" en de light/dark-knop.
+// Gebruikt in Layout.astro (dashboard, profiel, 404). Geen props.
+// Op mobiel (max. 768px) zitten de links achter een hamburgerknop; het script onderaan regelt dat.
 import ThemeToggle from "../components/ThemeToggle.astro";
 import ThemeLogo from "../components/ThemeLogo.astro";
 ---
@@ -9,13 +12,19 @@ import ThemeLogo from "../components/ThemeLogo.astro";
   </a>
   </div>
 
-  <button class="hamburger" aria-label="Menu" aria-expanded="false">
+  <!-- Hamburgerknop (alleen zichtbaar op mobiel). De drie spans zijn de streepjes; met de class
+       "open" worden ze een kruisje. aria-expanded vertelt een schermlezer of het menu open is. -->
+  <button class="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="hoofdmenu">
     <span></span>
     <span></span>
     <span></span>
   </button>
 
-  <nav>
+  <!-- Externe links openen in een nieuw tabblad; rel="noopener noreferrer" voorkomt dat die
+       pagina toegang krijgt tot dit tabblad.
+       aria-label: een schermlezer noemt dit "Hoofdmenu" in de lijst met oriëntatiepunten (de footer heeft "Cursusnavigatie").
+       id: de hamburgerknop wijst hiernaar met aria-controls. -->
+  <nav id="hoofdmenu" aria-label="Hoofdmenu">
     <a
       href="https://www.stichtingmensenkenners.nl/"
       target="_blank"
@@ -26,6 +35,7 @@ import ThemeLogo from "../components/ThemeLogo.astro";
       target="_blank"
       rel="noopener noreferrer">Contact</a
     >
+    <!-- Wordt "Inloggen" als niemand is ingelogd (zie het script onderaan). -->
     <a href="/profile" class="profile-link" id="profile-nav-link">Mijn Profiel</a>
     <ThemeToggle />
   </nav>
@@ -35,10 +45,8 @@ import ThemeLogo from "../components/ThemeLogo.astro";
 <div class="menu-overlay" aria-hidden="true"></div>
 
 <style>
-  body {
-    margin: 0;
-  }
-
+  /* sticky: de header blijft bovenaan staan tijdens het scrollen. z-index 999 houdt hem boven de inhoud
+     (en boven de menu-overlay, die 998 heeft). */
   header {
     display: flex;
     align-items: center;
@@ -66,6 +74,7 @@ import ThemeLogo from "../components/ThemeLogo.astro";
     padding: var(--size-xs) 0;
   }
 
+  /* Hover: lijn onder de link. Standaard is die lijn er al, maar transparant, zodat de tekst niet verspringt. */
   nav a:hover {
     border-bottom: 2px solid;
   }
@@ -96,6 +105,7 @@ import ThemeLogo from "../components/ThemeLogo.astro";
   }
 
   /* Open */
+  /* Bovenste en onderste streepje draaien naar het midden tot een kruisje; het middelste verdwijnt. */
   .hamburger.open span:nth-child(1) {
     transform: translateY(9.5px) rotate(45deg);
   }
@@ -130,6 +140,7 @@ import ThemeLogo from "../components/ThemeLogo.astro";
       display: flex;
     }
 
+    /* Het menu is verborgen en klapt als blok onder de header uit zodra het de class "open" krijgt. */
     nav {
       display: none;
       position: absolute;
@@ -164,6 +175,7 @@ import ThemeLogo from "../components/ThemeLogo.astro";
     }
   }
 
+  /* Grootte van het logo in de header. object-fit: contain houdt de verhouding goed. */
   .logo-image {
     height: 48px;
     width: 192px;
@@ -176,11 +188,14 @@ import ThemeLogo from "../components/ThemeLogo.astro";
   import { supabase } from "../lib/supabase";
   import { saveSignupGroup } from "../lib/groups";
 
-  const hamburger = document.querySelector(".hamburger");
-  const nav = document.querySelector("nav");
+  const hamburger = document.querySelector<HTMLButtonElement>(".hamburger");
+  // Op id, niet "nav": dan pakken we zeker het menu van de header en niet een andere <nav> op de pagina.
+  const nav = document.getElementById("hoofdmenu");
   const menuOverlay = document.querySelector(".menu-overlay");
 
-  function setMenuOpen(isOpen) {
+  // Opent of sluit het mobiele menu. Alles op één plek, zodat menu, knop, overlay en
+  // aria-expanded (voor de schermlezer) altijd gelijk lopen.
+  function setMenuOpen(isOpen: boolean) {
     nav?.classList.toggle("open", isOpen);
     hamburger?.classList.toggle("open", isOpen);
     menuOverlay?.classList.toggle("open", isOpen);
@@ -208,6 +223,8 @@ import ThemeLogo from "../components/ThemeLogo.astro";
   // Toont "Inloggen" i.p.v. "Mijn Profiel" zolang niemand is ingelogd.
   const profileLink = document.getElementById("profile-nav-link");
 
+  // Supabase vraagt de ingelogde gebruiker op. Dit gebeurt in de browser, dus de server-HTML toont
+  // altijd eerst "Mijn Profiel" en het script past de link daarna aan.
   if (profileLink) {
     const {
       data: { user },
