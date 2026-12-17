@@ -1,5 +1,6 @@
 // Centrale cursusdata: gebruikt door het dashboard (index.astro) en het profiel (profile.astro),
 // zodat het aantal vragen per module maar op één plek staat.
+// Ook de Footer (Footer.astro) gebruikt deze lijst.
 
 // Afbeeldingen worden geïmporteerd zodat Astro's <Image /> ze kan verkleinen en optimaliseren.
 import onboardingImage from "../assets/images/mockupmensenkenners.webp";
@@ -8,6 +9,9 @@ import module2Image from "../assets/images/Mensenkennerskadersd.webp";
 import module3Image from "../assets/images/Mensenkennerskaderroller.webp";
 import module4Image from "../assets/images/Mensenkennerskadervisueel.webp";
 
+// De cursuskaarten op het dashboard, in deze volgorde.
+// id: zelfde sleutel als in totals hieronder. href: eerste pagina van de cursus. color: CSS-variabele voor de modulekleur.
+// duration: geschatte duur in minuten. progress staat hier op 0; de echte voortgang wordt op de pagina berekend.
 export const courses = [
   {
     id: "onboarding",

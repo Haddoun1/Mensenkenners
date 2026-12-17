@@ -1,4 +1,15 @@
 ---
+// ── Inlogpagina van het adminpaneel (/admin/login) ───────────────
+// Wat doet deze pagina?
+// - Toont een inlogformulier (e-mail + wachtwoord) voor admins.
+// - Het formulier wordt naar deze zelfde pagina gestuurd (POST) en op de server verwerkt.
+// - Na een geslaagde login kijken we in de tabel "profiles" naar de rol van het account.
+//   Alleen "admin" of "superadmin" (hoofdadmin) wordt doorgestuurd naar /admin.
+//   Andere accounts blijven hier en zien de melding "Geen toegang".
+// - Leest ook twee meldingen uit de URL: ?geen-toegang en ?uitgelogd.
+// Wie mag hier komen? Iedereen; de pagina zelf geeft geen gegevens prijs.
+// Supabase: auth.signInWithPassword (inloggen) en de tabel "profiles" (kolom role).
+
 // Deze pagina mag niet vooraf statisch gebouwd worden.
 // We moeten namelijk kunnen controleren of een formulier is verstuurd.
 export const prerender = false;
@@ -7,6 +18,8 @@ export const prerender = false;
 // Hiermee kunnen we veilig inloggen op de server.
 import { createSupabaseServerClient } from "../../lib/supabaseServer";
 
+// Foutmelding bij een mislukte login, en het ingevulde e-mailadres.
+// Het e-mailadres zetten we na een fout terug in het formulier, zodat je het niet opnieuw hoeft te typen.
 let errorMessage = "";
 let email = "";
 
@@ -38,6 +51,7 @@ if (Astro.request.method === "POST") {
   });
 
   // Als de login mislukt, tonen we een foutmelding.
+  // Bewust één algemene melding: we verklappen niet of het e-mailadres bestaat of alleen het wachtwoord fout is.
   if (error) {
     noAccess = false;
     errorMessage = "Inloggen is niet gelukt. Controleer je e-mailadres en wachtwoord.";
@@ -55,7 +69,14 @@ if (Astro.request.method === "POST") {
     }
 
     // Geen admin: op deze pagina blijven en de melding tonen.
+    // Let op: de login zelf is wel gelukt. De echte toegangscontrole gebeurt daarom
+    // nog een keer op /admin (index.astro), en de database beschermt de gegevens met RLS.
     noAccess = true;
+
+    // De sessie die net is aangemaakt weer weghalen, zodat er geen sessiecookie van deze gebruiker
+    // achterblijft (bijv. op een gedeelde pc). scope "local": alleen deze sessie; de gewone sessie van
+    // de gebruiker in de app (op een ander apparaat of in een ander tabblad) blijft gewoon bestaan.
+    await supabase.auth.signOut({ scope: "local" }).catch(() => {});
   }
 }
 ---
@@ -69,12 +90,15 @@ if (Astro.request.method === "POST") {
 
 <!-- Zelfde lettertypes als het adminpaneel, vanaf onze eigen server (geen Google Fonts) -->
 <link rel="stylesheet" href="/styles/admin-fonts.css" />
+<!-- Zet dark mode aan voordat de pagina getekend wordt (geen witte flits). is:inline: Astro laat dit script ongemoeid. -->
 <script is:inline src="/scripts/theme-init.js"></script>
 
 </head>
 <body>
 <main class="login-page">
+  <!-- Inlogkaart. aria-labelledby koppelt de sectie aan de titel, zodat een schermlezer "Adminpaneel" voorleest. -->
   <section class="login-card" aria-labelledby="login-title">
+    <!-- Twee logo's: de CSS toont het donkere logo op een lichte achtergrond en het witte logo in dark mode. -->
     <img
       class="logo logo--light"
       src="/images/logohorizontaal.png"
@@ -89,6 +113,8 @@ if (Astro.request.method === "POST") {
     <h1 id="login-title">Adminpaneel</h1>
     <p class="intro">Log in met je admin-account om de resultaten van de training te bekijken.</p>
 
+    {/* Meldingen. role="alert" en role="status" zorgen dat een schermlezer ze direct voorleest.
+        Er staat er steeds maar één tegelijk: "uitgelogd" alleen als er geen andere melding is. */}
     {noAccess && (
       <div class="notice" role="alert">
         <p class="notice-title">Geen toegang</p>
@@ -104,6 +130,8 @@ if (Astro.request.method === "POST") {
       <p class="error" role="alert">{errorMessage}</p>
     )}
 
+    <!-- Zonder action gaat het formulier naar deze zelfde pagina; de code bovenaan verwerkt de POST.
+         autocomplete helpt wachtwoordmanagers het juiste veld in te vullen. -->
     <form id="admin-login-form" method="POST">
       <label for="email">E-mailadres</label>
       <input
@@ -137,6 +165,7 @@ if (Astro.request.method === "POST") {
   // zodat er op deze pc niemand meer ingelogd is.
   import { supabase } from "../../lib/supabase";
 
+  // scope "local": alleen de sessie in deze browser wordt gewist, niet de sessies op andere apparaten.
   if (new URLSearchParams(window.location.search).has("uitgelogd")) {
     supabase.auth.signOut({ scope: "local" });
   }
@@ -152,6 +181,7 @@ if (Astro.request.method === "POST") {
   }
 
   /* Zelfde kleuren als het adminpaneel (afkomstig uit public/styles/global.css). */
+  /* light-dark(licht, donker) kiest automatisch de juiste kleur op basis van color-scheme. */
   :root {
     color-scheme: light;
     --accent: #2ab789;
@@ -175,6 +205,8 @@ if (Astro.request.method === "POST") {
     }
   }
 
+  /* Achtergrond van de pagina met een zachte groene gloed linksboven.
+     :global is nodig omdat Astro stijlen anders alleen op elementen uit dit bestand toepast. */
   :global(body) {
     font-family: var(--font);
     color: var(--text);
@@ -184,6 +216,7 @@ if (Astro.request.method === "POST") {
     min-height: 100vh;
   }
 
+  /* Zet de inlogkaart precies in het midden van het scherm. */
   .login-page {
     min-height: 100vh;
     display: grid;
@@ -209,6 +242,7 @@ if (Astro.request.method === "POST") {
     margin-bottom: 2rem;
   }
 
+  /* Standaard het gewone logo; met de class dark-mode op <html> het witte logo. */
   .logo--dark {
     display: none;
   }
@@ -235,6 +269,7 @@ if (Astro.request.method === "POST") {
     margin-bottom: 1.75rem;
   }
 
+  /* Rode foutmelding (login mislukt) en groene melding (uitgelogd). */
   .error {
     font-size: 0.875rem;
     line-height: 1.4;
@@ -274,6 +309,7 @@ if (Astro.request.method === "POST") {
     margin-bottom: 0.2rem;
   }
 
+  /* Formulier: labels en velden onder elkaar. */
   form {
     display: flex;
     flex-direction: column;
@@ -301,12 +337,14 @@ if (Astro.request.method === "POST") {
     border-color: color-mix(in srgb, var(--text) 30%, transparent);
   }
 
+  /* De standaard focusrand wordt vervangen door een groene rand + gloed, zodat toetsenbordgebruikers zien waar ze zijn. */
   input:focus {
     outline: none;
     border-color: var(--accent);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
   }
 
+  /* Inlogknop: ronde cyaan knop met een rand in de tekstkleur. */
   button {
     margin-top: 0.5rem;
     font-family: var(--font);
@@ -326,6 +364,7 @@ if (Astro.request.method === "POST") {
     box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent);
   }
 
+  /* Duidelijke focusrand als je met het toetsenbord (Tab) op de knop komt. */
   button:focus-visible {
     outline: 3px solid var(--text);
     outline-offset: 3px;
@@ -345,6 +384,7 @@ if (Astro.request.method === "POST") {
     text-decoration: underline;
   }
 
+  /* Op kleine schermen minder ruimte binnen de kaart. */
   @media (max-width: 480px) {
     .login-card {
       padding: 2rem 1.25rem 1.5rem;

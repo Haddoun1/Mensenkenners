@@ -1,9 +1,19 @@
 ---
+// Registratiepagina (/onboarding/register). Bereikbaar via "Maak een account" op de loginpagina
+// (eventueel met ?next=..., zodat je na het registreren terugkomt waar je in de onboarding was).
+// Het account wordt in de browser aangemaakt met Supabase (auth.signUp). Voornaam, achternaam en
+// gekozen groep gaan mee als user_metadata. De groepenlijst komt uit src/lib/groups.js en de
+// wachtwoordeisen uit src/lib/passwordRules.js.
+// Twee uitkomsten: staat e-mailbevestiging aan, dan verschijnt "Check je e-mail"; anders ben je
+// meteen ingelogd en gaat finishLogin (src/lib/finishLogin.js) verder.
 import MainLayout from "../../layouts/Layout-onboarding.astro";
 import ThemeLogo from "../../components/ThemeLogo.astro";
 
+// Niet vooraf als statische pagina bouwen: de pagina wordt per verzoek door de server gemaakt.
 export const prerender = false;
 ---
+
+<!-- Onboarding-layout zonder voortgangsbalk en standaardknoppen; het formulier heeft eigen knoppen. -->
 
 <MainLayout
 title="Registreren"
@@ -21,8 +31,11 @@ mockupAlt="Vrouw maakt een gebaar in gebarentaal"
 showDashboardButton={false}
 >
 
+<!-- Logo boven het formulier; alleen zichtbaar vanaf tablet (zie .logo-desktop-register in de CSS). -->
 <ThemeLogo class="logo-desktop-register" />
 
+<!-- Registratieformulier. Alle velden zijn verplicht (required); de .error-teksten verschijnen
+     pas als een veld ongeldig is (zie label:has(...:user-invalid) in de CSS). -->
 <form class="register-form">
     <fieldset>
     <div class="title-register">
@@ -89,6 +102,7 @@ showDashboardButton={false}
     <p class="error">De wachtwoorden komen niet overeen.</p>
 </label>
 
+<!-- Keuzelijst met groepen; het script vult de opties (eerst staat er "Groepen laden…"). -->
 <label for="group">
     Groep
     <select id="group" name="group" required>
@@ -166,13 +180,16 @@ attachPasswordRules(passwordInput);
 // en verschijnt de foutmelding onder het veld.
 const checkPasswordRepeat = () => {
     passwordRepeatInput.setCustomValidity(
-    passwordRepeatInput.value === passwordInput.value ? "" : "De wachtwoorden komen niet overeen.",
+    passwordRepeatInput.value.trim() === passwordInput.value.trim() ? "" : "De wachtwoorden komen niet overeen.",
     );
 };
 passwordInput.addEventListener("input", checkPasswordRepeat);
 passwordRepeatInput.addEventListener("input", checkPasswordRepeat);
 
+// Registreren: maakt het account aan in Supabase. De browser heeft de velden al gecontroleerd
+// (required, wachtwoordeisen en herhaling), anders wordt dit event niet afgevuurd.
 form.addEventListener("submit", async (e) => {
+    // Voorkomt dat de browser het formulier echt verstuurt en de pagina herlaadt.
     e.preventDefault();
 
     const email = emailInput.value.trim();
@@ -188,6 +205,8 @@ form.addEventListener("submit", async (e) => {
     options: {
         // De link in de bevestigingsmail komt terug op de loginpagina, met de bestemming uit de onboarding.
         emailRedirectTo: confirmRedirectUrl(nextQuery),
+        // Extra gegevens die Supabase bij het account bewaart (user.user_metadata);
+        // o.a. de begroeting op het dashboard en het profiel lezen hieruit de naam.
         data: {
         name: name,
         surname: surname,
@@ -219,6 +238,7 @@ form.addEventListener("submit", async (e) => {
 const resendBtn = document.getElementById("resend-btn");
 const resendMessage = document.getElementById("resend-message");
 
+// Het e-mailveld is alleen verborgen (niet gewist), dus het adres is hier nog uit te lezen.
 resendBtn.addEventListener("click", async () => {
     resendBtn.disabled = true;
     const error = await resendConfirmation(emailInput.value.trim(), nextQuery);
@@ -231,6 +251,8 @@ resendBtn.addEventListener("click", async () => {
 </script>
 
 <style>
+/* Foutmelding onder een veld: standaard verborgen. :user-invalid wordt pas waar nadat de gebruiker
+   iets heeft gedaan, zodat er bij het openen van de pagina nog geen rode meldingen staan. */
 .error {
     color: var(--color-error-text);
     display: none;
@@ -306,6 +328,7 @@ img {
     }
 }
 
+/* Formulier en velden: alles onder elkaar, over de volle breedte van het paneel. */
 form{
     display: flex;
     flex-direction: column;
@@ -392,6 +415,7 @@ label {
     }
 }
 
+/* Knoppen: de hoofdknop is gevuld, "Ga terug" (.button-back) heeft alleen een rand. */
 button[type="submit"],
 .resend-btn {
     width: 100%;
@@ -445,6 +469,9 @@ button[type="submit"],
     margin-right: auto;
 }
 
+/* :global() is nodig omdat deze elementen in Layout-onboarding.astro staan en niet in deze pagina;
+   scoped styles van deze pagina zouden ze anders niet raken. De standaardknoppen van de layout
+   worden verborgen, want het formulier heeft eigen knoppen. */
 :global(.panel-right) {
     display: flex;
     flex-direction: column;
@@ -472,6 +499,8 @@ button[type="submit"],
     }
 }
 
+/* Vanaf tablet: formulier en afbeelding naast elkaar (row-reverse wisselt de volgorde van de panelen),
+   het eigen logo in plaats van het logo van de layout, en de afbeelding (.mockup) zichtbaar. */
 @media (min-width: 768px) {
     :global(.content) {
     flex-direction: row-reverse;

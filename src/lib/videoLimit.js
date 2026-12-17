@@ -14,6 +14,10 @@
 //
 // Werkt via berichten tussen de pagina en de YouTube-speler (enablejsapi=1), zonder extra script van
 // YouTube te laden; dat zou de Content-Security-Policy (script-src) ook tegenhouden.
+//
+// Gebruikt door de cursuspagina's ([category]/[step].astro) en de videopagina (videos.astro).
+// Roep limitVideoEnds() één keer aan nadat de iframes op de pagina staan; alleen iframes met
+// enablejsapi=1 in het adres doen mee (die maakt toEmbedUrl).
 export function limitVideoEnds() {
   const players = [...document.querySelectorAll('iframe[src*="youtube.com/embed/"][src*="enablejsapi=1"]')]
     // end: eindtijd (0 = geen); lastTime: laatste gewone positie in de video; playing: speelt de video?
@@ -37,6 +41,8 @@ export function limitVideoEnds() {
     listen(iframe);
   });
 
+  // Berichten van de spelers verwerken. Alleen berichten van YouTube zelf, en alleen van een van onze iframes:
+  // andere sites of scripts kunnen ook berichten sturen, die negeren we.
   window.addEventListener("message", (event) => {
     if (event.origin !== "https://www.youtube.com") return;
     const player = players.find(({ iframe }) => iframe.contentWindow === event.source);

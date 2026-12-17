@@ -1,12 +1,23 @@
 ---
 // @ts-nocheck
+// QuestionSingle: een vraag met één antwoord (radioknoppen), als knoppen in een raster.
+// Bedoeld voor de slot "question" van Layout-onboarding.astro; gebruikt door src/pages/onboarding/[step].astro.
+// question: de vraagtekst. Staat al zichtbaar op de pagina (bodyText van de layout), en hier nog eens als
+// verborgen <legend>, zodat een schermlezer bij de antwoorden voorleest bij welke vraag ze horen.
+// options: lijst met antwoorden (strings); elke optie wordt een radioknop.
+// name: name van de radioknoppen; wordt ook gebruikt als vraag-id bij het opslaan.
+// confirmation: optionele zin die verschijnt zodra er een antwoord is gekozen.
 // other: de tekst van de optie (bijvoorbeeld "Anders...") waarbij een tekstvak verschijnt.
 // Tonen, verbergen en opslaan van dat tekstvak regelt setupAnswers in Layout-onboarding.astro.
 const { question, options, name, confirmation, other } = Astro.props;
 ---
 
+<!-- data-confirmation: het script onderaan zoekt hiermee de vragen die een bevestigingstekst hebben. -->
 <div class="question" data-confirmation={confirmation ? "true" : "false"}>
-  <div class="questions-single">
+  <!-- Elke optie is een <label> met de radioknop erin: klikken op de hele knop kiest het antwoord. -->
+  <!-- fieldset + legend groeperen de radioknoppen onder de vraag (voor schermlezers). -->
+  <fieldset class="questions-single">
+    {question && <legend class="sr-only">{question}</legend>}
     {
       options.map((opt) => (
         <label>
@@ -15,7 +26,9 @@ const { question, options, name, confirmation, other } = Astro.props;
         </label>
       ))
     }
-  </div>
+  </fieldset>
+  {/* Tekstvak voor een eigen antwoord: staat standaard op hidden; setupAnswers in de layout
+      haalt hidden weg als de optie uit data-other-option gekozen is. */}
   {other && (
     <label class="question-other" data-other-option={other} hidden>
       <span class="question-other-label">Vul je eigen antwoord in</span>
@@ -27,6 +40,8 @@ const { question, options, name, confirmation, other } = Astro.props;
 </div>
 
 <style>
+  /* De panelen van Layout-onboarding.astro laten meegroeien als er een vraag in staat,
+     zodat de antwoordknoppen de vrije ruimte vullen. :global() omdat die classes in de layout staan. */
   :global(.panel-right:has(.question-wrapper)) {
     display: flex;
     flex-direction: column;
@@ -56,9 +71,15 @@ const { question, options, name, confirmation, other } = Astro.props;
     height: 100%;
   }
 
+  /* Twee kolommen met even hoge rijen (grid-auto-rows: 1fr). */
   .questions-single {
     flex: 1;
     width: 100%;
+    /* Standaardopmaak van een fieldset (rand, ruimte) weghalen. */
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
 
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -85,6 +106,7 @@ const { question, options, name, confirmation, other } = Astro.props;
 
     font-family: var(--font-medium);
 
+    /* Gekozen: de hele knop wordt donkergroen met witte, vette tekst. */
     &:has(input[type="radio"]:checked) {
       background-color: var(--color-cyan-dark);
       border-color: var(--color-cyan-dark);
@@ -96,8 +118,30 @@ const { question, options, name, confirmation, other } = Astro.props;
       background-color: rgb(139 202 178 / 0.5);
       border-color: var(--color-cyan-dark);
     }
+
+    /* De radioknop zelf is onzichtbaar, dus de focus tonen op de hele knop (de label).
+       Zo zie je met het toetsenbord welke optie je hebt. */
+    &:has(input:focus-visible) {
+      outline: 3px solid var(--color-cyan-dark);
+      outline-offset: 2px;
+    }
   }
 
+  /* Alleen voor schermlezers: onzichtbaar, maar wel voorgelezen. */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* De radioknop zelf onzichtbaar maken; de label is de knop. Niet display: none, want dan kun je
+     hem niet meer met het toetsenbord bereiken en leest een schermlezer hem niet voor. */
   .questions-single input[type="radio"] {
     position: absolute;
     opacity: 0;
@@ -142,6 +186,7 @@ const { question, options, name, confirmation, other } = Astro.props;
     outline-offset: 2px;
   }
 
+  /* Bevestigingstekst onder de antwoorden (zichtbaar zodra er iets gekozen is). */
   .confirmation-text {
     margin: var(--size-base) 0 0;
     padding: 0.8em 1em;
@@ -163,6 +208,9 @@ const { question, options, name, confirmation, other } = Astro.props;
 
 <script>
   // @ts-nocheck
+  // Toont de bevestigingstekst zodra je bij een vraag met data-confirmation="true" een antwoord kiest.
+  // Draait bij "astro:page-load": de onboarding gebruikt view transitions (ClientRouter), dus de pagina
+  // laadt niet opnieuw en dit moet bij elke nieuwe stap opnieuw worden gekoppeld.
   function setupConfirmation() {
     document
       .querySelectorAll('.question[data-confirmation="true"]')

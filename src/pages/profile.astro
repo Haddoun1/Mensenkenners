@@ -1,9 +1,17 @@
-10 ---
+---
 export const prerender = false;
 
 import MainLayout from "../layouts/Layout.astro";
 ---
 
+<!-- Profielpagina (/profile) voor ingelogde deelnemers. Bereikbaar via "Mijn Profiel" in de header en footer.
+     Niet ingelogd? Dan stuurt het script je naar de login (met ?next=/profile, zodat je daarna terugkomt).
+     Wat het script doet:
+     - vult naam, achternaam en geboortedatum uit user.user_metadata (Supabase Auth) en de groep uit de tabel profiles;
+     - toont de afgeronde cursussen, berekend met /api/get-progress en de cursusdata uit src/data/courses.js;
+     - slaat gewijzigde gegevens op met supabase.auth.updateUser;
+     - wijzigt het wachtwoord (eisen uit src/lib/passwordRules.js);
+     - logt uit, ook uit het adminpaneel (/api/admin-logout). -->
 <MainLayout title="Mijn profiel">
   <section class="profile">
     <div class="profile-header">
@@ -38,6 +46,7 @@ import MainLayout from "../layouts/Layout.astro";
         </form>
       </div>
 
+      <!-- Wachtwoord wijzigen: het huidige wachtwoord wordt eerst gecontroleerd (zie het script). -->
       <div class="profile-card">
         <h2>Wachtwoord wijzigen</h2>
         <form id="password-form">
@@ -71,6 +80,7 @@ import MainLayout from "../layouts/Layout.astro";
         </form>
       </div>
 
+      <!-- Afgeronde cursussen: het script vult de lijst en verbergt dan de lege melding. -->
       <div class="profile-card">
         <h2>Afgeronde cursussen</h2>
         <p class="empty-state" id="completed-empty">
@@ -90,6 +100,7 @@ import MainLayout from "../layouts/Layout.astro";
   import { attachPasswordRules, isStrongPassword, passwordProblem } from "../lib/passwordRules";
   import { courses, totals, categoryToCourseId, countsForProgress } from "../data/courses.js";
 
+  // Haalt de ingelogde gebruiker op bij Supabase (null als niemand is ingelogd).
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -116,13 +127,26 @@ import MainLayout from "../layouts/Layout.astro";
 
     // Haalt de voortgang van de gebruiker op om te bepalen
     // welke cursussen al volledig afgerond zijn.
-    const response = await fetch("/api/get-progress", {
-      method: "POST",
-      headers: await authHeaders(),
-    });
-    const result = await response.json();
-    const rows = result.data || [];
+    // Lukt het ophalen niet, dan tonen we gewoon geen afgeronde cursussen. Zonder deze try/catch stopte
+    // het script hier, en werden de formulieren (gegevens, wachtwoord, uitloggen) hieronder nooit gekoppeld.
+    let rows = [];
+    try {
+      const response = await fetch("/api/get-progress", {
+        method: "POST",
+        headers: await authHeaders(),
+      });
+      if (response.ok) {
+        const result = await response.json();
+        rows = result.data || [];
+      } else {
+        console.error("Voortgang ophalen mislukt: HTTP", response.status);
+      }
+    } catch (error) {
+      console.error("Voortgang ophalen mislukt:", error);
+    }
 
+    // Per cursus een Set met afgeronde stap-id's. Een Set telt elke stap maar één keer,
+    // ook als dezelfde stap vaker in de voortgang staat.
     const completedStepsByCourse = {};
     rows.forEach((row) => {
       const courseId = categoryToCourseId[row.category];
@@ -135,6 +159,7 @@ import MainLayout from "../layouts/Layout.astro";
       if (countsForProgress(courseId, row.step_id)) completedStepsByCourse[courseId].add(String(row.step_id));
     });
 
+    // Een cursus is afgerond als het aantal gedane stappen minstens het totaal uit courses.js is.
     const completedCourses = courses.filter((course) => {
       const done = completedStepsByCourse[course.id]?.size || 0;
       const total = totals[course.id];
@@ -145,6 +170,8 @@ import MainLayout from "../layouts/Layout.astro";
       const list = document.getElementById("completed-list");
       const emptyState = document.getElementById("completed-empty");
 
+      // Per afgeronde cursus een badge: een link terug naar de cursus, in de kleur van de cursus
+      // (--badge-color), met een vinkje. Het vinkje is aria-hidden; de schermlezer leest alleen de titel.
       completedCourses.forEach((course) => {
         const li = document.createElement("li");
 
@@ -182,6 +209,8 @@ import MainLayout from "../layouts/Layout.astro";
     element.classList.toggle("is-error", isError);
   }
 
+  // Persoonlijke gegevens opslaan. Ze staan in user_metadata van het Supabase-account
+  // (niet in een eigen tabel); updateUser overschrijft daar naam, achternaam en geboortedatum.
   detailsForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
 
@@ -200,12 +229,15 @@ import MainLayout from "../layouts/Layout.astro";
   const passwordMessage = document.getElementById("password-message");
   attachPasswordRules(document.getElementById("new-password"));
 
+  // Wachtwoord wijzigen: eerst de controles in de browser (sterk genoeg, gelijk aan de herhaling,
+  // anders dan het huidige), dan het huidige wachtwoord checken en pas daarna opslaan.
   passwordForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const currentPassword = document.getElementById("current-password").value;
-    const newPassword = document.getElementById("new-password").value;
-    const confirmPassword = document.getElementById("confirm-password").value;
+    // trim(): net als bij inloggen en registreren, anders past het wachtwoord daarna niet meer bij het inloggen.
+    const currentPassword = document.getElementById("current-password").value.trim();
+    const newPassword = document.getElementById("new-password").value.trim();
+    const confirmPassword = document.getElementById("confirm-password").value.trim();
 
     if (!isStrongPassword(newPassword)) {
       showMessage(passwordMessage, passwordProblem(newPassword, "Je nieuwe wachtwoord"), true);
@@ -247,6 +279,7 @@ import MainLayout from "../layouts/Layout.astro";
     }
   });
 
+  // Uitloggen: beëindigt de Supabase-sessie in deze browser.
   document.getElementById("logout-btn")?.addEventListener("click", async () => {
     const { error } = await supabase.auth.signOut();
 
@@ -306,6 +339,8 @@ import MainLayout from "../layouts/Layout.astro";
     color: var(--color-text);
   }
 
+  /* Kaarten: op telefoon onder elkaar, vanaf 900px twee naast elkaar.
+     De laatste kaart (afgeronde cursussen) neemt dan de volle breedte. */
   .profile-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -363,6 +398,7 @@ import MainLayout from "../layouts/Layout.astro";
     font-size: var(--size-base);
   }
 
+  /* Alleen-lezen veld (groep): iets grijzer, zodat duidelijk is dat je het niet kunt aanpassen. */
   .profile-card input[readonly] {
     background: color-mix(in srgb, var(--color-text) 5%, transparent);
     cursor: default;
@@ -455,6 +491,7 @@ import MainLayout from "../layouts/Layout.astro";
     line-height: 1.5;
   }
 
+  /* Uitlogknop: alleen een rand; bij hover krijgt hij de waarschuwingskleur (--color-red). */
   .btn-logout {
     align-self: flex-start;
     padding: 0.65rem 1.75rem;

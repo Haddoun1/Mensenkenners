@@ -3,6 +3,9 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import BaseHead from '../components/BaseHead.astro';
 
+// Layout: de standaard paginaopbouw met Header bovenaan, de inhoud van de pagina (<slot />) en Footer onderaan.
+// Gebruikt door index.astro (dashboard), profile.astro en 404.astro.
+// title: de paginanaam, gaat door naar BaseHead voor de tab-titel.
 
 const { title } = Astro.props;
 ---
@@ -17,7 +20,9 @@ const { title } = Astro.props;
          Alleen zichtbaar zodra hij focus krijgt; stijl in global.css (.skip-link). -->
     <a class="skip-link" href="#inhoud">Naar de inhoud</a>
     <Header />
+    <!-- tabindex="-1": de skip-link kan de focus hierheen verplaatsen, zonder dat <main> een tabstop wordt. -->
     <main class="container" id="inhoud" tabindex="-1">
+      <!-- Hier komt de inhoud van de pagina die deze layout gebruikt. -->
       <slot />
     </main>
 
@@ -26,6 +31,7 @@ const { title } = Astro.props;
 </html>
 
 <style>
+  /* Achtergrond van de hele pagina: lichte kleur met verloop; donker in dark mode. */
   html{
     background: #f7f8f7;
     background-image: var(--gradient-bg-cyan);
@@ -37,11 +43,5 @@ const { title } = Astro.props;
 </style>
 
 <!-- Bron: https://chatgpt.com/c/6a195d63-9e38-83eb-a00b-9b631d2b3a69 -->
-
-<script>
-  document.addEventListener("astro:page-load", () => {
-    if (localStorage.getItem("theme") === "dark") {
-      document.documentElement.classList.add("dark-mode");
-    }
-  });
-</script>
+<!-- Dark mode wordt gezet door theme-init.js in BaseHead, vóórdat de pagina getekend wordt. (Hier stond eerst een
+     extra script op "astro:page-load", maar dat event bestaat alleen met <ClientRouter />, en die heeft deze layout niet.) -->

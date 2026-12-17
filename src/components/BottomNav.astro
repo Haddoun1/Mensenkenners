@@ -1,7 +1,12 @@
 ---
+// BottomNav: de zwevende balk onderaan een vraagpagina met "Vorige", de modulenaam en "Volgende".
+// Gebruikt in src/pages/[category]/[step].astro.
 interface Props {
+  // Link naar de vorige vraag; null bij de eerste vraag (dan een grijze, niet-klikbare knop).
   previousPage: string | null;
+  // Link naar de volgende vraag; null bij de laatste vraag.
   nextPage: string | null;
+  // Naam van de module, in het midden van de balk (verborgen op kleine schermen).
   category?: string;
 }
 
@@ -29,6 +34,7 @@ const { previousPage, nextPage, category } = Astro.props;
 </div>
 
 <style>
+  /* Balk vast onderaan in het midden van het scherm (left 50% + translateX(-50%) centreert hem). */
   .bottom-nav {
     position: fixed;
     bottom: 2rem;
@@ -47,6 +53,7 @@ const { previousPage, nextPage, category } = Astro.props;
     padding: 0.5rem 0.75rem;
   }
 
+  /* Modulenaam: neemt de ruimte tussen de knoppen; te lange namen worden afgekapt met "...". */
   .nav-category {
     flex: 1;
     min-width: 0;
@@ -63,6 +70,7 @@ const { previousPage, nextPage, category } = Astro.props;
     text-overflow: ellipsis;
   }
 
+  /* Knoppen in de modulekleur (--color-accent wordt gezet door [step].astro). */
   .nav-btn {
     font-family: var(--font-bold);
     font-size: var(--size-base);
@@ -105,6 +113,7 @@ const { previousPage, nextPage, category } = Astro.props;
     cursor: default;
   }
 
+  /* Kleinere schermen: balk breder; op mobiel bijna schermbreed en zonder modulenaam. */
   @media (max-width: 900px) {
     .bottom-nav { width: min(80%, 700px); }
   }

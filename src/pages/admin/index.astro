@@ -1,6 +1,26 @@
 ---
 // @ts-nocheck
 
+// ── Adminpaneel (/admin) ─────────────────────────────────────────
+// Wat doet deze pagina?
+// Dashboard voor admins met de resultaten van de training:
+// - Algemeen: gemiddelde cursustijd, aantal unieke gebruikers en actieve cursussen.
+// - Afhaakanalyse: per module hoeveel deelnemers elke stap bereiken en waar ze stoppen.
+// - "Wat neem je mee?": anonieme antwoorden op de reflectievraag aan het eind van elke module.
+// - Feedbackgesprek (alleen hoofdadmin): deelnemers die toestemming gaven om benaderd te worden.
+// - Admin tools: resetmail sturen, adminrechten en groepen beheren.
+//
+// Wie mag hier komen?
+// Alleen ingelogde accounts met de rol "admin" of "superadmin" (hoofdadmin) in de tabel profiles.
+// Niet ingelogd: door naar /admin/login. Wel ingelogd maar geen admin: naar /admin/login?geen-toegang.
+// Een admin ziet alleen gegevens van de eigen groep, de hoofdadmin ziet alle groepen.
+//
+// Supabase (server-side, met de cookies van de ingelogde admin):
+// - tabellen: profiles (rol en groep), groups (groepsnamen), course_progress (voortgang per stap)
+// - RPC's: group_takeaways (supabase/groups.sql) en feedback_contacts (supabase/feedback_contact.sql)
+// In de browser (script onderaan): Supabase resetmail, en de API-routes
+// /api/admin-role, /api/groups en /api/admin-logout.
+
 // Deze pagina mag niet vooraf statisch gebouwd worden,
 // omdat hij eerst moet checken of iemand is ingelogd en admin is.
 export const prerender = false;
@@ -8,14 +28,19 @@ export const prerender = false;
 // Importeert de server-side Supabase client.
 // Deze kan cookies lezen en dus veilig controleren wie is ingelogd.
 import { createSupabaseServerClient } from "../../lib/supabaseServer";
+// Alle vragen en stappen van de cursus. Hiermee weten we welke stappen elke module heeft.
 import data from "../../data/mensenkennersvragen.json";
+// Maakt van een modulenaam een slug (bijvoorbeeld "Module 1" → "module-1"), zoals in de URL's van de cursus.
 import { slugify } from "../../utils/slugify";
+// Zelfde aantallen als het dashboard: zo telt "afgerond" hier precies zoals bij de deelnemer zelf.
+import { totals, categoryToCourseId } from "../../data/courses.js";
 import FixedThemeToggle from "../../components/FixedThemeToggle.astro";
 
 // Maakt een Supabase client aan voor deze pagina.
 const supabase = createSupabaseServerClient(Astro);
 
 // Haalt de huidige ingelogde gebruiker op.
+// getUser() vraagt het na bij de Supabase-server, dus een nagemaakte cookie werkt hier niet.
 const {
   data: { user },
 } = await supabase.auth.getUser();
@@ -33,7 +58,7 @@ const { data: profile, error: profileError } = await supabase
   .single();
 
 // Als er een fout is of de gebruiker is geen admin of hoofdadmin,
-// stuur diegene terug naar het normale dashboard.
+// stuur diegene terug naar de admin-loginpagina met de melding "geen toegang".
 if (profileError || !["admin", "superadmin"].includes(profile?.role)) {
   return Astro.redirect("/admin/login?geen-toegang");
 }
@@ -47,15 +72,23 @@ Astro.response.headers.set("Cache-Control", "no-store");
 // een admin krijgt alleen rijen van deelnemers uit de eigen groep, de hoofdadmin alles.
 const isSuperadmin = profile.role === "superadmin";
 
+// Alle groepen op alfabet. Nodig voor de groepsnamen, het filter en de keuzelijsten in Admin tools.
 const { data: groupRows } = await supabase.from("groups").select("id, name").order("name");
 const groups = groupRows || [];
+// Zoekt de naam van een groep bij een id. Geeft null terug als de groep niet bestaat.
 const groupName = (id) => groups.find((group) => group.id === id)?.name ?? null;
 const ownGroupName = groupName(profile.group_id);
 
 // De hoofdadmin kan filteren op één groep via ?groep=<id>.
-const groupFilter = isSuperadmin ? Astro.url.searchParams.get("groep") || "" : "";
+// Voor een gewone admin negeren we ?groep: die ziet door RLS toch al alleen de eigen groep.
+// Alleen een id van een bestaande groep telt; iets anders (bijv. ?groep=abc) negeren we. Anders gaf de
+// databasefunctie group_takeaways een foutmelding, omdat die een geldig uuid verwacht.
+const requestedGroup = Astro.url.searchParams.get("groep") || "";
+const groupFilter = isSuperadmin && groups.some((group) => group.id === requestedGroup) ? requestedGroup : "";
+// null = geen filter (iedereen tonen). Anders een Set met de user-id's uit de gekozen groep.
 let visibleUserIds: Set<string> | null = null;
 
+// Met filter: zoek alle deelnemers uit de gekozen groep op.
 if (groupFilter) {
   const { data: memberRows } = await supabase.from("profiles").select("id, group_id");
   visibleUserIds = new Set(
@@ -65,11 +98,14 @@ if (groupFilter) {
   );
 }
 
+// Geeft true als een rij (met user_id) binnen het gekozen groepsfilter valt, of als er geen filter is.
 const inFilter = (row) => !visibleUserIds || visibleUserIds.has(String(row.user_id));
+// Naam van de gefilterde groep voor in de header (null als er geen filter is).
 const filterLabel = groupName(groupFilter);
 
 // Haalt alle opgeslagen cursusvoortgang op uit Supabase.
 // Nieuwste records komen bovenaan.
+// "Alle" betekent hier: alle rijen die deze admin door RLS mag zien.
 const { data: progress, error } = await supabase
   .from("course_progress")
   .select("*")
@@ -120,6 +156,7 @@ const byCategory: any = records.reduce((acc: any, row: any) => {
 
 // Zet het gegroepeerde object om naar een array,
 // zodat Astro er makkelijk doorheen kan loopen.
+// Op dit moment gebruikt de pagina alleen categories.length (statistiek "Cursussen actief").
 const categories = Object.entries(byCategory).map(([name, usersObj]) => ({
   name,
   users: Object.values(usersObj as any),
@@ -131,7 +168,9 @@ const categories = Object.entries(byCategory).map(([name, usersObj]) => ({
 // Wie langer dan zoveel dagen niets meer in een module heeft gedaan, telt als afgehaakt.
 // Wie korter geleden actief was, telt als "nog bezig".
 const DROP_AFTER_DAYS = 3;
+// Maximale tijd die één stap mag meetellen (20 minuten), zie de berekening hieronder.
 const MAX_STEP_SECONDS = 20 * 60;
+// Eén keer de huidige tijd vastleggen, zodat alle berekeningen met hetzelfde moment werken.
 const now = Date.now();
 
 // Haalt het stapnummer uit een step_id, bijvoorbeeld "4" of "onboarding_step-4".
@@ -140,6 +179,7 @@ const stepNumber = (stepId) => {
   return match ? Number(match[1]) : null;
 };
 
+// Nederlandse labels voor het type stap, zoals ze in de tabel en de tooltip staan.
 const typeLabels = { question: "Vraag", video: "Video", content: "Tekst", onboarding: "Stap" };
 
 // Zelfde kleuren per module als in de cursus (public/styles/global.css), licht en donker.
@@ -154,12 +194,16 @@ const moduleColors = {
 };
 
 // Bouwt de stappen per module op in dezelfde volgorde als de cursuspagina's.
+// Resultaat: { slug: { name, steps: [{ title, type }] } }.
+// Onboarding staat niet in de JSON en krijgt daarom vaste stappen (11 stuks).
 const moduleSteps: any = {
   onboarding: {
     name: "Onboarding",
     steps: Array.from({ length: 11 }, (_, i) => ({ title: `Onboardingstap ${i + 1}`, type: "onboarding" })),
   },
 };
+// Alleen blokken met een categorie en van het type tekst, video of vraag zijn echte stappen.
+// In de JSON staat de categorie soms als "Category" en soms als "category", daarom beide.
 data.blocks
   .filter((block) => (block.Category ?? block.category) && ["content", "video", "question"].includes(block.type))
   .forEach((block) => {
@@ -169,6 +213,10 @@ data.blocks
     moduleSteps[slug].steps.push({ title: block.title, type: block.type });
   });
 
+// Maakt per module een "funnel" (trechter): van alle deelnemers die begonnen,
+// hoeveel komen er bij elke volgende stap nog aan?
+// Per module komt eruit: started, completed, avgSeconds, steps (per stap de cijfers),
+// maxDropped en worstStep (de stap met de meeste afhakers).
 const funnels = Object.entries(moduleSteps)
   .map(([slug, mod]: any) => {
     const total = mod.steps.length;
@@ -180,7 +228,9 @@ const funnels = Object.entries(moduleSteps)
       .filter((row) => row.category === slug && row.user_id && row.user_id !== "anonymous")
       .forEach((row) => {
         const n = stepNumber(row.step_id);
+        // Rijen zonder geldig stapnummer (of een nummer dat niet meer in de module bestaat) slaan we over.
         if (!n || n > total) return;
+        // ||= maakt de deelnemer aan als die nog niet in de lijst staat.
         const user = (users[row.user_id] ||= { furthest: 0, lastSeen: 0, seconds: 0 });
         user.furthest = Math.max(user.furthest, n);
         // Een tabblad dat lang openstaat telt niet als leertijd: maximaal MAX_STEP_SECONDS per stap.
@@ -189,18 +239,28 @@ const funnels = Object.entries(moduleSteps)
       });
 
     const list: any[] = Object.values(users);
+    // Gestart = minstens één stap in deze module.
+    // Afgerond = de laatste stap bereikt die meetelt voor de voortgang (totals in src/data/courses.js).
+    // Het afrondscherm telt niet mee, net als op het dashboard: veel deelnemers verlaten de module daar
+    // via de Dashboard-knop, waardoor die stap niet wordt opgeslagen.
+    const doneAt = Math.min(totals[categoryToCourseId[slug]] ?? total, total);
     const started = list.length;
-    const completedUsers = list.filter((user) => user.furthest >= total);
+    const completedUsers = list.filter((user) => user.furthest >= doneAt);
     const completed = completedUsers.length;
     // Gemiddelde tijd van de deelnemers die de module helemaal hebben afgerond.
     const avgSeconds = completed
       ? completedUsers.reduce((sum, user) => sum + user.seconds, 0) / completed
       : null;
 
+    // Cijfers per stap:
+    // - reached: hoeveel deelnemers tot (minstens) deze stap kwamen, en dat als percentage van "gestart".
+    // - stoppedHere: wie hier zijn verste stap heeft. Bij de laatste stap is dat "afgerond", dus leeg.
+    // - dropped: daarvan wie al langer dan DROP_AFTER_DAYS niet actief was. busy: de rest.
     const steps = mod.steps.map((step, i) => {
       const n = i + 1;
       const reached = list.filter((user) => user.furthest >= n).length;
-      const stoppedHere = n < total ? list.filter((user) => user.furthest === n) : [];
+      // Vanaf doneAt is de deelnemer klaar met de module en dus geen afhaker.
+      const stoppedHere = n < doneAt ? list.filter((user) => user.furthest === n) : [];
       const dropped = stoppedHere.filter(
         (user) => now - user.lastSeen > DROP_AFTER_DAYS * 24 * 60 * 60 * 1000,
       ).length;
@@ -215,11 +275,13 @@ const funnels = Object.entries(moduleSteps)
       };
     });
 
+    // Zoekt de stap waar de meeste deelnemers afhaakten (alleen als er minstens één afhaker is).
     const maxDropped = Math.max(0, ...steps.map((step) => step.dropped));
     const worstStep = maxDropped > 0 ? steps.find((step) => step.dropped === maxDropped) : null;
 
     return { slug, name: mod.name, started, completed, avgSeconds, steps, maxDropped, worstStep };
   })
+  // Modules waar nog niemand aan begon tonen we niet.
   .filter((funnel) => funnel.started > 0);
 
 // Gemiddelde tijd voor de hele cursus: de gemiddelde tijd per module (Module 1 t/m 4) bij elkaar opgeteld.
@@ -228,6 +290,7 @@ const timedModules = funnels.filter((funnel) => courseModules.includes(funnel.sl
 const courseAvgMinutes = timedModules.length
   ? Math.round(timedModules.reduce((sum, funnel) => sum + funnel.avgSeconds, 0) / 60)
   : null;
+// Aantal modules dat nog niemand heeft afgerond. Dan is het totaal onvolledig en tonen we "x van y modules".
 const missingTimedModules = courseModules.length - timedModules.length;
 
 // ── "Wat neem je mee?" ───────────────────────────────────────────
@@ -238,6 +301,8 @@ const { data: takeawayRows, error: takeawayError } = await supabase.rpc("group_t
   filter_group: groupFilter || null,
 });
 
+// Zet de antwoorden per module (module-1 t/m module-4) op een rij. Lege antwoorden laten we weg.
+// De volgorde blijft die van de database: nieuwste eerst.
 const takeaways = Object.entries(moduleSteps)
   .filter(([slug]) => slug.startsWith("module-"))
   .map(([slug, mod]: any) => ({
@@ -256,9 +321,11 @@ const totalTakeaways = takeaways.reduce((sum, mod) => sum + mod.answers.length, 
 // ── Feedbackgesprek ──────────────────────────────────────────────
 // Deelnemers die aan het eind van module 4 toestemming gaven om benaderd te worden.
 // Alleen voor de hoofdadmin, met naam en e-mailadres (zie supabase/feedback_contact.sql).
+// Een gewone admin roept de functie niet eens aan; de database zou hem ook niets teruggeven.
 const { data: contactRows, error: contactError } = isSuperadmin
   ? await supabase.rpc("feedback_contacts")
   : { data: [], error: null };
+// Met een groepsfilter tonen we alleen de contacten uit die groep (vergelijken op groepsnaam).
 const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row.groep === filterLabel);
 ---
 
@@ -272,6 +339,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
 
 <!-- Lettertypes van het adminpaneel, vanaf onze eigen server (geen Google Fonts) -->
 <link rel="stylesheet" href="/styles/admin-fonts.css" />
+<!-- Zet dark mode aan voordat de pagina getekend wordt, zodat er geen witte flits is -->
 <script is:inline src="/scripts/theme-init.js"></script>
 
 </head>
@@ -285,6 +353,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     <header>
       <div class="header-left">
         <h1>Mensenkenners Adminpaneel</h1>
+        {/* Laat zien welke gegevens je ziet: hoofdadmin (alle groepen of het filter) of de eigen groep. */}
         <p class="header-group">
           {isSuperadmin
             ? `Hoofdadmin · ${filterLabel ? `groep ${filterLabel}` : "alle groepen"}`
@@ -394,6 +463,8 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
               <figcaption class="chart-caption">Aantal deelnemers dat elke stap bereikte</figcaption>
 
               <div class="chart-body" style={`--steps: ${funnel.steps.length}`}>
+                {/* Y-as: max (iedereen die begon), de helft en 0. aria-hidden: alleen visueel,
+                    een schermlezer krijgt de cijfers via de aria-label van elke kolom en via de tabel. */}
                 <div class="chart-yaxis" aria-hidden="true">
                   <span>{funnel.started}</span>
                   <span>{Math.round(funnel.started / 2)}</span>
@@ -407,6 +478,8 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
                   <div class="chart-columns">
                     {funnel.steps.map((step) => {
                       const isWorst = funnel.maxDropped > 0 && step.dropped === funnel.maxDropped;
+                      // Elke kolom is een knop, zodat je er ook met Tab op kunt komen.
+                      // De data-* attributen leest het script onderaan uit voor de tooltip.
                       return (
                         <button
                           type="button"
@@ -431,6 +504,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
                   </div>
                 </div>
 
+                {/* Onder het diagram: de stapnummers en per stap het aantal afhakers. */}
                 <span class="chart-row-label" aria-hidden="true">Stap</span>
                 <div class="chart-xaxis" aria-hidden="true">
                   {funnel.steps.map((step) => <span>{step.n}</span>)}
@@ -444,9 +518,11 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
                 </div>
               </div>
 
+              {/* Lege tooltip; het script onderaan vult en toont hem bij hover of focus op een kolom. */}
               <div class="chart-tooltip" data-chart-tooltip hidden />
             </figure>
 
+            {/* Dezelfde cijfers als tabel: goed leesbaar voor schermlezers en makkelijk om exacte aantallen te zien. */}
             <div class="table-wrap">
               <table class="funnel-table">
                 <thead>
@@ -566,6 +642,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
             <ul class="takeaway-list">
               {feedbackContacts.map((contact) => (
                 <li class="takeaway">
+                  {/* mailto: opent het mailprogramma met het e-mailadres al ingevuld. */}
                   <p class="takeaway-text">
                     {contact.naam || "Naam onbekend"} · <a href={`mailto:${contact.email}`}>{contact.email}</a>
                     {contact.groep && <span class="muted"> · {contact.groep}</span>}
@@ -624,6 +701,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
             required
           />
 
+          {/* Alleen de hoofdadmin kan een groep kiezen. Leeg laten = groep van de gebruiker niet wijzigen. */}
           {isSuperadmin && (
             <select id="admin-group" aria-label="Groep">
               <option value="">Groep niet wijzigen</option>
@@ -673,6 +751,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
               {groups.map((group) => (
                 <li class="group-item">
                   <span>{group.name}</span>
+                  {/* data-delete-group en data-group-name gebruikt het script onderaan om de groep te verwijderen. */}
                   <button type="button" class="resetBtn" data-delete-group={group.id} data-group-name={group.name}>
                     Verwijder
                   </button>
@@ -696,6 +775,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
          Uitloggen sluit de adminsessie (cookie) én de sessie van het deelnemersdeel. -->
     <nav class="back-to-course" aria-label="Terug naar de cursus of uitloggen">
       <a href="/" class="resetBtn back-to-course-link">← Terug naar de cursus</a>
+      {/* Uitloggen gaat als POST-verzoek naar de API-route (een formulier, geen gewone link). */}
       <form method="post" action="/api/admin-logout">
         <button type="submit" class="resetBtn back-to-course-link">Uitloggen</button>
       </form>
@@ -723,6 +803,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     const email = document.getElementById("reset-email").value;
 
     // Stuurt via Supabase een resetmail naar de gebruiker.
+    // De link in de mail brengt de gebruiker naar /update-password op deze site.
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/update-password`,
     });
@@ -750,29 +831,48 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   const adminGroupSelect = document.getElementById("admin-group");
 
   // Functie die een gebruiker admin maakt, adminrechten verwijdert of de groep wijzigt.
+  // action: "add" (maak admin), "remove" (verwijder admin) of "group" (alleen groep wijzigen).
+  // Geeft niets terug; het resultaat komt als tekst in #admin-role-message.
   async function updateAdminRole(action) {
     // Haalt het ingevulde e-mailadres en eventueel de gekozen groep op.
     const email = adminEmailInput.value;
+    // ?. omdat de keuzelijst alleen bestaat voor de hoofdadmin. undefined valt weg in JSON.stringify.
     const groupId = adminGroupSelect?.value || undefined;
 
-    // Stuurt de actie naar een server-side API-route.
-    // De server controleert daarna of de huidige gebruiker dit mag (eigen groep, of hoofdadmin).
-    const response = await fetch("/api/admin-role", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email, action, groupId }),
-    });
+    adminRoleMessage.textContent = "Bezig…";
 
-    // Leest het antwoord van de API-route.
-    const result = await response.json();
+    // Zelfde opbouw als sendGroupRequest hieronder: altijd een melding tonen, ook als de server
+    // geen JSON terugstuurt (bijv. een foutpagina) of onbereikbaar is.
+    try {
+      // Stuurt de actie naar een server-side API-route.
+      // De server controleert daarna of de huidige gebruiker dit mag (eigen groep, of hoofdadmin).
+      const response = await fetch("/api/admin-role", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, action, groupId }),
+      });
 
-    // Toont de melding op de pagina.
-    adminRoleMessage.textContent = result.message;
+      // Eerst als tekst lezen en daarna pas JSON proberen, zodat een foutpagina geen crash geeft.
+      const text = await response.text();
+      let message;
+      try {
+        message = JSON.parse(text).message;
+      } catch {
+        message = `Er ging iets mis (status ${response.status}).`;
+      }
+
+      // Toont de melding op de pagina.
+      adminRoleMessage.textContent = message || `Er ging iets mis (status ${response.status}).`;
+    } catch (err) {
+      console.error("Adminrol wijzigen mislukt:", err);
+      adminRoleMessage.textContent = "De server is niet bereikbaar. Probeer het opnieuw.";
+    }
   }
 
   // Klik op "Alleen groep wijzigen".
+  // ?. omdat deze knop alleen voor de hoofdadmin op de pagina staat.
   document.getElementById("set-group-btn")?.addEventListener("click", () => {
     updateAdminRole("group");
   });
@@ -782,6 +882,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   const groupMessage = document.getElementById("group-message");
 
   // Toont altijd een melding, ook als de server geen JSON terugstuurt of onbereikbaar is.
+  // method: "POST" (groep toevoegen) of "DELETE" (groep verwijderen). body: { name } of { id }.
   async function sendGroupRequest(method, body) {
     groupMessage.textContent = "Bezig…";
     try {
@@ -790,6 +891,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
+      // Eerst als tekst lezen en daarna pas JSON proberen, zodat een foutpagina geen crash geeft.
       const text = await response.text();
       let message = text;
       try {
@@ -806,11 +908,13 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     }
   }
 
+  // Nieuwe groep toevoegen.
   document.getElementById("group-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
     sendGroupRequest("POST", { name: document.getElementById("group-name").value });
   });
 
+  // Groep verwijderen, na een bevestiging met confirm() zodat het niet per ongeluk gebeurt.
   document.querySelectorAll("[data-delete-group]").forEach((button) => {
     button.addEventListener("click", () => {
       const name = button.dataset.groupName;
@@ -837,6 +941,8 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   document.querySelectorAll("[data-chart]").forEach((chart) => {
     const tooltip = chart.querySelector("[data-chart-tooltip]");
 
+    // Maakt één regel voor in de tooltip, bijvoorbeeld "3 afgehaakt".
+    // textContent in plaats van innerHTML: stapnamen worden zo nooit als HTML uitgevoerd.
     const line = (label, value) => {
       const row = document.createElement("div");
       row.className = "chart-tooltip-row";
@@ -848,6 +954,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
       return row;
     };
 
+    // Vult de tooltip met de data-* gegevens van de kolom en maakt hem zichtbaar.
     const show = (col) => {
       const heading = document.createElement("div");
       heading.className = "chart-tooltip-title";
@@ -871,6 +978,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
       tooltip.hidden = true;
     };
 
+    // Werkt met muis/touch (pointer) én met het toetsenbord (focus/blur).
     chart.querySelectorAll(".chart-col").forEach((col) => {
       col.addEventListener("pointerenter", () => show(col));
       col.addEventListener("focus", () => show(col));
@@ -1080,7 +1188,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   }
 
   /*
-    Bovenste header met titel links en admin badge rechts.
+    Bovenste header met de titel.
   */
   /* Titel met daaronder het groepsfilter; links uitgelijnd, zodat de themaknop rechtsboven vrij blijft. */
   header {
@@ -1157,7 +1265,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   }
 
   /*
-    Linkerkant van de header: bolletje + titel.
+    Linkerkant van de header: de titel.
   */
   .header-left {
     display: flex;
@@ -1165,16 +1273,6 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     align-items: flex-start;
   }
 
-  /*
-    Groen bolletje naast Mensenkenners.
-  */
-  .logo-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-mid);
-  }
 
   /*
     Titel bovenaan.
@@ -1185,21 +1283,6 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     letter-spacing: -0.02em;
   }
 
-  /*
-    Admin label rechtsboven.
-  */
-  .badge {
-    font-family: var(--mono);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--accent-text);
-    background: var(--accent-light);
-    border: 1px solid var(--accent-mid);
-    padding: 0.25rem 0.65rem;
-    border-radius: 99px;
-  }
 
   /*
     Foutmelding als database ophalen mislukt.
@@ -1278,14 +1361,6 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     margin-left: 0.2rem;
   }
 
-  /*
-    Container voor alle cursuskaarten.
-  */
-  .cards {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
 
   /*
     Algemene kaartstijl.
@@ -1422,58 +1497,9 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     background: var(--accent-light);
   }
 
-  /*
-    Eventuele naamcel met avatar.
-  */
-  .name-cell {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-weight: 500;
-  }
 
-  /*
-    Avatarstijl, momenteel voorbereid voor gebruik.
-  */
-  .avatar {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--accent-mid);
-    color: var(--accent-text);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
 
-  /*
-    Badge met aantal stappen.
-  */
-  .step-count {
-    font-family: var(--mono);
-    font-size: 0.875rem;
-    font-weight: 500;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    padding: 0.15rem 0.55rem;
-    border-radius: 6px;
-  }
 
-  /*
-    Badge met laatst bezochte stap.
-  */
-  .step-tag {
-    font-family: var(--mono);
-    font-size: 0.8125rem;
-    background: var(--accent-light);
-    border: 1px solid var(--accent-mid);
-    color: var(--accent-text);
-    padding: 0.15rem 0.5rem;
-    border-radius: 4px;
-  }
 
   /*
     Monospace tekst voor IDs en technische data.
@@ -1597,6 +1623,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     margin-bottom: 1.75rem;
   }
 
+  /* Raster van het diagram: links een kolom voor de y-as en de rijlabels, rechts het diagram zelf. */
   .chart-body {
     display: grid;
     grid-template-columns: 4.5rem 1fr;
@@ -1639,6 +1666,8 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     background: var(--border);
   }
 
+  /* Kolommen, stapnummers en afhakers gebruiken hetzelfde raster, zodat ze precies onder elkaar staan.
+     --steps (aantal stappen) wordt in de HTML per module ingesteld. */
   .chart-columns,
   .chart-xaxis,
   .chart-drops {
@@ -1652,6 +1681,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     inset: 0;
   }
 
+  /* Een kolom is een knop zonder knopstijl; de balk erin groeit van onderen omhoog. */
   .chart-col {
     position: relative;
     display: flex;
@@ -1675,6 +1705,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     box-shadow: 0 0 0 2px var(--accent);
   }
 
+  /* De gekleurde balk. De hoogte (percentage bereikt) staat inline in de HTML; min-height zodat 0% nog zichtbaar is. */
   .chart-bar {
     display: block;
     width: 100%;
@@ -1749,11 +1780,13 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     color: var(--muted);
   }
 
+  /* --module-color wordt per kaart in de HTML gezet (zie moduleColors in de code bovenaan). */
   .module-dot,
   .funnel .cat-dot {
     background: var(--module-color, var(--accent));
   }
 
+  /* De stap met de meeste afhakers: andere balkkleur en een label "Meeste afhakers" boven de balk. */
   .chart-col.is-worst .chart-bar {
     background: var(--chart-bar-worst);
   }
@@ -1772,6 +1805,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     border-radius: 99px;
   }
 
+  /* Labels "Stap" en "Afgehaakt" links onder het diagram, en de getallen in die rijen. */
   .chart-row-label {
     font-size: 0.8125rem;
     text-transform: uppercase;
@@ -1809,6 +1843,8 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     vertical-align: middle;
   }
 
+  /* Tooltip boven het diagram. left wordt door het script gezet; translateX(-50%) centreert hem op dat punt.
+     pointer-events: none, zodat de tooltip de muis niet blokkeert. */
   .chart-tooltip {
     position: absolute;
     top: 0.5rem;
@@ -1825,10 +1861,13 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     z-index: 2;
   }
 
+  /* Zekerheid dat de tooltip echt verborgen is zolang het hidden-attribuut erop staat. */
   .chart-tooltip[hidden] {
     display: none;
   }
 
+  /* De inhoud van de tooltip wordt door JavaScript gemaakt. Astro geeft die elementen geen
+     scope-attribuut, daarom zijn deze stijlen :global. */
   :global(.chart-tooltip-title) {
     font-size: 0.8125rem;
     color: var(--muted);
@@ -1850,6 +1889,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     color: var(--muted);
   }
 
+  /* Op kleine schermen minder ruimte rond het diagram en een smallere y-as. */
   @media (max-width: 600px) {
     .chart {
       padding: 1rem;
@@ -1860,6 +1900,9 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     }
   }
 
+  /*
+    Tabel van de afhaakanalyse: type-label, voortgangsbalk en aantal afhakers.
+  */
   .type-tag {
     display: inline-block;
     min-width: 3.4rem;
@@ -1906,6 +1949,7 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     border-radius: 6px;
   }
 
+  /* Rij van de stap met de meeste afhakers: rode achtergrond en een rode streep links. */
   .funnel-table tr.is-worst td {
     background: var(--danger-light);
   }
