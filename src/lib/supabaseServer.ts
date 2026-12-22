@@ -50,12 +50,14 @@ export function createSupabaseServerClient(Astro: any) {
         // De sessiecookie bevat het access- en refreshtoken:
         // httpOnly zodat scripts (en dus XSS) hem niet kunnen lezen, secure zodat hij alleen via https gaat.
         // De admin leest de sessie alleen op de server, dus httpOnly breekt niets.
+        // Lokaal (npm run dev) draait de site op http://localhost: Safari bewaart daar geen secure-cookie,
+        // waardoor inloggen op het adminpaneel lokaal niet lukte. Live (build) blijft secure altijd aan.
         set(name: string, value: string, options: any) {
           Astro.cookies.set(name, value, {
             ...options,
             path: options?.path ?? "/",
             httpOnly: true,
-            secure: true,
+            secure: !import.meta.env.DEV,
             sameSite: "lax",
           });
         },

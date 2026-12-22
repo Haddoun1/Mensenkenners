@@ -54,9 +54,9 @@
       "section": "module_1_inclusief_contact",
       "title": "Vier basisprincipes",
       "list": [
-        "Spreek de persoon zelf aan.",
-        "Vraag voordat je helpt.",
-        "Doe geen aannames.",
+        "Praat (eerst) tegen de persoon zelf.",
+        "Vraag of iemand hulp wil, voordat je helpt.",
+        "Doe geen aannames over wat iemand (niet) kan.",
         "Geef iemand de ruimte om op zijn eigen manier te reageren."
       ],
       "Category": "Module 1"
@@ -139,7 +139,7 @@
       "type": "content",
       "section": "module_2_perspectief_inlevingsvermogen",
       "title": "Module 2 - Perspectief en inlevingsvermogen",
-      "text": "Je inleven in een ander betekent niet dat je medelijden hebt of praat als tegen een kind. Het betekent dat je iemand als gelijke behandelt. In deze module oefen je met situaties die je herkent. Zo leer je kijken vanuit de ander.",
+      "text": "Je inleven in een ander betekent niet dat je medelijden hebt of praat als tegen een kind. Het betekent dat je iemand als gelijke behandelt. In deze module oefen je met situaties die je herkent.",
       "Category": "Module 2"
     },
     {
@@ -207,7 +207,7 @@
           "id": "B",
           "text": "Op de eerste verdieping",
           "is_correct": true,
-          "feedback": "Kostte het lezen je meer moeite dan normaal? Zo gaat het voor veel mensen die slecht zien, elke dag.\n\nTip: Houd informatie kort en duidelijk. Zet het belangrijkste vooraan."
+          "feedback": "Kostte het lezen je meer moeite dan normaal? Zo gaat het voor veel mensen die slecht zien.\n\nTip: Houd informatie kort en duidelijk. Zet het belangrijkste vooraan."
         },
         {
           "id": "C",
@@ -690,7 +690,10 @@
       "section": "module_4_praktijksituaties_toepassing",
       "title": "Je hebt Mensenkenners afgerond",
       "balance_title": true,
-      "text": "Goed gedaan! Je hebt alle vier de modules gedaan. Je hebt gekeken, geoefend en nagedacht over sociale toegankelijkheid.",
+      "paragraphs": [
+        "Goed gedaan! Je hebt alle vier de modules gedaan. Je hebt gekeken, geoefend en nagedacht over sociale toegankelijkheid.",
+        "Ga verder om deze module af te ronden."
+      ],
       "Category": "Module 4"
     },
     {
@@ -740,28 +743,10 @@
         "We hebben deze training gemaakt samen met mensen die zelf een beperking hebben. Bedankt voor jullie verhalen.",
         "Wil je meer hierover leren?"
       ],
-      "link": { "text": "Bekijk de extra video's", "href": "/videos" },
-      "Category": "Module 4"
-    },
-    {
-      "id": "m4_feedback_contact",
-      "type": "question",
-      "section": "module_4_praktijksituaties_toepassing",
-      "title": "Feedback geven?",
-      "text": "We willen deze training steeds beter maken. Jouw ervaring helpt daarbij. Kies je 'Ja'? Dan kan Stichting Mensenkenners je mailen voor een kort online gesprek. Je zit nergens aan vast.",
-      "question": "Mogen we contact met je opnemen voor een kort online gesprek over deze training?",
-      "input_type": "single_choice",
-      "required": false,
-      "options": [
-        {
-          "id": "A",
-          "text": "Ja, dat mag"
-        },
-        {
-          "id": "B",
-          "text": "Nee, liever niet"
-        }
-      ],
+      "link": {
+        "text": "Bekijk de extra video's",
+        "href": "/videos"
+      },
       "Category": "Module 4"
     },
     {

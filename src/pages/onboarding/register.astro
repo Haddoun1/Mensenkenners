@@ -2,7 +2,8 @@
 // Registratiepagina (/onboarding/register). Bereikbaar via "Maak een account" op de loginpagina
 // (eventueel met ?next=..., zodat je na het registreren terugkomt waar je in de onboarding was).
 // Het account wordt in de browser aangemaakt met Supabase (auth.signUp). Voornaam, achternaam en
-// gekozen groep gaan mee als user_metadata. De groepenlijst komt uit src/lib/groups.js en de
+// gekozen groep (met de pincode van die groep) gaan mee als user_metadata. De pincode wordt eerst
+// gecontroleerd (checkGroupPin). De groepenlijst komt uit src/lib/groups.js en de
 // wachtwoordeisen uit src/lib/passwordRules.js.
 // Twee uitkomsten: staat e-mailbevestiging aan, dan verschijnt "Check je e-mail"; anders ben je
 // meteen ingelogd en gaat finishLogin (src/lib/finishLogin.js) verder.
@@ -110,6 +111,24 @@ showDashboardButton={false}
     </select>
     <p class="error">Kies de groep waar je bij hoort.</p>
 </label>
+
+<!-- Pincode van de groep: krijg je van je begeleider. Zonder juiste pincode kun je je niet bij de groep aansluiten. -->
+<label for="group-pin">
+    Pincode van je groep
+    <input
+    type="text"
+    id="group-pin"
+    name="group-pin"
+    inputmode="numeric"
+    pattern="[0-9]{4}"
+    maxlength="4"
+    autocomplete="off"
+    aria-describedby="group-pin-hint"
+    required
+    />
+    <span class="field-hint" id="group-pin-hint">4 cijfers. Je krijgt de pincode van je begeleider.</span>
+    <p class="error" id="group-pin-error">Vul de pincode van 4 cijfers in.</p>
+</label>
 </div>
 
     <p class="register-link">
@@ -149,7 +168,7 @@ showDashboardButton={false}
 <script>
 // @ts-nocheck
 import { supabase } from "../../lib/supabase";
-import { loadGroups, fillGroupSelect } from "../../lib/groups";
+import { loadGroups, fillGroupSelect, checkGroupPin } from "../../lib/groups";
 import { attachPasswordRules } from "../../lib/passwordRules";
 import { confirmRedirectUrl, resendConfirmation } from "../../lib/emailConfirm";
 import { finishLogin } from "../../lib/finishLogin";
@@ -157,7 +176,25 @@ import { safeNextUrl } from "../../lib/safeNextUrl";
 
 // Vult de keuzelijst met groepen. Admins zien later alleen de deelnemers uit hun eigen groep.
 const groupSelect = document.getElementById("group");
-loadGroups().then(({ groups }) => fillGroupSelect(groupSelect, groups));
+const groupPinInput = document.getElementById("group-pin");
+const groupPinError = document.getElementById("group-pin-error");
+const DEFAULT_PIN_ERROR = groupPinError.textContent;
+loadGroups().then(({ groups }) => {
+    fillGroupSelect(groupSelect, groups);
+    // Zonder groepen is er ook geen pincode in te vullen.
+    if (groups.length === 0) {
+    groupPinInput.disabled = true;
+    groupPinInput.required = false;
+    }
+});
+
+// Melding bij de pincode. Een eigen melding (pincode klopt niet) geldt tot de gebruiker iets wijzigt.
+const setPinError = (message) => {
+    groupPinError.textContent = message || DEFAULT_PIN_ERROR;
+    groupPinInput.setCustomValidity(message || "");
+};
+groupPinInput.addEventListener("input", () => setPinError(""));
+groupSelect.addEventListener("change", () => setPinError(""));
 
 // Komt de gebruiker uit de onboarding, dan blijft de bestemming ook bewaard via de links terug naar de login.
 const nextQuery = new URLSearchParams(window.location.search).get("next");
@@ -198,6 +235,24 @@ form.addEventListener("submit", async (e) => {
     const surname = document.getElementById("last-name").value.trim();
     // Wordt na het eerste inloggen vastgezet in het profiel (zie saveSignupGroup in src/lib/groups.js).
     const groupId = groupSelect.value || null;
+    const groupPin = groupPinInput.value.trim();
+
+    // Eerst de pincode controleren, zodat er geen account wordt aangemaakt met een verkeerde pincode.
+    if (groupId) {
+    const pinStatus = await checkGroupPin(groupId, groupPin);
+    if (pinStatus !== "ok") {
+        setPinError(
+        pinStatus === "no_pin"
+            ? "Bij deze groep kun je je nog niet aansluiten. Vraag je begeleider om de pincode."
+            : pinStatus === "error"
+            ? "De pincode kon niet worden gecontroleerd. Probeer het opnieuw."
+            : "Deze pincode klopt niet bij de gekozen groep.",
+        );
+        groupPinInput.reportValidity();
+        groupPinInput.focus();
+        return;
+    }
+    }
 
     const { data, error } = await supabase.auth.signUp({
     email,
@@ -211,6 +266,8 @@ form.addEventListener("submit", async (e) => {
         name: name,
         surname: surname,
         group_id: groupId,
+        // Nodig om de groep na het inloggen op te slaan; wordt daarna weer gewist (saveSignupGroup).
+        group_pin: groupId ? groupPin : null,
         },
     },
     });
@@ -263,6 +320,12 @@ resendBtn.addEventListener("click", async () => {
 label:has(input:user-invalid) .error,
 label:has(select:user-invalid) .error {
     display:block;
+}
+
+/* Uitleg onder het pincodeveld. */
+.field-hint {
+    font-size: 0.9em;
+    color: var(--onboarding-text);
 }
 
 img {

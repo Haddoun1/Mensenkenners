@@ -36,9 +36,23 @@ export function fillGroupSelect(select, groups) {
 }
 
 /**
+ * Controleert de pincode van een groep, vóórdat het account wordt aangemaakt (registreren).
+ * Alleen voor de melding aan de gebruiker; de echte controle zit in set_my_group (supabase/group_pins.sql).
+ * @param {string} groupId Id van de gekozen groep.
+ * @param {string} pin De ingevulde pincode.
+ * @returns {Promise<"ok"|"wrong"|"no_pin"|"error">} "error" als de controle zelf mislukte.
+ */
+export async function checkGroupPin(groupId, pin) {
+  const { data, error } = await supabase.rpc("check_group_pin", { group_id: groupId, group_pin: pin });
+  if (error) return "error";
+  return data;
+}
+
+/**
  * Slaat de groep die bij het registreren is gekozen op in het profiel, als dat nog niet gebeurd is.
  * Zonder groep kan de deelnemer gewoon verder; de hoofdadmin kan later een groep koppelen.
- * De groep staat tot dan in user_metadata.group_id (meegegeven bij het registreren). Opslaan gaat via de
+ * De groep en de pincode staan tot dan in user_metadata.group_id en user_metadata.group_pin (meegegeven
+ * bij het registreren). Opslaan gaat via de
  * databasefunctie set_my_group, niet via een update op profiles: deelnemers mogen hun profiel niet zelf wijzigen (RLS).
  * Mag vaak worden aangeroepen: heeft het profiel al een groep, dan gebeurt er niets.
  * @param {object} user Ingelogde gebruiker uit Supabase (met user_metadata).
@@ -59,5 +73,16 @@ export async function saveSignupGroup(user) {
   // Admins kiezen niet zelf een groep; die koppelt de hoofdadmin (zie set_my_group in supabase/groups.sql).
   if (profile?.group_id || profile?.role === "admin" || profile?.role === "superadmin") return;
 
-  await supabase.rpc("set_my_group", { new_group: groupFromSignup });
+  const { error: saveError } = await supabase.rpc("set_my_group", {
+    new_group: groupFromSignup,
+    group_pin: user.user_metadata.group_pin ?? null,
+  });
+
+  // Gelukt: de pincode is niet meer nodig, dus halen we hem weg uit de accountgegevens.
+  // Mislukt (bijv. de pincode is intussen gewijzigd): dan koppelt de hoofdadmin de groep via het adminpaneel.
+  if (saveError) {
+    console.error("Groep opslaan mislukt:", saveError.message);
+    return;
+  }
+  await supabase.auth.updateUser({ data: { group_pin: null } });
 }

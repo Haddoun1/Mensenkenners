@@ -77,7 +77,7 @@ export const totals = {
   module_1: 7,
   module_2: 11,
   module_3: 11,
-  module_4: 13,
+  module_4: 12,
 };
 
 // Telt deze opgeslagen stap mee voor de voortgang? Alleen stap 1 t/m het totaal hierboven.

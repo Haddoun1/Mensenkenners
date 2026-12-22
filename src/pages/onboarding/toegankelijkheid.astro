@@ -4,7 +4,6 @@
 // "Volgende" gaat naar de eerste echte onboardingstap (/onboarding/step-1).
 export const prerender = false;
 import MainLayout from "../../layouts/Layout-onboarding.astro";
-import OnboardingImage from "../../components/OnboardingImage.astro";
 ---
 
 <!-- Tip voor slechtziende gebruikers. Bewust zonder stepId: telt niet mee in de voortgang,
@@ -17,8 +16,26 @@ import OnboardingImage from "../../components/OnboardingImage.astro";
   bodyText={"Gebruik je een computer zonder de schermlezer NVDA? Dan raden we je aan om de cursus te volgen op een iPad of iPhone.\n\nDaar werkt de cursus het best met de ingebouwde schermlezer VoiceOver."}
   showProgress={false}
 >
-  <OnboardingImage class="mockup"
-    src="/images/Mensenkennerskadervisueel.webp"
-    alt="Blinde man met een witte taststok"
-  />
+  <!-- Uitroepteken-icoon in plaats van een foto: puur decoratief (aria-hidden), de tekst zegt alles. -->
+  <svg class="mockup alert-icon" viewBox="0 0 200 200" aria-hidden="true">
+    <circle class="alert-icon-back" cx="100" cy="100" r="92" />
+    <rect class="alert-icon-mark" x="86" y="40" width="28" height="84" rx="14" />
+    <circle class="alert-icon-mark" cx="100" cy="150" r="15" />
+  </svg>
 </MainLayout>
+
+<style>
+  .alert-icon {
+    display: block;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .alert-icon-back {
+    fill: var(--color-pink);
+  }
+
+  .alert-icon-mark {
+    fill: var(--color-text);
+  }
+</style>

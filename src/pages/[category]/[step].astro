@@ -145,6 +145,10 @@ const scenarios = (item.scenarios || []).map((scenario) => {
   };
 });
 const scenarioLabel = item.scenario_label || "Moment";
+// Tekst op de knop naar het volgende scenario. Het-woorden (zoals "moment") krijgen "Volgend",
+// de-woorden (zoals "situatie") "Volgende".
+const hetWords = ["moment", "fragment", "voorbeeld", "scenario"];
+const nextScenarioText = `${hetWords.includes(scenarioLabel.toLowerCase()) ? "Volgend" : "Volgende"} ${scenarioLabel.toLowerCase()}`;
 
 // Een open vraag zonder voorbeeldantwoord heeft geen check-knop: het antwoord wordt al
 // tijdens het typen opgeslagen, dus "Volgende" is genoeg.
@@ -515,7 +519,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
                       )}
                       {scenarioIndex < scenarios.length - 1 && (
                         <button type="button" class="btn btn--primary scenario-next" data-scenario-next hidden>
-                          Volgend {scenarioLabel.toLowerCase()}
+                          {nextScenarioText}
                         </button>
                       )}
                     </div>

@@ -79,6 +79,14 @@ const groups = groupRows || [];
 const groupName = (id) => groups.find((group) => group.id === id)?.name ?? null;
 const ownGroupName = groupName(profile.group_id);
 
+// Pincodes van de groepen: alleen voor de hoofdadmin, via de databasefunctie group_pins
+// (supabase/group_pins.sql). De kolom pin is voor anderen niet leesbaar.
+// Lukt het niet (bijv. omdat group_pins.sql nog niet is uitgevoerd), dan tonen we een melding.
+const { data: pinRows, error: pinError } = isSuperadmin
+  ? await supabase.rpc("group_pins")
+  : { data: [], error: null };
+const pinByGroup = new Map((pinRows || []).map((row) => [row.id, row.pin]));
+
 // De hoofdadmin kan filteren op één groep via ?groep=<id>.
 // Voor een gewone admin negeren we ?groep: die ziet door RLS toch al alleen de eigen groep.
 // Alleen een id van een bestaande groep telt; iets anders (bijv. ?groep=abc) negeren we. Anders gaf de
@@ -742,19 +750,48 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
 
         <div class="admin-tools-body">
           <p class="tool-description group-intro">
-            Deelnemers kiezen hun groep bij het registreren. Verwijder je een groep, dan hebben de
-            deelnemers uit die groep geen groep meer; koppel ze daarna via Admin tools aan een andere groep.
+            Deelnemers kiezen hun groep bij het registreren en vullen daarbij de pincode van de groep in.
+            Geef de pincode dus aan de deelnemers van die groep. Een groep zonder pincode is dicht: daar kan
+            niemand zich bij aansluiten. Verwijder je een groep, dan hebben de deelnemers uit die groep geen
+            groep meer; koppel ze daarna via Admin tools aan een andere groep.
           </p>
+
+          {pinError && (
+            <p class="tool-description group-pin-error" role="alert">
+              <span>⚠</span> Pincodes ophalen mislukt: {pinError.message}. Is supabase/group_pins.sql al uitgevoerd in Supabase?
+            </p>
+          )}
 
           {groups.length > 0 ? (
             <ul class="group-list">
               {groups.map((group) => (
                 <li class="group-item">
-                  <span>{group.name}</span>
-                  {/* data-delete-group en data-group-name gebruikt het script onderaan om de groep te verwijderen. */}
-                  <button type="button" class="resetBtn" data-delete-group={group.id} data-group-name={group.name}>
-                    Verwijder
-                  </button>
+                  <span class="group-item-name">
+                    {group.name}
+                    <span class:list={["group-pin", { "group-pin--missing": !pinByGroup.get(group.id) }]}>
+                      {pinByGroup.get(group.id) ? `Pincode: ${pinByGroup.get(group.id)}` : "Nog geen pincode"}
+                    </span>
+                  </span>
+                  <span class="group-item-actions">
+                    {/* Pincode instellen of wijzigen. data-pin-group gebruikt het script onderaan. */}
+                    <form class="group-pin-form" data-pin-group={group.id}>
+                      <input
+                        type="text"
+                        inputmode="numeric"
+                        pattern="[0-9]{4}"
+                        maxlength="4"
+                        autocomplete="off"
+                        required
+                        placeholder="Nieuwe pincode"
+                        aria-label={`Nieuwe pincode voor ${group.name}`}
+                      />
+                      <button type="submit" class="resetBtn">{pinByGroup.get(group.id) ? "Wijzig" : "Stel in"}</button>
+                    </form>
+                    {/* data-delete-group en data-group-name gebruikt het script onderaan om de groep te verwijderen. */}
+                    <button type="button" class="resetBtn" data-delete-group={group.id} data-group-name={group.name}>
+                      Verwijder
+                    </button>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -763,7 +800,18 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
           )}
 
           <form id="group-form">
-            <input id="group-name" type="text" placeholder="Naam nieuwe groep" maxlength="100" required />
+            <input id="group-name" type="text" placeholder="Naam nieuwe groep" maxlength="100" required aria-label="Naam nieuwe groep" />
+            <input
+              id="group-pin"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]{4}"
+              maxlength="4"
+              autocomplete="off"
+              placeholder="Pincode (4 cijfers)"
+              aria-label="Pincode van de nieuwe groep (4 cijfers)"
+              required
+            />
             <button class="resetBtn" type="submit">Groep toevoegen</button>
             <p id="group-message"></p>
           </form>
@@ -882,7 +930,8 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   const groupMessage = document.getElementById("group-message");
 
   // Toont altijd een melding, ook als de server geen JSON terugstuurt of onbereikbaar is.
-  // method: "POST" (groep toevoegen) of "DELETE" (groep verwijderen). body: { name } of { id }.
+  // method: "POST" (groep toevoegen), "PATCH" (pincode wijzigen) of "DELETE" (groep verwijderen).
+  // body: { name, pin }, { id, pin } of { id }.
   async function sendGroupRequest(method, body) {
     groupMessage.textContent = "Bezig…";
     try {
@@ -911,7 +960,18 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
   // Nieuwe groep toevoegen.
   document.getElementById("group-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
-    sendGroupRequest("POST", { name: document.getElementById("group-name").value });
+    sendGroupRequest("POST", {
+      name: document.getElementById("group-name").value,
+      pin: document.getElementById("group-pin").value.trim(),
+    });
+  });
+
+  // Pincode van een bestaande groep instellen of wijzigen.
+  document.querySelectorAll("[data-pin-group]").forEach((pinForm) => {
+    pinForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendGroupRequest("PATCH", { id: pinForm.dataset.pinGroup, pin: pinForm.querySelector("input").value.trim() });
+    });
   });
 
   // Groep verwijderen, na een bevestiging met confirm() zodat het niet per ongeluk gebeurt.
@@ -1088,6 +1148,8 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
     Inputvelden en keuzelijsten in de admin tools en het groepsfilter.
   */
   #group-name,
+  #group-pin,
+  .group-pin-form input,
   #admin-group,
   .group-filter select {
     min-width: 200px;
@@ -1102,6 +1164,53 @@ const feedbackContacts = (contactRows || []).filter((row) => !filterLabel || row
 
   #group-name {
     flex: 1;
+  }
+
+  #group-pin {
+    min-width: 0;
+    width: 11rem;
+  }
+
+  /* Pincode bij een groep: naam en pincode onder elkaar, rechts het wijzigformulier en Verwijder. */
+  .group-item-name {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .group-pin {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .group-pin--missing {
+    color: var(--color-error-text, #b43f3f);
+    font-weight: 600;
+  }
+
+  .group-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .group-pin-form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .group-pin-form input {
+    min-width: 0;
+    width: 9rem;
+    padding: 0.5rem 0.9rem;
+  }
+
+  .group-pin-error {
+    margin-bottom: 1rem;
   }
 
   /*
