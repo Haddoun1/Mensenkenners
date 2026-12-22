@@ -11,11 +11,13 @@ const currentYear = new Date().getFullYear();
 <footer>
   <!-- Bovenste deel: drie kolommen (merk, cursussen, account); op mobiel onder elkaar. -->
   <div class="footer-inner">
-
     <!-- Logo (link naar home) met de slogan. -->
     <div class="footer-brand">
       <a href="/" class="footer-logo">
-        <ThemeLogo class="footer-logo-image" alt="Stichting Mensenkenners, naar de homepagina" />
+        <ThemeLogo
+          class="footer-logo-image"
+          alt="Stichting Mensenkenners, naar de homepagina"
+        />
       </a>
       <p class="brand-tagline">Leer in jouw eigen tempo.</p>
     </div>
@@ -26,7 +28,9 @@ const currentYear = new Date().getFullYear();
         {/* Eén link per cursus uit src/data/courses.js. Alleen het deel vóór de dubbele punt van de titel,
             dus "Module 1" in plaats van de hele titel. */}
         {courses.map((c) => (
-          <li><a href={c.href}>{c.title.split(":")[0]}</a></li>
+          <li>
+            <a href={c.href}>{c.title.split(":")[0]}</a>
+          </li>
         ))}
       </ul>
     </nav>
@@ -35,22 +39,31 @@ const currentYear = new Date().getFullYear();
     <div class="footer-links">
       <p class="footer-nav-title">Account</p>
       <ul>
-        <li><a href="/profile">Mijn Profiel</a></li>
-        <li><a href="/admin/login">Adminpanel</a></li>
+        <li>
+          <a href="/profile">Mijn Profiel</a>
+        </li>
+        <li>
+          <a href="/admin/login">Adminpanel</a>
+        </li>
       </ul>
     </div>
-
   </div>
 
   <!-- Onderste regel. De puntjes ertussen zijn aria-hidden: alleen versiering, niet voorlezen. -->
   <div class="footer-bottom">
     <span>© {currentYear} Mensenkenners</span>
-    <span class="divider" aria-hidden="true">·</span>
+    <span class="divider" aria-hidden="true">
+      ·
+    </span>
     <a href="/privacy">Privacy</a>
-    <span class="divider" aria-hidden="true">·</span>
+    <span class="divider" aria-hidden="true">
+      ·
+    </span>
     <a href="https://www.stichtingmensenkenners.nl/contact">Contact</a>
-    <span class="divider" aria-hidden="true">·</span>
-    <p>Made by (ink).</p>
+    <span class="divider" aria-hidden="true">
+      ·
+    </span>
+    <p>Gemaakt door Ink</p>
   </div>
 </footer>
 
@@ -92,14 +105,18 @@ const currentYear = new Date().getFullYear();
 
   .brand-tagline {
     margin: 0;
-    font-size: var(--size-card-text); /* even groot als de tekst op de cursuskaarten */
+    font-size: var(
+      --size-card-text
+    ); /* even groot als de tekst op de cursuskaarten */
     color: var(--color-text);
     font-family: var(--font-light);
   }
 
   .footer-nav-title {
     margin: 0 0 0.75rem;
-    font-size: var(--size-card-text); /* even groot als de tekst op de cursuskaarten */
+    font-size: var(
+      --size-card-text
+    ); /* even groot als de tekst op de cursuskaarten */
     font-family: var(--font-extra-bold);
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -119,7 +136,9 @@ const currentYear = new Date().getFullYear();
   a {
     color: var(--color-text);
     text-decoration: none;
-    font-size: var(--size-card-text); /* even groot als de tekst op de cursuskaarten */
+    font-size: var(
+      --size-card-text
+    ); /* even groot als de tekst op de cursuskaarten */
     font-family: var(--font-light);
     transition: color 0.15s ease;
   }
@@ -137,7 +156,9 @@ const currentYear = new Date().getFullYear();
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    font-size: var(--size-card-text); /* even groot als de tekst op de cursuskaarten */
+    font-size: var(
+      --size-card-text
+    ); /* even groot als de tekst op de cursuskaarten */
     color: var(--color-text);
     font-family: var(--font-light);
   }
@@ -148,7 +169,9 @@ const currentYear = new Date().getFullYear();
 
   .footer-bottom a {
     color: var(--color-text);
-    font-size: var(--size-card-text); /* even groot als de tekst op de cursuskaarten */
+    font-size: var(
+      --size-card-text
+    ); /* even groot als de tekst op de cursuskaarten */
   }
 
   .footer-bottom a:hover {
