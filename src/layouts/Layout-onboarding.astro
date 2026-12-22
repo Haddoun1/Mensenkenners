@@ -5,40 +5,26 @@ import BaseHead from '../components/BaseHead.astro';
 import OnboardingImage from '../components/OnboardingImage.astro';
 import ThemeLogo from '../components/ThemeLogo.astro';
 
+// Layout-onboarding: de layout voor de onboarding en de inlogpagina's (welkom, toegankelijkheid, login,
+// registreren, wachtwoord vergeten, update-password). Twee panelen naast elkaar op desktop: links een
+// afbeelding (<slot />), rechts logo, tekst, eventueel een vraag (slot "question"), voortgang en knoppen.
+// Gebruikt view transitions (ClientRouter): bij "Ga verder" en "Ga terug" wisselt alleen de inhoud met een animatie.
 
-const bounceTransition = {
-  forwards: {
-    old: {
-      name: "bounceOut",
-      duration: "0.3s",
-      easing: "ease-in",
-      fillMode: "forwards",
-    },
-    new: {
-      name: "bounceIn",
-      duration: "0.4s",
-      easing: "cubic-bezier(0.34, 1.3, 0.64, 1)",
-      fillMode: "backwards",
-      delay: "0.3s",
-    },
-  },
-  backwards: {
-    old: {
-      name: "bounceOutRight",
-      duration: "0.3s",
-      easing: "ease-in",
-      fillMode: "forwards",
-    },
-    new: {
-      name: "bounceInLeft",
-      duration: "0.4s",
-      easing: "cubic-bezier(0.34, 1.3, 0.64, 1)",
-      fillMode: "backwards",
-      delay: "0.3s",
-    },
-  },
-};
+// De stuiter-animaties bij een stapwissel staan in public/styles/onboarding.css (::view-transition-...).
 
+// Props (met standaardwaarde):
+// - title: tab-titel (via BaseHead).
+// - nextHref / backHref: waar "Ga verder" en "Ga terug" naartoe gaan.
+// - headingText / bodyText: kop en tekst rechts. Een lege regel in bodyText geeft een nieuwe alinea.
+// - step / totalSteps: welk bolletje van de voortgangsbalk actief is en hoeveel bolletjes er zijn.
+// - stepId / category: komen op <main> als data-attributen; het script gebruikt ze om de voortgang op te slaan.
+//   Zonder stepId wordt er geen voortgang opgeslagen.
+// - showBack / showProgress / showNext / showDashboardButton: onderdelen aan- of uitzetten.
+// - mockupSrc / mockupAlt: afbeelding rechts (via OnboardingImage).
+// - variant: extra class op <main>, bv. "login" voor een andere opmaak in onboarding.css.
+// - hasQuestion: forceer wel/geen vraagblok; standaard (null) kijkt de layout of de slot "question" gevuld is.
+// - nextLabel: tekst op de volgende-knop.
+// - requireLogin: true = wie niet is ingelogd, moet eerst inloggen voordat hij verder kan.
 const {
   title,
   nextHref = "/",
@@ -69,26 +55,27 @@ const {
     <!-- BaseHead zet charset, viewport, title, global.css, favicon en het dark-mode script. -->
     <BaseHead title={title} />
     <link rel="stylesheet" href="/styles/onboarding.css" />
+    <!-- ClientRouter zet view transitions aan: links binnen de site wisselen de pagina zonder volledige herlaadbeurt. -->
     <ClientRouter />
   </head>
 
   <body>
+    <!-- data-step-id en data-category lezen het script onderaan uit om de voortgang van deze stap op te slaan. -->
     <main
       class={`container ${variant}`}
       data-step-id={stepId}
       data-category={category}
     >
-      <div class="wrapper-dashboardBtn">
-        {
-          showDashboardButton && (
-            <div class="wrapper-dashboardBtn">
-              <a href="/" class="back-button" aria-label="Terug naar Dashboard">
-                Dashboard
-              </a>
-            </div>
-          )
-        }
-      </div>
+      {
+        showDashboardButton && (
+          <div class="wrapper-dashboardBtn">
+            <a href="/" class="back-button" aria-label="Terug naar Dashboard">
+              Dashboard
+            </a>
+          </div>
+        )
+      }
+      <!-- Het logo staat twee keer in de HTML: logo-mobile en logo-desktop (rechts). onboarding.css bepaalt welke zichtbaar is. -->
       <div class="logo-mobile">
         <div>
           <ThemeLogo class="logo-image" />
@@ -114,6 +101,8 @@ const {
         </div>
           </div>
 
+          {/* transition:name koppelt dit blok aan dezelfde naam op de volgende pagina; de animatie zelf staat
+              in onboarding.css. Een stap met vraag krijgt een andere naam ("content-quiz") dan een stap zonder. */}
           <div
             class="text-section"
             transition:animate="none"
@@ -137,6 +126,8 @@ const {
               )
             }
 
+            {/* Voortgang als bolletjes: één per stap. Eerdere stappen krijgen "done-small", de huidige "done"
+                (step telt vanaf 1, i vanaf 0). */}
             {
               showProgress && (
                 <div class="progress-bar">
@@ -182,6 +173,7 @@ const {
 </html>
 
 <style>
+  /* Grootte van het logo; de rest van de opmaak van deze layout staat in public/styles/onboarding.css. */
   .logo-image {
     height: 40px;
     width: 160px;
@@ -200,22 +192,31 @@ const {
   import { navigate } from "astro:transitions/client";
   import { supabase, authHeaders } from "../lib/supabase";
 
+  // goingBack: true als de gebruiker op "Ga terug" klikte. Dan krijgt <html> de class is-going-back
+  // en speelt onboarding.css de animatie de andere kant op.
   let goingBack = false;
+  // Met de AbortController worden de klik-listeners van de vorige stap opgeruimd voordat nieuwe worden gekoppeld
+  // (zie setupNavigation). Anders stapelen ze zich op, omdat de pagina bij view transitions niet herlaadt.
   let controller = new AbortController();
 
+  // Vlak voordat de nieuwe pagina wordt voorbereid: richting van de animatie doorgeven.
   document.addEventListener("astro:before-preparation", () => {
     document.documentElement.classList.toggle("is-going-back", goingBack);
   });
 
+  // Houdt bij hoe lang iemand op deze stap is (vanaf het laden tot "Ga verder") en geeft een
+  // functie saveProgress terug die dat opslaat. Geeft ook de ingelogde gebruiker terug (of null).
   async function setupTracking() {
     const main = document.querySelector("main");
     const stepId = main?.dataset.stepId;
     const category = main?.dataset.category;
     const startedAt = Date.now();
 
+    // getSession() leest de sessie lokaal (geen netwerkverzoek zoals getUser()), zodat dit snel klaar is.
     const {
-      data: { user },
-    } = await supabase.auth.getUser();
+      data: { session },
+    } = await supabase.auth.getSession();
+    const user = session?.user ?? null;
 
     async function saveProgress() {
       if (!stepId || !category) {
@@ -248,6 +249,7 @@ const {
         return;
       }
 
+      // Ingelogd: opslaan via de API. keepalive: het verzoek gaat ook door als de browser intussen naar de volgende pagina gaat.
       await fetch("/api/track-step", {
         method: "POST",
         headers: await authHeaders(),
@@ -264,9 +266,11 @@ const {
   // login.astro slaat ze op zodra de gebruiker is ingelogd.
   async function setupAnswers(user) {
     const inputs = [...document.querySelectorAll('main .question input[type="radio"], main .question input[type="checkbox"]')];
+    // De name van de inputs is het vraag-id. Geen inputs = geen vraag op deze stap, dan is er niets te doen.
     const questionId = inputs[0]?.name;
     if (!questionId) return;
 
+    // Checkboxes = meerdere antwoorden ({ choices: [...] }), radioknoppen = één antwoord ({ choice: ... }).
     const isMulti = inputs[0].type === "checkbox";
 
     // Optie "Anders..." met een eigen tekstvak (zie QuestionSingle.astro): alleen zichtbaar als die optie gekozen is.
@@ -289,6 +293,7 @@ const {
     };
 
     // Eerder gegeven antwoord terugzetten.
+    // Ingelogd: uit de tabel course_answers halen. Niet ingelogd: uit localStorage.
     let saved = null;
     if (user?.id) {
       const { data, error } = await supabase
@@ -330,6 +335,8 @@ const {
         return;
       }
 
+      // upsert: bestaat er al een antwoord voor deze gebruiker en vraag, dan wordt dat overschreven
+      // (onConflict op user_id + category + question_id) in plaats van een tweede rij toe te voegen.
       const { error } = await supabase.from("course_answers").upsert(
         {
           user_id: user.id,
@@ -364,32 +371,43 @@ const {
     });
   }
 
+  // Draait bij elke stap ("astro:page-load"): oude listeners opruimen, tracking en antwoorden instellen,
+  // de knoppen aanpassen voor wie niet is ingelogd en de klik op "Ga verder"/"Ga terug" afhandelen.
   async function setupNavigation() {
     controller.abort();
     controller = new AbortController();
     const signal = controller.signal;
 
-    const { saveProgress, user } = await setupTracking();
-    await setupAnswers(user);
-
     const backBtn = document.getElementById("back-btn");
     const nextBtn = document.querySelector(".button-next");
 
-    // Stap met requireLogin: wie nog niet is ingelogd, gaat eerst naar de login
-    // en komt daarna terug bij de volgende stap. Ingelogde gebruikers gaan direct door.
-    if (nextBtn && !user && nextBtn.dataset.requireLogin === "true") {
-      const afterLogin = nextBtn.getAttribute("href") ?? "/";
-      nextBtn.setAttribute("href", `/onboarding/login?next=${encodeURIComponent(afterLogin)}`);
-    }
+    // De klik-listeners hieronder worden meteen gekoppeld, nog vóór de sessie is opgehaald.
+    // Eerst wachten en dan pas koppelen gaf een gat: wie snel klikte, ging via de gewone link door,
+    // zonder opslaan en langs de requireLogin-stap. Nu wacht de klik-handler zelf op "ready".
+    const ready = setupTracking().then(({ saveProgress, user }) => {
+      // Stap met requireLogin: wie nog niet is ingelogd, gaat eerst naar de login
+      // en komt daarna terug bij de volgende stap. Ingelogde gebruikers gaan direct door.
+      if (nextBtn && !user && nextBtn.dataset.requireLogin === "true") {
+        const afterLogin = nextBtn.getAttribute("href") ?? "/";
+        nextBtn.setAttribute("href", `/onboarding/login?next=${encodeURIComponent(afterLogin)}`);
+      }
 
-    // Laatste onboardingstap: wie nog niet is ingelogd, gaat eerst naar de login.
-    if (nextBtn && !user && nextBtn.getAttribute("href") === "/") {
-      nextBtn.setAttribute("href", "/onboarding/login");
-      const label = nextBtn.querySelector(".onboarding-btn");
-      if (label) label.textContent = "Log in om verder te gaan";
-      nextBtn.removeAttribute("aria-label");
-    }
+      // Laatste onboardingstap: wie nog niet is ingelogd, gaat eerst naar de login.
+      if (nextBtn && !user && nextBtn.getAttribute("href") === "/") {
+        nextBtn.setAttribute("href", "/onboarding/login");
+        const label = nextBtn.querySelector(".onboarding-btn");
+        if (label) label.textContent = "Log in om verder te gaan";
+        nextBtn.removeAttribute("aria-label");
+      }
 
+      // Antwoorden terugzetten en opslaan; hoeft niet af te zijn voordat je kunt klikken.
+      setupAnswers(user).catch((error) => console.error("Antwoorden instellen mislukt:", error));
+      return saveProgress;
+    });
+
+    // Zelf navigeren met navigate() in plaats van de gewone link, zodat we eerst de richting
+    // (goingBack) kunnen zetten en bij "Ga verder" eerst de voortgang kunnen opslaan.
+    // { signal }: de listener wordt verwijderd zodra controller.abort() wordt aangeroepen.
     if (backBtn) {
       backBtn.addEventListener(
         "click",
@@ -409,9 +427,16 @@ const {
           e.preventDefault();
           goingBack = false;
 
-          await saveProgress();
-
-          navigate(nextBtn.getAttribute("href") ?? "/");
+          // Eerst wachten tot de sessie bekend is (dan staat ook de href goed voor wie niet is ingelogd).
+          // finally: ook als opslaan mislukt (bijv. geen netwerk) gaat de gebruiker door, in plaats van vast te zitten.
+          try {
+            const saveProgress = await ready;
+            await saveProgress();
+          } catch (error) {
+            console.error("Voortgang opslaan mislukt:", error);
+          } finally {
+            navigate(nextBtn.getAttribute("href") ?? "/");
+          }
         },
         { signal },
       );
@@ -436,13 +461,18 @@ const {
     target.focus({ preventScroll: true });
   });
 
+  // Na het wisselen naar de nieuwe pagina: de attributen van <html> komen dan van de nieuwe pagina, dus de class is-going-back en
+  // dark-mode opnieuw zetten. Daarna goingBack terug op false voor de volgende klik.
   document.addEventListener("astro:after-swap", () => {
     document.documentElement.classList.toggle("is-going-back", goingBack);
     goingBack = false;
 
-    if (localStorage.getItem("theme") === "dark") {
-      document.documentElement.classList.add("dark-mode");
-    }
+    // try/catch: als opslag geblokkeerd is (strenge privacy-instellingen) gooit localStorage een fout.
+    try {
+      if (localStorage.getItem("theme") === "dark") {
+        document.documentElement.classList.add("dark-mode");
+      }
+    } catch {}
   });
 </script>
 

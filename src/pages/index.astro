@@ -1,4 +1,10 @@
 ---
+// Dashboard (/): de startpagina van de site, waar je na het inloggen terechtkomt.
+// Toont een begroeting, filterknoppen en een kaart per cursus (onboarding en modules) plus een videokaart.
+// De kaarten komen uit src/data/courses.js; de voortgang wordt in de browser opgehaald via
+// /api/get-progress (ingelogd) of uit localStorage (niet ingelogd, alleen de onboarding).
+// Op een groot scherm opent een kaart een detailpaneel rechts; op telefoon/tablet ga je direct naar de
+// cursus, of krijg je bij een afgeronde cursus een keuzevenster (opnieuw starten of antwoorden terugkijken).
 // @ts-nocheck
 export const prerender = false;
 import MainLayout from "../layouts/Layout.astro";
@@ -31,6 +37,8 @@ import { allVideos } from "../lib/videos";
 
         <!-- COURSES Cards. De data-attributen op elke kaart zijn de gegevens voor het detailpaneel
              en het keuzevenster; het script leest ze daar uit, zodat courses.js de enige bron is. -->
+        <!-- imagePriority: de eerste afbeelding met voorrang laden, de volgende twee direct,
+             de rest pas als ze in beeld komen (sneller zichtbare pagina). -->
         <div class="carousel-wrapper">
           <ul class="carousel">
             {
@@ -142,6 +150,7 @@ import { allVideos } from "../lib/videos";
   import onboardingSteps from "../data/onboarding-steps.json";
 
   // Get user data for progress
+  // user is null als niemand is ingelogd; dan toont het dashboard alleen de lokale onboarding-voortgang.
 
   const {
     data: { user },
@@ -155,6 +164,10 @@ import { allVideos } from "../lib/videos";
     return nextStep ? `/onboarding/step-${nextStep.id}` : courseStartHref.onboarding;
   }
 
+  // Bepaalt waar een kaart naartoe linkt ("verder waar je gebleven was").
+  // courseId: bijv. "module_1". percentage: voortgang 0-100. doneStepIds: Set met afgeronde stap-id's.
+  // latestRow (de laatst bezochte stap) wordt hier op dit moment niet gebruikt, zie de uitleg hieronder.
+  // Geeft een pad terug, bijv. "/module-1/3".
   function getResumeHref(courseId, latestRow, percentage, doneStepIds) {
     if (courseId === "onboarding" && percentage < 100) {
       return getOnboardingResumeHref(doneStepIds);
@@ -192,20 +205,33 @@ import { allVideos } from "../lib/videos";
     }
   }
 
+  // Haalt de voortgang op en zet die op elke cursuskaart: percentage en balk, plus data-status
+  // (voor de filters), data-progress en data-resume-href (voor het detailpaneel en het keuzevenster).
   async function loadProgress() {
     if (!user) {
       loadLocalOnboardingResume();
       return;
     }
 
-    const response = await fetch("/api/get-progress", {
-      method: "POST",
-      headers: await authHeaders(),
-    });
+    // Lukt het ophalen niet (geen netwerk, serverfout of geen JSON), dan rekenen we met lege voortgang.
+    // Zonder deze try/catch stopte het hele script, en werkten filters, begroeting en detailpaneel niet meer.
+    let rows = [];
+    try {
+      const response = await fetch("/api/get-progress", {
+        method: "POST",
+        headers: await authHeaders(),
+      });
+      if (response.ok) {
+        const result = await response.json();
+        rows = result.data || [];
+      } else {
+        console.error("Voortgang ophalen mislukt: HTTP", response.status);
+      }
+    } catch (error) {
+      console.error("Voortgang ophalen mislukt:", error);
+    }
 
-    const result = await response.json();
-    const rows = result.data || [];
-
+    // Per cursus een Set met afgeronde stap-id's (een Set telt elke stap maar één keer).
     const completed = {
       module_1: new Set(),
       module_2: new Set(),
@@ -214,6 +240,7 @@ import { allVideos } from "../lib/videos";
       onboarding: new Set(),
     };
 
+    // Per cursus de meest recente voortgangsrij (op basis van ended_at, started_at of created_at).
     const latestByCourse = {};
 
     rows.forEach((row) => {
@@ -241,6 +268,7 @@ import { allVideos } from "../lib/videos";
       }
     });
 
+    // Zet per cursus het percentage op de kaart. Math.min houdt het op maximaal 100%.
     Object.keys(completed).forEach((key) => {
       const count = completed[key].size;
       const total = totals[key];
@@ -268,6 +296,7 @@ import { allVideos } from "../lib/videos";
     });
   }
 
+  // Eerst de voortgang laden: de filters en het detailpaneel hieronder lezen data-status en data-resume-href.
   await loadProgress();
 
   // Filters
@@ -283,6 +312,8 @@ import { allVideos } from "../lib/videos";
     completed: "Je hebt nog geen cursus afgerond. Rond een cursus af, dan zie je hem hier terug.",
   };
 
+  // Klik op een filter: de knop wordt actief (class + aria-pressed), kaarten met een andere status
+  // worden verborgen, en zonder zichtbare kaarten verschijnt de melding. Het id van de knop is de status.
   filterButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       filterButtons.forEach((b) => {
@@ -314,6 +345,8 @@ import { allVideos } from "../lib/videos";
   });
 
   // WELCOME tekst JS
+  // Begroeting op basis van het uur (voor 12 uur, voor 18 uur, daarna) en de voornaam uit het account.
+  // innerText (geen innerHTML): een naam met HTML-tekens wordt zo nooit als code uitgevoerd.
   const hour = new Date().getHours();
   const greeting =
     hour < 12 ? "Goedemorgen" : hour < 18 ? "Goedemiddag" : "Goedenavond";
@@ -462,6 +495,8 @@ import { allVideos } from "../lib/videos";
     return courseId === "onboarding" ? "de onboarding" : "deze module";
   }
 
+  // Klik op een cursuskaart. preventDefault houdt de link in de kaart tegen; het script bepaalt zelf
+  // wat er gebeurt: op telefoon/tablet naar de cursus (of het keuzevenster), op desktop het detailpaneel.
   document.querySelectorAll(".carousel-item").forEach((item) => {
     item.addEventListener("click", (e) => {
       e.preventDefault();
@@ -497,10 +532,12 @@ import { allVideos } from "../lib/videos";
         return;
       }
 
+      // Desktop: detailpaneel vullen en openen.
       const courseId = item.dataset.courseId;
       const data = courseData[courseId];
       if (!data) return;
 
+      // Nog een keer op de kaart van het open paneel klikken sluit het paneel.
       if (
         detail.classList.contains("active") &&
         detail.dataset.openCourse === courseId
@@ -559,6 +596,8 @@ import { allVideos } from "../lib/videos";
       detail.classList.add("active");
       detail.inert = false;
       setExpandedCard(courseId);
+      // offsetHeight opvragen dwingt de browser de nieuwe kleuren nu toe te passen (zonder overgang);
+      // pas in het volgende frame gaat is-switching eraf, zodat hover-overgangen weer werken.
       void detail.offsetHeight;
       requestAnimationFrame(() => detail.classList.remove("is-switching"));
 
@@ -669,6 +708,7 @@ import { allVideos } from "../lib/videos";
     margin-top: 1rem;
   }
 
+  /* Cursuskaarten in een raster: op telefoon één kolom; meer kolommen in de media queries onderaan. */
   .carousel {
     list-style: none;
     padding: 0;
@@ -781,6 +821,7 @@ import { allVideos } from "../lib/videos";
   }
 
   /* ASIDE/DETAIL */
+  /* Dicht: onzichtbaar en zonder hoogte. Met de class active (gezet door het script) schuift het open. */
   .course-detail {
     display: flex;
     flex-direction: column;
@@ -1092,12 +1133,14 @@ import { allVideos } from "../lib/videos";
     }
   }
 
+  /* Staat het detailpaneel open, dan een kolom minder, zodat er ruimte is voor het paneel. */
   @media (min-width: 768px) {
     .dashboard:has(.course-detail.active) .carousel {
       grid-template-columns: 1fr;
     }
   }
 
+  /* Detailpaneel als kolom rechts: blijft staan tijdens het scrollen (sticky) en schuift van rechts in beeld. */
   @media (min-width: 768px) {
     .course-detail {
       width: 0;

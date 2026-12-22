@@ -12,8 +12,15 @@
 -- Hoe het antwoord is opgeslagen: answer.values bevat per keuzerondje true/false,
 -- in dezelfde volgorde als de opties. values[0] = "Ja, dat mag", values[1] = "Nee, liever niet".
 
+-- Het adminpaneel (src/pages/admin/index.astro) roept deze functie aan met supabase.rpc("feedback_contacts").
+-- Eerst de oude versie weghalen: "create or replace" kan de kolommen van de uitvoer niet veranderen.
 drop function if exists public.feedback_contacts();
 
+-- "security definer": de functie draait met de rechten van de maker, omdat de naam in auth.users staat
+-- en die tabel niet leesbaar is voor gewone gebruikers. Daarom staat de controle is_superadmin() in de
+-- where: voor iedereen die geen hoofdadmin is, geeft de functie gewoon een lege lijst.
+-- "stable": de functie leest alleen en verandert niets.
+-- answer -> 'values' ->> 0: het eerste element van answer.values als tekst, dus 'true' bij "Ja, dat mag".
 create function public.feedback_contacts()
 returns table (email text, naam text, groep text, gekozen_op timestamptz)
 language sql
@@ -37,5 +44,7 @@ as $$
   order by a.updated_at desc;
 $$;
 
+-- Bezoekers zonder account mogen de functie niet aanroepen; ingelogde gebruikers wel
+-- (de controle op hoofdadmin zit in de functie zelf).
 revoke all on function public.feedback_contacts() from public, anon;
 grant execute on function public.feedback_contacts() to authenticated;

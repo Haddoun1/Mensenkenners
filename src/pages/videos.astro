@@ -6,6 +6,8 @@
 import BaseHead from "../components/BaseHead.astro";
 import { allVideos, videoCategoriesOf } from "../lib/videos";
 
+// Lijst met unieke onderwerpen (zonder dubbele), voor de filterknoppen. Wordt op de server
+// berekend; in de browser hoeft er geen data meer opgehaald te worden.
 const videoCategories = videoCategoriesOf(allVideos);
 ---
 
@@ -16,6 +18,7 @@ const videoCategories = videoCategoriesOf(allVideos);
   <body>
     <!-- Lichtgroen, net als de videokaart op het dashboard. -->
     <div class="page-shell" style="--color-accent: var(--accent-intro)">
+      <!-- Lege zijkolommen, alleen voor de opmaak (daarom aria-hidden). -->
       <aside class="sidebar-left" aria-hidden="true"></aside>
 
       <main class="content-col">
@@ -42,12 +45,16 @@ const videoCategories = videoCategoriesOf(allVideos);
             ))}
           </div>
 
+          <!-- Aantal zichtbare video's. aria-live="polite": een schermlezer leest het nieuwe aantal voor na het filteren. -->
           <p class="video-count" data-video-count aria-live="polite">{allVideos.length} video's</p>
 
+          <!-- Alle video's. data-video-category gebruikt het filterscript om tegels te verbergen. -->
           <ul class="video-grid">
             {allVideos.map((video) => (
               <li class="video-tile" data-video-category={video.category || ""}>
                 <div class="video-wrapper">
+                  {/* Met platform (TikTok, Facebook): kan niet in de pagina spelen, dus een link naar die site.
+                      Anders (YouTube, Vimeo): de speler in een iframe; loading="lazy" laadt hem pas als hij in beeld komt. */}
                   {video.platform ? (
                     <a class="video-external" href={video.url} target="_blank" rel="noopener noreferrer">
                       <span class="video-external-play" aria-hidden="true">▶</span>
@@ -65,6 +72,7 @@ const videoCategories = videoCategoriesOf(allVideos);
                   )}
                 </div>
                 <div class="video-caption">
+                  {/* label (uit welke module) heeft voorrang op het onderwerp; zonder beide geen regel. */}
                   {(video.label || video.category) && (
                     <span class="video-category">{video.label || video.category}</span>
                   )}
@@ -94,6 +102,9 @@ const videoCategories = videoCategoriesOf(allVideos);
   const count = document.querySelector("[data-video-count]");
 
   filterButtons.forEach((button) => {
+    // Bij een klik: alleen de aangeklikte knop krijgt aria-pressed="true" (zo hoort een schermlezer
+    // welk filter aan staat), tegels van andere onderwerpen worden verborgen en het aantal wordt bijgewerkt.
+    // "Alle video's" heeft een lege data-video-filter, dus dan blijft alles zichtbaar.
     button.addEventListener("click", () => {
       const chosen = button.dataset.videoFilter;
       filterButtons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
@@ -250,6 +261,8 @@ const videoCategories = videoCategoriesOf(allVideos);
     font-size: var(--size-sm);
   }
 
+  /* Raster van videotegels: zoveel kolommen als passen, elke tegel minstens 260px breed
+     (op een smal scherm één kolom over de volle breedte). */
   .video-grid {
     list-style: none;
     margin: 0;
@@ -272,6 +285,7 @@ const videoCategories = videoCategoriesOf(allVideos);
   /* Zelfde videokader als in de modules. */
   .video-wrapper {
     position: relative;
+    /* 56.25% = 9/16: houdt het kader in de 16:9-verhouding van een video. */
     padding-top: 56.25%;
     border-radius: 12px;
     overflow: hidden;

@@ -1,6 +1,10 @@
 ---
 // Logo dat meewisselt met het thema: zwart in light mode, wit in dark mode.
 // Gebruik: <ThemeLogo class="logo-image" />. De class bepaalt de grootte (die verschilt per plek).
+// Staat in Header.astro, Footer.astro, Layout-onboarding.astro en de login-, registreer-, wachtwoord-vergeten-
+// en update-password-pagina's.
+// loading: standaard "lazy"; geef "eager" mee als het logo direct zichtbaar moet zijn. Overige props
+// (...rest) gaan ongewijzigd naar beide <img>-elementen.
 // Beide logo's staan in de HTML en CSS toont het juiste. Omdat ze lazy zijn, wordt het verborgen
 // logo niet gedownload.
 // alt: standaard leeg, want los is het logo alleen beeld en hoeft een schermlezer het niet voor te lezen.

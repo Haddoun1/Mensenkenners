@@ -1,4 +1,8 @@
 ---
+// BaseHead: alles wat in de <head> van elke pagina hoort (charset, viewport, titel, stylesheet, favicon
+// en het dark-mode script). Gebruikt in Layout.astro, Layout-onboarding.astro, videos.astro en [step].astro,
+// zodat dit maar op één plek staat.
+// title: de naam van de pagina. Zonder title wordt de tab-titel alleen "Mensenkenners".
 const { title } = Astro.props;
 ---
 <meta charset="utf-8" />
@@ -7,6 +11,8 @@ const { title } = Astro.props;
 <title>{title ? `${title} | Mensenkenners` : "Mensenkenners"}</title>
 <link rel="stylesheet" href="/styles/global.css" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=2" />
+<!-- Zet dark mode aan vóórdat de pagina getekend wordt (anders eerst een witte flits).
+     is:inline: Astro bundelt dit script niet, zodat het meteen in de <head> draait. -->
 <script is:inline src="/scripts/theme-init.js"></script>
 
 <!-- Bronnen

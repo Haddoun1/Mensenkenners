@@ -1,9 +1,15 @@
 ---
+// Eerste pagina van de onboarding (/onboarding/welkom): korte uitleg wat de training is.
+// Hier begint de onboarding als je nog niets hebt gedaan (zie courseStartHref in src/data/courses.js).
+// Geen eigen script: titel, tekst en knoppen komen uit Layout-onboarding.astro via de props hieronder.
+// "Volgende" gaat naar de tip voor slechtziende gebruikers (/onboarding/toegankelijkheid).
 export const prerender = false;
 import MainLayout from "../../layouts/Layout-onboarding.astro";
 import OnboardingImage from "../../components/OnboardingImage.astro";
 ---
 
+<!-- showBack={false}: dit is de eerste pagina, dus er is geen vorige stap.
+     showProgress={false}: de voortgangsbalk begint pas bij de echte stappen. -->
 <MainLayout
   title="Welkom"
   nextHref="/onboarding/toegankelijkheid"

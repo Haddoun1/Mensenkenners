@@ -895,3 +895,13 @@ html.dark-mode .forgot-password {
 main [tabindex="-1"]:focus {
   outline: none;
 }
+
+/* "Beweging verminderen" aan in het besturingssysteem: geen stuiter- en schuifanimaties bij een stapwissel.
+   De nieuwe stap verschijnt dan direct. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -1,5 +1,13 @@
 ---
 // @ts-nocheck
+// Cursuspagina: toont één stap van een module, bijvoorbeeld /module-1/3.
+// Route-parameters:
+//   - category: slug van de module ("intro", "module-1" t/m "module-4"), gemaakt met slugify().
+//   - step: stapnummer binnen die module, beginnend bij 1.
+// Alle inhoud komt uit src/data/mensenkennersvragen.json (data.blocks). Elk blok met type
+// "content", "video" of "question" wordt een stap. Welke velden een blok gebruikt (title, paragraphs,
+// list, options, pairs, scenarios, ...) zie je terug in de markup hieronder.
+// Antwoorden en voortgang worden in de browser (script onderaan) naar Supabase gestuurd.
 // Server-rendered (niet prerendered), zodat de beveiligingsheaders uit src/middleware.ts ook voor deze pagina's gelden.
 export const prerender = false;
 import data from "../../data/mensenkennersvragen.json";
@@ -8,8 +16,11 @@ import AccessibilitySimulator from "../../components/Accessibilitysimulator.astr
 import QuestionNav from "../../components/Questionnav.astro";
 import BottomNav from "../../components/BottomNav.astro";
 import BaseHead from '../../components/BaseHead.astro';
-import { toEmbedUrl, prepareVideos, videoCategoriesOf } from "../../lib/videos";
+import { toEmbedUrl } from "../../lib/videos";
 
+// Bouwt een lijst van alle mogelijke stappen (alle modules) met hun URL-parameters en data.
+// De vorm { params, props } lijkt op getStaticPaths van Astro; omdat de pagina niet prerendered wordt,
+// zoeken we hieronder zelf de stap op die bij de huidige URL hoort.
 function getStepPaths() {
 
   const getCategory = (item) => item.Category ?? item.category; // Haalt de categorie op, bijvoorbeeld 'Module 1'.
@@ -49,6 +60,7 @@ function getStepPaths() {
 const page = getStepPaths().find(
   (p) => p.params.category === Astro.params.category && p.params.step === Astro.params.step,
 );
+// Bestaat de module of het stapnummer niet, dan een 404 (pagina niet gevonden).
 if (!page) return new Response(null, { status: 404 });
 const { item, currentStep, totalSteps, category, categoryItems } = page.props;
 const categorySlug = slugify(category);
@@ -69,9 +81,6 @@ const ratings = Array.from(
 // Zet de video-URL om naar een embed-URL wanneer een videoblok wordt gebruikt (zie src/lib/videos.js).
 let embedUrl = toEmbedUrl(item.url);
 
-// Carousel met meerdere video's (bijvoorbeeld aan het einde van module 4), met hun onderwerpen.
-const carouselVideos = prepareVideos(item.videos);
-const videoCategories = videoCategoriesOf(carouselVideos);
 
 // Bepaalt welk type vraag getoond wordt en of de check-knop nodig is.
 
@@ -89,6 +98,15 @@ const isCheckableQuestion =
   item.type === "question" &&
   !item.id?.endsWith("_submit") &&
   (hasCorrectOptions || item.input_type === "matching" || isOpenReflectionQuestion);
+
+// Verplichte keuzevraag zonder check-knop (bijv. een rating of een meerkeuzevraag zonder goed antwoord).
+// Daar moet "Volgende" toch controleren of er iets gekozen is; het HTML-attribuut required doet hier niets,
+// want er is geen <form> die het afdwingt.
+const requiresChoice =
+  item.type === "question" &&
+  item.required === true &&
+  !isCheckableQuestion &&
+  ["rating", "single_choice", "multiple_choice"].includes(item.input_type);
 
 // Stelt feedback en voorbeeldantwoorden in.
 
@@ -137,11 +155,14 @@ const isSubmitOnlyQuestion = isOpenReflectionQuestion && !exampleAnswer;
 
 const matchingAnswers = (item.pairs || []).map((pair) => pair.answer);
 let shuffledMatchingAnswers = [...matchingAnswers];
+// Startgetal (seed) berekend uit de letters van het vraag-ID; seededRandom() is een simpele
+// pseudo-willekeurige generator die bij dezelfde seed altijd dezelfde reeks getallen geeft.
 let seed = [...(item.id || "")].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 7);
 const seededRandom = () => {
   seed = (seed * 1664525 + 1013904223) >>> 0;
   return seed / 2 ** 32;
 };
+// Fisher-Yates-shuffle; opnieuw husselen zolang er nog een antwoord naast zijn eigen stelling staat.
 if (matchingAnswers.length > 1) {
   do {
     for (let i = shuffledMatchingAnswers.length - 1; i > 0; i--) {
@@ -175,6 +196,8 @@ const categoryColorMap = {
   "module-4": "var(--accent-module-4)",
 };
 
+// Onbekende categorie: val terug op een vaste mintgroene kleur.
+// De kleur wordt hieronder als --color-accent op .page-shell gezet en in de CSS overal gebruikt.
 const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 ---
 <html lang="nl">
@@ -190,6 +213,9 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     <div class="page-shell" style={`--color-accent: ${accentColor}`}>
       <aside class="sidebar-left" aria-hidden="true"></aside>
 
+      <!-- De data-* attributen op <main> zijn er voor het script onderaan: stapnummer en module (voortgang
+           opslaan), of "Volgende" pas na een check mag (data-requires-check), het vraagtype en het vraag-ID
+           (antwoorden bewaren in Supabase). -->
       <main
         class="content-col"
         data-step-id={String(currentStep)}
@@ -197,6 +223,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
         data-requires-check={item.required !== false && ((isCheckableQuestion && !isSubmitOnlyQuestion) || isScenarioGame) ? "true" : "false"}
         data-input-type={item.input_type || ""}
         data-question-id={item.type === "question" ? item.id : undefined}
+        data-requires-choice={requiresChoice ? "true" : "false"}
       >
 
       <!-- Bovenste navigatie met dashboardlink, stappenmenu en simulator. -->
@@ -308,71 +335,6 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
           {item.after_video?.title && <h2 class="question-text reflection-question">{item.after_video.title}</h2>}
           {item.after_video?.text && <p class="card-body card-body--after-video">{item.after_video.text}</p>}
 
-        <!-- Videocarousel: één video tegelijk, bladeren met de knoppen. -->
-          {carouselVideos.length > 0 && (
-            <div class="video-carousel" data-video-carousel role="region" aria-roledescription="carousel" aria-label={item.title}>
-              {/* Onderwerpen: kies er één om alleen die video's in de carousel te tonen. */}
-              {videoCategories.length > 1 && (
-                <div class="video-filter" role="group" aria-label="Kies een onderwerp">
-                  <button type="button" class="video-filter-btn" data-video-filter="" aria-pressed="true">
-                    Alle video's
-                  </button>
-                  {videoCategories.map((videoCategory) => (
-                    <button type="button" class="video-filter-btn" data-video-filter={videoCategory} aria-pressed="false">
-                      {videoCategory}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              <!-- tabindex: het spoor kan scrollen, dus moet het ook met het toetsenbord bereikbaar zijn. -->
-              <div class="carousel-track" data-carousel-track tabindex="0" role="region" aria-label="Video's">
-                {carouselVideos.map((video) => (
-                  <figure
-                    class="carousel-slide"
-                    data-carousel-slide
-                    data-video-category={video.category || ""}
-                    role="group"
-                    aria-roledescription="slide"
-                    aria-label={video.title}
-                  >
-                    <div class="video-wrapper">
-                      {video.platform ? (
-                        <a class="video-external" href={video.url} target="_blank" rel="noopener noreferrer">
-                          <span class="video-external-play" aria-hidden="true">▶</span>
-                          <span>Bekijk deze video op {video.platform}</span>
-                          <span class="video-external-note">Opent in een nieuw tabblad</span>
-                        </a>
-                      ) : video.embedUrl ? (
-                        <iframe
-                          src={video.embedUrl}
-                          title={video.title}
-                          loading="lazy"
-                          frameborder="0"
-                          allow="autoplay; fullscreen; picture-in-picture"
-                          allowfullscreen
-                        />
-                      ) : (
-                        <div class="video-placeholder">Video volgt binnenkort</div>
-                      )}
-                    </div>
-                    <figcaption class="carousel-caption">
-                      {video.category && <span class="carousel-video-category">{video.category}</span>}
-                      <span class="carousel-video-title">{video.title}</span>
-                      {video.text && <span class="carousel-video-text">{video.text}</span>}
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-
-              <div class="carousel-controls">
-                <button type="button" class="carousel-btn" data-carousel-prev aria-label="Vorige video"><span aria-hidden="true">‹</span></button>
-                <span class="carousel-counter" data-carousel-counter aria-live="polite">1 / {carouselVideos.length}</span>
-                <button type="button" class="carousel-btn" data-carousel-next aria-label="Volgende video"><span aria-hidden="true">›</span></button>
-              </div>
-            </div>
-          )}
-
         <!-- Vraagblok. De inhoud wordt bepaald door input_type uit de JSON. -->
           {item.type === "question" && (
             <div class="question-block">
@@ -389,6 +351,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
               )}
               {item.label && <label class="field-label">{item.label}</label>}
 
+              {/* Open vragen: kort tekstveld ("text") of groot tekstvak ("long_text").
+                  Met een "placeholder" in de JSON krijgt het vak de class has-example (voorbeeld schuin gedrukt). */}
               {item.input_type === "text" && (
                 <input class:list={["text-input", { "has-example": item.placeholder }]} type="text" placeholder={item.placeholder || "Typ hier je antwoord"} />
               )}
@@ -398,6 +362,9 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
                 <textarea class:list={["text-area", { "has-example": item.placeholder }]} rows="5" placeholder={item.placeholder || "Typ hier je antwoord"} aria-labelledby={item.question ? "question-title" : "card-title"} />
               )}
 
+              {/* Single-choicevraag: één antwoord kiezen (radioknoppen). data-correct en data-feedback komen uit de
+                  JSON-opties (is_correct, feedback/explanation) en worden door het script gebruikt bij "Check antwoord".
+                  De letter A, B, C... wordt gemaakt met String.fromCharCode(65 + index). */}
               {item.input_type === "single_choice" && (
                 <div role="radiogroup" aria-labelledby={item.question ? "question-title" : "card-title"}><ul class="options-list">
                   {options.map((option, index) => {
@@ -424,6 +391,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
               )}
 
               {/* Multiple-choicevraag. */}
+              {/* Meerdere antwoorden aanvinken (checkboxes), tussen min_selections en max_selections uit de JSON.
+                  data-exclusive: optie die de andere uitsluit; data-other: optie met een eigen tekstvak. */}
 
               {item.input_type === "multiple_choice" && (
                 <div data-multiple-choice data-max-selections={maxSelections} data-min-selections={minSelections}>
@@ -468,6 +437,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
               )}
 
               {/* Ratingvraag. */}
+              {/* Score kiezen op een schaal (scale.min t/m scale.max uit de JSON, standaard 1 t/m 10).
+                  Fieldset + verborgen legend: een schermlezer leest zo voor wat de scores betekenen. */}
 
               {item.input_type === "rating" && (
                 <fieldset class="rating-block">
@@ -530,6 +501,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
                           </li>
                         ))}
                       </ul>
+                      {/* Vak voor de reactie op de keuze: een quote (module 2) of een toelichting (module 4).
+                          role="status": een schermlezer leest de reactie voor zodra het script hem invult. */}
                       {scenario.isQuote ? (
                         <figure class="scenario-quote" data-scenario-response role="status" aria-live="polite" hidden>
                           <blockquote data-response-text></blockquote>
@@ -547,6 +520,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
                       )}
                     </div>
                   ))}
+                  {/* Afsluitzin (item.closing) die na het laatste moment verschijnt. */}
                   <div
                     class="answer-feedback answer-feedback--example"
                     id="answer-feedback"
@@ -598,6 +572,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
                 </div>
               )}
 
+              {/* "Check antwoord"-knop en het feedbackvak. Het vak is leeg en verborgen; het script vult het na de check
+                  en leest daarvoor de data-* attributen (uitleg, voorbeeldantwoord, of het antwoord verplicht is). */}
               {isCheckableQuestion && (
                 <div class="question-check-row">
                   {!isSubmitOnlyQuestion && (
@@ -617,6 +593,14 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
                     data-answer-required={item.required === false ? "false" : "true"}
                   />
                 </div>
+              )}
+
+              {/* Melding voor een verplichte keuzevraag zonder check-knop (zie requiresChoice): het script toont
+                  hem als iemand op "Volgende" klikt zonder iets te kiezen. role="alert": wordt meteen voorgelezen. */}
+              {requiresChoice && (
+                <p class="answer-feedback answer-feedback--warning" id="required-warning" role="alert" hidden>
+                  Kies eerst een antwoord voordat je verdergaat.
+                </p>
               )}
             </div>
           )}
@@ -650,6 +634,9 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 
 <script>
   // @ts-nocheck
+  // Dit script draait in de browser. Het regelt: de inlogcheck, voortgang opslaan,
+  // de "Volgende"-knop, antwoorden nakijken en tonen van feedback, de minigame, en antwoorden bewaren in Supabase.
+  // supabase: de Supabase-client; authHeaders(): headers met het toegangstoken voor onze eigen API-routes.
   import { supabase, authHeaders } from "../../lib/supabase";
   import { limitVideoEnds } from "../../lib/videoLimit";
 
@@ -658,6 +645,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 
   // Haalt de belangrijkste DOM-elementen en stapmetadata op.
   const main = document.querySelector("main.content-col");
+  // De "Volgende"-knop staat in src/components/BottomNav.astro (bestaat niet op de laatste stap).
   const navNext = document.getElementById("nav-next");
   const checkAnswerBtn = document.getElementById("check-answer-btn");
   const answerFeedback = document.getElementById("answer-feedback");
@@ -667,113 +655,37 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 
   const stepId = main?.dataset.stepId;
   const category = main?.dataset.category;
+  // Starttijd van deze stap, om bij het opslaan van de voortgang de bestede tijd te berekenen.
   const startedAt = new Date();
-
-  // Videocarousel: vorige/volgende knoppen en teller bijhouden.
-  const videoCarousel = document.querySelector("[data-video-carousel]");
-  if (videoCarousel) {
-    const track = videoCarousel.querySelector("[data-carousel-track]");
-    const allSlides = [...videoCarousel.querySelectorAll("[data-carousel-slide]")];
-    const prevBtn = videoCarousel.querySelector("[data-carousel-prev]");
-    const nextBtn = videoCarousel.querySelector("[data-carousel-next]");
-    const counter = videoCarousel.querySelector("[data-carousel-counter]");
-    const filterButtons = [...videoCarousel.querySelectorAll("[data-video-filter]")];
-
-    // Alleen de video's van het gekozen onderwerp tellen mee.
-    let slides = allSlides;
-
-    // De actieve video is de slide die het dichtst bij het midden van de track staat.
-    const currentIndex = () => {
-      const center = track.scrollLeft + track.clientWidth / 2;
-      let closest = 0;
-      slides.forEach((slide, index) => {
-        const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
-        const closestCenter = slides[closest].offsetLeft + slides[closest].offsetWidth / 2;
-        if (Math.abs(slideCenter - center) < Math.abs(closestCenter - center)) closest = index;
-      });
-      return closest;
-    };
-    const goTo = (index) => {
-      const slide = slides[Math.max(0, Math.min(index, slides.length - 1))];
-      track.scrollTo({ left: slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2 });
-    };
-    const updateControls = () => {
-      const index = currentIndex();
-      allSlides.forEach((slide) => slide.classList.remove("is-active"));
-      slides.forEach((slide, i) => {
-        slide.classList.toggle("is-active", i === index);
-        // inert i.p.v. aria-hidden: dan is de iframe van een verborgen slide ook niet met Tab bereikbaar.
-        slide.inert = i !== index;
-      });
-      counter.textContent = `${index + 1} / ${slides.length}`;
-      prevBtn.disabled = index === 0;
-      nextBtn.disabled = index === slides.length - 1;
-    };
-
-    prevBtn.addEventListener("click", () => goTo(currentIndex() - 1));
-    nextBtn.addEventListener("click", () => goTo(currentIndex() + 1));
-    // Klik op een zij-video om die naar het midden te halen.
-    allSlides.forEach((slide) => {
-      slide.addEventListener("click", () => {
-        if (!slide.classList.contains("is-active")) goTo(slides.indexOf(slide));
-      });
-    });
-
-    // Even hoog bij elk onderwerp: de track krijgt de hoogte van de hoogste video (met de langste titel).
-    // Gemeten met alle video's zichtbaar; opnieuw bij een andere schermbreedte.
-    const fixTrackHeight = () => {
-      const hiddenNow = allSlides.filter((slide) => slide.hidden);
-      hiddenNow.forEach((slide) => (slide.hidden = false));
-      track.style.minHeight = "";
-      const tallest = Math.max(...allSlides.map((slide) => slide.offsetHeight));
-      const padding = parseFloat(getComputedStyle(track).paddingTop) + parseFloat(getComputedStyle(track).paddingBottom);
-      track.style.minHeight = `${tallest + padding}px`;
-      hiddenNow.forEach((slide) => (slide.hidden = true));
-    };
-    fixTrackHeight();
-    // Na het laden van de lettertypes kunnen titels anders afbreken: dan opnieuw meten.
-    document.fonts?.ready.then(fixTrackHeight);
-    window.addEventListener("resize", fixTrackHeight);
-
-    // Onderwerp kiezen: toont alleen die video's en begint weer bij de eerste.
-    filterButtons.forEach((button) => {
-      button.addEventListener("click", () => {
-        const chosen = button.dataset.videoFilter;
-        filterButtons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
-        allSlides.forEach((slide) => {
-          slide.hidden = Boolean(chosen) && slide.dataset.videoCategory !== chosen;
-        });
-        slides = allSlides.filter((slide) => !slide.hidden);
-        // Eén video in dit onderwerp: zet hem in het midden (er valt niets te scrollen).
-        track.classList.toggle("is-single", slides.length === 1);
-        track.scrollTo({ left: 0, behavior: "instant" });
-        goTo(0);
-        updateControls();
-      });
-    });
-    track.addEventListener("scroll", updateControls, { passive: true });
-    updateControls();
-  }
 
   // Alleen de intro/onboarding-categorie is toegankelijk zonder in te loggen.
   // Voor alle modules moet de gebruiker eerst inloggen.
+  // getSession() leest de sessie lokaal (geen netwerkverzoek zoals getUser()). Zo is deze check meteen klaar
+  // en worden de knoppen hieronder direct gekoppeld; met getUser() kon iemand bij een trage verbinding al op
+  // "Volgende" klikken voordat de check en het opslaan klaarstonden.
   if (category && category !== "intro") {
     const {
-      data: { user },
-    } = await supabase.auth.getUser();
+      data: { session },
+    } = await supabase.auth.getSession();
 
     // replace i.p.v. href: deze pagina komt dan niet in de geschiedenis. Anders stuurt de terugknop van de
     // browser je steeds weer hierheen, en dus meteen weer naar de login (een lus).
     // Na het inloggen kom je terug op deze stap (?next=).
-    if (!user) {
+    if (!session?.user) {
       const here = window.location.pathname + window.location.search;
       window.location.replace(`/onboarding/login?next=${encodeURIComponent(here)}`);
+      // Stop de rest van dit script: wachten op een belofte die nooit afloopt. Zo worden er geen
+      // knoppen gekoppeld en geen verzoeken gedaan terwijl de browser al naar de login gaat.
+      await new Promise(() => {});
     }
   }
 
+  // Voorkomt dat dezelfde stap twee keer wordt opgeslagen (bijv. via een klik én daarna pagehide).
   let alreadySaved = false;
 
   // Slaat de huidige stap op in Supabase, zodat de gebruiker later kan hervatten.
+  // Gaat via onze eigen API-route /api/track-step met stap, module, URL, start-/eindtijd en duur in seconden.
+  // Niet ingelogd: er wordt niets opgeslagen. keepalive: het verzoek loopt door als de pagina al wordt verlaten.
   async function saveProgress() {
     if (alreadySaved) return;
     if (!stepId || !category) return;
@@ -783,15 +695,14 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     const endedAt = new Date();
     const durationSeconds = Math.round((endedAt - startedAt) / 1000);
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) return;
+    // authHeaders() leest de sessie lokaal; zonder token (niet ingelogd) slaan we niets op.
+    // Geen getUser() hier: dat is een netwerkverzoek en haalt het vaak niet als de pagina al wordt verlaten.
+    const headers = await authHeaders();
+    if (!headers.Authorization) return;
 
     await fetch("/api/track-step", {
       method: "POST",
-      headers: await authHeaders(),
+      headers,
       keepalive: true,
       body: JSON.stringify({
         stepId,
@@ -805,6 +716,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
   }
 
   // Zet de volgende-knop pas vrij nadat een checkbare vraag is nagekeken.
+  // De link blijft een gewone link; aria-disabled vertelt de schermlezer dat hij (nog) niet werkt,
+  // en de klik-handler hieronder houdt hem tegen zolang data-checked niet "true" is.
   function setNextEnabled(enabled) {
     if (!navNext || !requiresCheck) return;
     navNext.dataset.checked = enabled ? "true" : "false";
@@ -813,6 +726,16 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
   }
 
   setNextEnabled(false);
+
+  // De melding "Kies eerst een antwoord" verdwijnt weer zodra er iets gekozen is.
+  const requiredWarning = document.getElementById("required-warning");
+  if (requiredWarning) {
+    document.querySelectorAll(".question-block input").forEach((input) => {
+      input.addEventListener("change", () => {
+        requiredWarning.hidden = true;
+      });
+    });
+  }
 
   // Laat Tab en Shift+Tab binnen een beoordelingsschaal langs elke score lopen.
   // Spatie blijft de standaardactie van een radioknop gebruiken om de score te selecteren.
@@ -830,6 +753,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     });
   });
 
+  // Klik op "Volgende": eerst controleren of de vraag af is, dan de voortgang opslaan en pas daarna doorgaan.
+  // Daarom eerst preventDefault(): anders gaat de browser al naar de volgende pagina vóór het opslaan.
   if (navNext) {
     navNext.addEventListener("click", async (e) => {
       e.preventDefault();
@@ -845,6 +770,14 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
         }
       }
 
+      // Verplichte keuzevraag zonder check-knop: minstens één optie of score moet gekozen zijn.
+      if (main?.dataset.requiresChoice === "true" && !document.querySelector(".question-block input:checked")) {
+        const warning = document.getElementById("required-warning");
+        if (warning) warning.hidden = false;
+        document.querySelector(".question-block input")?.focus();
+        return;
+      }
+
       if (requiresCheck && navNext.dataset.checked !== "true") {
         answerFeedback.hidden = false;
         answerFeedback.className = "answer-feedback answer-feedback--warning";
@@ -854,8 +787,14 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
         return;
       }
 
-      await saveProgress();
-      window.location.href = navNext.href;
+      // finally: ook als opslaan mislukt (bijv. geen netwerk) gaat de gebruiker door, in plaats van vast te zitten.
+      try {
+        await saveProgress();
+      } catch (error) {
+        console.error("Voortgang opslaan mislukt:", error);
+      } finally {
+        window.location.href = navNext.href;
+      }
     });
   } else {
     // Dit is de laatste stap van de module (geen "Volgende"-knop beschikbaar).
@@ -866,14 +805,22 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     exitLinks.forEach((link) => {
       link.addEventListener("click", async (e) => {
         e.preventDefault();
-        await saveProgress();
-        window.location.href = link.href;
+        try {
+          await saveProgress();
+        } catch (error) {
+          console.error("Voortgang opslaan mislukt:", error);
+        } finally {
+          window.location.href = link.href;
+        }
       });
     });
 
     // Vangnet voor het geval de gebruiker de pagina op een andere manier verlaat
     // (bijv. terug-knop van de browser of tabblad sluiten).
-    document.addEventListener("pagehide", saveProgress);
+    // Op window, niet op document: de browser stuurt pagehide alleen naar window.
+    window.addEventListener("pagehide", () => {
+      saveProgress().catch(() => {});
+    });
   }
 
   // Maakt tekst veilig voordat deze als HTML-feedback wordt getoond.
@@ -910,6 +857,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     return key ? `${key}. ${text}` : text;
   }
 
+  // Geeft de labels van alle juiste opties terug (bijv. ["B. Tekst"]), om te tonen bij een fout antwoord.
   function getCorrectOptionLabels() {
     return [...document.querySelectorAll(".question-block input[data-correct='true']")].map(getOptionLabel);
   }
@@ -981,6 +929,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     });
   }
 
+  // Open vraag: er is geen goed of fout, alleen of er iets is ingevuld.
+  // Geeft null terug als er geen tekstveld op de pagina staat.
   function getOpenQuestionResult() {
     const openInput = document.querySelector(
       ".question-block textarea, .question-block input[type='text']",
@@ -992,6 +942,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
   }
 
   // Controleert het antwoord op basis van het vraagtype.
+  // Geeft een object terug: { valid: false, message } als er nog iets ontbreekt, of
+  // { valid: true, correct, ... } met extra gegevens voor de feedback (juiste opties, uitleg, juiste koppelingen).
   function getQuestionResult() {
     const inputType = main?.dataset.inputType;
 
@@ -1117,11 +1069,24 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
       answerFeedback.innerHTML = feedbackHtml;
     }
 
+    // Na een geldige check: antwoorden vastzetten en de knop verbergen. Het verbergen wordt verderop
+    // ("Antwoorden bewaren") gebruikt om te weten dat de check gelukt is.
     lockQuestionInputs();
+    // Had de knop de focus (de gebruiker klikte er zelf op), zet de focus dan op de feedback. Anders valt de
+    // focus bij het verbergen terug naar <body> en moet een toetsenbordgebruiker weer bovenaan beginnen.
+    // Bij het terugzetten van een bewaard antwoord heeft de knop geen focus en springt er dus niets.
+    if (document.activeElement === checkAnswerBtn) {
+      answerFeedback.setAttribute("tabindex", "-1");
+      answerFeedback.focus();
+    }
     checkAnswerBtn.style.display = "none";
-    
+
     setNextEnabled(true);
   });
+
+  // true terwijl bewaarde minigame-keuzes worden teruggezet (zie "Antwoorden bewaren"). Dan verplaatsen we
+  // de focus niet, anders springt en scrollt de pagina al bij het laden.
+  let restoringAnswers = false;
 
   // Minigame: toont na elke keuze de quote of toelichting, daarna het volgende moment en na het laatste moment de afsluitzin.
   if (scenarioGame) {
@@ -1132,6 +1097,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
       const responseEl = scenarioEl.querySelector("[data-scenario-response]");
       const nextBtn = scenarioEl.querySelector("[data-scenario-next]");
 
+      // Keuze maken: alle knoppen van dit moment vastzetten, de gekozen knop markeren en de reactie tonen.
+      // Bij het laatste moment (geen "Volgend"-knop) verschijnt de afsluitzin en mag je verder.
       optionButtons.forEach((button) => {
         button.addEventListener("click", () => {
           optionButtons.forEach((other) => {
@@ -1145,7 +1112,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 
           if (nextBtn) {
             nextBtn.hidden = false;
-            nextBtn.focus();
+            if (!restoringAnswers) nextBtn.focus();
           } else {
             answerFeedback.className = "answer-feedback answer-feedback--example";
             answerFeedback.textContent = answerFeedback.dataset.closing;
@@ -1161,7 +1128,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
         document.querySelectorAll(".card > p.card-body").forEach((paragraph) => { paragraph.hidden = true; });
         const nextScenario = scenarioEls[index + 1];
         nextScenario.hidden = false;
-        nextScenario.querySelector(".scenario-option")?.focus();
+        if (!restoringAnswers) nextScenario.querySelector(".scenario-option")?.focus();
       });
     });
   }
@@ -1208,6 +1175,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
         const checked = [...checkboxes].filter((cb) => cb.checked);
         const maxSelections = Number(mcBlock.dataset.maxSelections || 2);
 
+        // Te veel aangevinkt: de laatste keuze terugdraaien en 3 seconden een foutmelding tonen.
         if (checked.length > maxSelections) {
           e.target.checked = false;
           if (errorEl) {
@@ -1304,6 +1272,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 
   if (questionId && answerUser) {
     // Huidige stand van het antwoord; wordt bij elke wijziging als geheel opgeslagen.
+    // Vorm: { values: [...] (per invoerveld de waarde of aangevinkt ja/nee), checked: true (al nagekeken),
+    //         scenarios: [...] (per moment in de minigame het nummer van de gekozen optie) }.
     let savedAnswer = {};
 
     const { data: savedRow, error: loadError } = await supabase
@@ -1317,8 +1287,19 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     if (loadError) console.error("Antwoord ophalen mislukt:", loadError.message);
     if (savedRow?.answer) savedAnswer = savedRow.answer;
 
+    // Het toegangstoken verloopt (standaard na 1 uur). Supabase ververst het automatisch op de achtergrond
+    // en meldt dat via onAuthStateChange; we onthouden steeds het nieuwste token. Zo blijft opslaan werken
+    // als iemand lang op deze pagina blijft. Bewust een variabele (geen await bij elk verzoek), zodat
+    // sendAnswer ook direct werkt bij pagehide, wanneer er geen tijd is om eerst te wachten.
+    let accessToken = answerSession.access_token;
+    supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.access_token) accessToken = session.access_token;
+    });
+
     // Schrijft rechtstreeks naar de Supabase REST-API met keepalive, zodat het opslaan ook
     // afloopt als de gebruiker direct naar een andere pagina gaat.
+    // on_conflict + Prefer "merge-duplicates": bestaat er al een rij voor deze gebruiker, module en vraag,
+    // dan wordt die bijgewerkt in plaats van een nieuwe rij toe te voegen (een "upsert").
     const sendAnswer = () =>
       fetch(
         `${import.meta.env.PUBLIC_SUPABASE_URL}/rest/v1/course_answers?on_conflict=user_id,category,question_id`,
@@ -1327,7 +1308,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
           keepalive: true,
           headers: {
             apikey: import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${answerSession.access_token}`,
+            Authorization: `Bearer ${accessToken}`,
             "Content-Type": "application/json",
             Prefer: "resolution=merge-duplicates,return=minimal",
           },
@@ -1339,7 +1320,12 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
             updated_at: new Date().toISOString(),
           }),
         },
-      ).catch((error) => console.error("Antwoord opslaan mislukt:", error));
+      )
+        // fetch() faalt niet bij een 4xx/5xx (bijv. 401 bij een verlopen token), dus dat apart controleren.
+        .then((res) => {
+          if (!res.ok) console.error("Antwoord opslaan mislukt: HTTP", res.status);
+        })
+        .catch((error) => console.error("Antwoord opslaan mislukt:", error));
 
     // Typen wordt even verzameld voordat het wordt verstuurd; klikken en kiezen gaat direct.
     let sendTimer = null;
@@ -1367,6 +1353,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     });
 
     // Alle invoervelden van de vraag, in vaste volgorde.
+    // Antwoorden worden per positie (index) bewaard. Verandert de volgorde of het aantal velden van een vraag
+    // in de JSON, dan passen eerder bewaarde antwoorden niet meer bij de juiste velden.
     const answerFields = [
       ...document.querySelectorAll(".question-block input, .question-block textarea, .question-block select"),
     ];
@@ -1387,6 +1375,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
       });
     }
 
+    // Na het terugzetten: knoppen, het "Iets anders"-tekstvak en de dropdowns bijwerken naar de teruggezette keuzes.
     updateMcCheckButton();
     updateMcOther();
     updateMatchingOptions();
@@ -1399,6 +1388,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     // Minigame: speel de eerder gemaakte keuzes opnieuw af.
     if (scenarioGame && Array.isArray(saved?.scenarios)) {
       const scenarioEls = [...scenarioGame.querySelectorAll("[data-scenario]")];
+      restoringAnswers = true;
       saved.scenarios.forEach((choiceIndex, scenarioIndex) => {
         const scenarioEl = scenarioEls[scenarioIndex];
         scenarioEl?.querySelectorAll(".scenario-option")[choiceIndex]?.click();
@@ -1406,6 +1396,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
           scenarioEl?.querySelector("[data-scenario-next]")?.click();
         }
       });
+      restoringAnswers = false;
     }
 
     // Slaat elke wijziging direct op.
@@ -1437,6 +1428,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
   }
 
   // Instellingenpaneel openen en sluiten.
+  // Het paneel, de overlay en de sluitknop staan in src/components/Accessibilitysimulator.astro.
   const settingBtn = document.getElementById("settingBtn");
   const settingPanel = document.getElementById("settingPanel");
   const settingOverlay = document.getElementById("settingOverlay");
@@ -1583,6 +1575,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 
   /* Hoofdlayout van de cursuspagina. */
 
+  /* Drie kolommen: lege zijbalk links, content in het midden (4x zo breed), lege zijbalk rechts. */
   .page-shell {
     display: grid;
     grid-template-columns: 1fr 4fr 1fr;
@@ -1602,7 +1595,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
   }
 
   .content-col {
-    /* min-width: 0, anders rekt de kolom mee met brede inhoud (zoals de videocarousel)
+    /* min-width: 0, anders rekt de kolom mee met brede inhoud (zoals een video)
        en verandert de breedte van de kaart als je van onderwerp wisselt. */
     min-width: 0;
     padding: 5rem 0 7rem;
@@ -1759,6 +1752,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
 
   /* ── Video ───────────────────────────────────────────────────── */
 
+  /* padding-top 56.25% (= 9/16) houdt het vak in een 16:9-verhouding; de iframe vult het vak absoluut. */
   .video-wrapper {
     position: relative;
     padding-top: 56.25%;
@@ -1773,234 +1767,6 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     width: 100%;
     height: 100%;
     border: none;
-  }
-
-  /* ── Videocarousel ───────────────────────────────────────────── */
-
-  .video-carousel {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    width: 100%;
-    max-width: 820px;
-    margin: 0 auto;
-  }
-
-  /* De middelste video staat groot in beeld, de buren piepen er kleiner naast. */
-  .carousel-track {
-    position: relative;
-    display: flex;
-    gap: 0.5rem;
-    padding: 0.5rem 15%;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
-    mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
-  }
-
-  .carousel-track::-webkit-scrollbar {
-    display: none;
-  }
-
-  .carousel-slide {
-    flex: 0 0 70%;
-    margin: 0;
-    scroll-snap-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    transform: scale(0.85);
-    opacity: 0.5;
-    cursor: pointer;
-    transition: transform 0.3s ease, opacity 0.3s ease;
-  }
-
-  .carousel-track.is-single {
-    justify-content: center;
-  }
-
-  /* Video's van een ander onderwerp verbergen (display: flex hierboven zou [hidden] anders overrulen). */
-  .carousel-slide[hidden] {
-    display: none;
-  }
-
-  .carousel-slide iframe {
-    pointer-events: none;
-  }
-
-  /* Onderwerpknoppen boven de videocarousel. */
-  .video-filter {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-  }
-
-  .video-filter-btn {
-    font-family: var(--font-semi-bold);
-    font-size: var(--size-sm);
-    color: var(--color-text);
-    background: transparent;
-    border: 1.5px solid color-mix(in srgb, var(--color-text) 45%, transparent);
-    border-radius: 99px;
-    padding: 0.35rem 0.9rem;
-    cursor: pointer;
-  }
-
-  .video-filter-btn:hover {
-    background: color-mix(in srgb, var(--color-text) 8%, transparent);
-  }
-
-  .video-filter-btn[aria-pressed="true"] {
-    background: var(--color-text);
-    border-color: var(--color-text);
-    color: var(--color-text-inverse);
-  }
-
-  /* Kaart voor video's die niet in de pagina kunnen spelen (TikTok, Facebook). */
-  .video-external {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    padding: 1rem;
-    text-align: center;
-    font-family: var(--font-semi-bold);
-    color: var(--color-text);
-    text-decoration: none;
-    background: color-mix(in srgb, var(--color-accent) 20%, transparent);
-  }
-
-  .video-external:hover span:nth-child(2) {
-    text-decoration: underline;
-  }
-
-  .video-external-play {
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 50%;
-    background: var(--color-text);
-    color: var(--color-text-inverse);
-    font-size: 1.1rem;
-  }
-
-  .video-external-note {
-    font-family: var(--font-light);
-    font-size: var(--size-sm);
-  }
-
-  .carousel-video-category {
-    font-family: var(--font-semi-bold);
-    font-size: var(--size-sm);
-    color: var(--color-text-muted);
-  }
-
-  .carousel-slide.is-active {
-    transform: scale(1);
-    opacity: 1;
-    cursor: default;
-  }
-
-  .carousel-slide.is-active iframe {
-    pointer-events: auto;
-  }
-
-  .carousel-slide:not(.is-active) .carousel-caption {
-    visibility: hidden;
-  }
-
-  .carousel-slide .video-wrapper {
-    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 12%, transparent);
-  }
-
-  /* Telefoon: de video vult bijna de hele breedte; de buren piepen er maar net naast. */
-  @media (max-width: 600px) {
-    .carousel-track {
-      padding: 0.5rem 3%;
-      -webkit-mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
-      mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
-    }
-
-    .carousel-slide {
-      flex-basis: 92%;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .carousel-track {
-      scroll-behavior: auto;
-    }
-
-    .carousel-slide {
-      transition: none;
-    }
-  }
-
-  .video-placeholder {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-light);
-    color: var(--color-text);
-    background: color-mix(in srgb, var(--color-accent) 20%, transparent);
-  }
-
-  .carousel-caption {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .carousel-video-title {
-    font-family: var(--font-semi-bold);
-    color: var(--color-text);
-  }
-
-  .carousel-video-text {
-    font-family: var(--font-light);
-    font-size: var(--size-sm);
-    color: var(--color-text);
-  }
-
-  .carousel-controls {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-  }
-
-  .carousel-btn {
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    border: 1px solid color-mix(in srgb, var(--color-accent) 60%, transparent);
-    background: color-mix(in srgb, var(--color-accent) 35%, transparent);
-    color: var(--color-text);
-    font-size: 1.4rem;
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  .carousel-btn:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-
-  .carousel-counter {
-    font-family: var(--font-semi-bold);
-    font-size: var(--size-sm);
-    color: var(--color-text);
-    min-width: 3.5rem;
-    text-align: center;
   }
 
   /* QUESTION */
@@ -2128,6 +1894,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     gap: 0.5rem;
   }
 
+  /* De echte radioknop/checkbox is onzichtbaar; het label eromheen is de zichtbare knop.
+     Het invoerveld blijft wel bestaan, zodat toetsenbord en schermlezer ermee werken. */
   .option-input {
     position: absolute;
     opacity: 0;
@@ -2157,6 +1925,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 7%, transparent);
   }
 
+  /* Aangevinkte optie: gekleurd vlak in de modulekleur. */
   .option-label:has(.option-input:checked) {
     background: color-mix(in srgb, var(--color-accent) 50%, var(--color-surface));
     border-color: color-mix(in srgb, var(--color-text) 30%, transparent);
@@ -2236,6 +2005,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     gap: 0.75rem;
   }
 
+  /* Alleen voor schermlezers: tekst wordt voorgelezen maar is niet zichtbaar in beeld. */
   .sr-only {
     position: absolute;
     width: 1px;
@@ -2248,6 +2018,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     border: 0;
   }
 
+  /* Evenveel kolommen als scores; --rating-count wordt in de markup gezet. */
   .rating-row {
     display: grid;
     grid-template-columns: repeat(var(--rating-count, 10), minmax(0, 1fr));
@@ -2260,6 +2031,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     min-width: 0;
   }
 
+  /* Net als .option-input: onzichtbaar, maar wel te bedienen met toetsenbord en schermlezer. */
   .rating-input {
     position: absolute;
     opacity: 0;
@@ -2536,6 +2308,9 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     display: none;
   }
 
+  /* Kleurvarianten van het feedbackvak; het script kiest de class na "Check antwoord":
+     correct (goed), incorrect (fout, in neutrale kleuren), warning (nog niet ingevuld),
+     example (voorbeeldantwoord of afsluitzin). */
   .answer-feedback--correct {
     background: var(--color-success-bg);
     border-color: var(--color-success-border);
@@ -2583,6 +2358,8 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     background: color-mix(in srgb, currentColor 8%, transparent);
   }
 
+  /* Na het nakijken: juiste opties groen, fout gekozen opties grijs (classes gezet door markChoiceFeedback()).
+     !important zodat dit voorgaat op de hover- en aangevinkt-stijlen hierboven. */
   .option-label.option-label--correct {
     border-color: #2fbf7f !important;
     background: var(--module-right-correct) !important;
@@ -2610,6 +2387,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     border-color: var(--color-neutral-key) !important;
   }
 
+  /* Zelfde groen/grijs voor matchingvragen (classes gezet door markMatchingFeedback()). */
   .matching-prompt.matching-prompt--correct,
   .matching-choice:has(.matching-select--correct) .matching-choice-text {
     border-color: #2fbf7f !important;
@@ -2654,6 +2432,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     border-color: var(--color-neutral-key) !important;
   }
 
+  /* Knoppenrij op het eindscherm (Dashboard en Volgend deel). */
   .action-row {
     display: flex;
     flex-wrap: wrap;
@@ -2662,6 +2441,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     padding-top: 0.5rem;
   }
 
+  /* Algemene knopstijl; --primary is het gekleurde vlak, --ghost een doorzichtige knop met rand. */
   .btn {
     font-family: var(--font-bold);
     font-size: var(--size-base);
@@ -2731,6 +2511,7 @@ const accentColor = categoryColorMap[categorySlug] ?? "#B1F2D9";
     }
   }
 
+  /* Smal scherm: bij matchingvragen staat de dropdown onder de stelling in plaats van ernaast. */
   @media (max-width: 700px) {
     .matching-row { grid-template-columns: 1fr; }
   }

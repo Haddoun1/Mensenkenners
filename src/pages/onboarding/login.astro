@@ -1,9 +1,20 @@
 ---
+// Loginpagina voor deelnemers (/onboarding/login).
+// Je komt hier via de knop "Inloggen", via een pagina die een account nodig heeft (bijv. /profile,
+// dan met ?next=... zodat je daarna terugkomt), of via de link in de bevestigingsmail (?bevestigd=1).
+// Inloggen gebeurt in de browser met Supabase (signInWithPassword, zie het script onderaan).
+// Na het inloggen slaat finishLogin (src/lib/finishLogin.js) de lokaal bewaarde onboarding-voortgang,
+// antwoorden en gekozen groep op, en stuurt je door naar de bestemming.
 import MainLayout from "../../layouts/Layout-onboarding.astro";
 import ThemeLogo from "../../components/ThemeLogo.astro";
 
+// Niet vooraf als statische pagina bouwen: de pagina wordt per verzoek door de server gemaakt.
 export const prerender = false;
 ---
+
+<!-- Zelfde onboarding-layout als de rest van de onboarding, maar zonder voortgangsbalk en
+     zonder Volgende/Terug-knoppen (die staan in het formulier zelf). variant="login" geeft
+     de login-opmaak uit public/styles/onboarding.css. -->
 
 <MainLayout
   title="Inloggen"
@@ -26,6 +37,8 @@ export const prerender = false;
     <ThemeLogo class="logo-image" />
 
   </div>
+  <!-- method="post" is alleen een terugval: het script hieronder vangt het versturen af
+       (preventDefault) en logt in via Supabase. -->
   <form class="login-form" method="post">
     <fieldset>
       <div class="title-login">
@@ -33,6 +46,7 @@ export const prerender = false;
         <legend><span role="heading" aria-level="1">Inloggen</span></legend>
       </div>
 
+      <!-- De .error-teksten worden via CSS pas getoond als het veld ongeldig is. -->
       <div class="container-name">
         <label for="email">
           E-mailadres
@@ -117,6 +131,8 @@ export const prerender = false;
   const statusText = document.getElementById("login-status-text");
   const resendBtn = document.getElementById("login-resend");
 
+  // message: de tekst. error: rode foutstijl (class is-error). showResend: toont de "opnieuw sturen"-knop.
+  // Het blok heeft role="alert", dus een schermlezer leest de melding meteen voor.
   function showStatus(message, { error = false, showResend = false } = {}) {
     statusText.textContent = message;
     status.classList.toggle("is-error", error);
@@ -124,6 +140,8 @@ export const prerender = false;
     status.hidden = false;
   }
 
+  // Bevestigingsmail opnieuw sturen naar het ingevulde e-mailadres (zie resendConfirmation in
+  // src/lib/emailConfirm.js). nextParam gaat mee, zodat de nieuwe link ook naar de juiste plek terugstuurt.
   resendBtn.addEventListener("click", async () => {
     const email = emailInput.value.trim();
     if (!email) {
@@ -148,6 +166,7 @@ export const prerender = false;
 
   // Terug via de link in de bevestigingsmail (?bevestigd=1). Supabase logt dan meestal direct in.
   const fromConfirmLink = new URLSearchParams(window.location.search).has("bevestigd");
+  // Supabase zet eventuele fouten van de link achter het #-teken (bijv. #error=...), niet in ?query.
   const hashParams = new URLSearchParams(window.location.hash.slice(1));
 
   if (fromConfirmLink && hashParams.get("error")) {
@@ -168,7 +187,10 @@ export const prerender = false;
     });
   }
 
+  // Inloggen: e-mail en wachtwoord naar Supabase. Bij een fout een duidelijke Nederlandse melding
+  // (niet bevestigd, verkeerde gegevens of iets anders); bij succes verder via finishLogin.
   form.addEventListener("submit", async (e) => {
+    // Voorkomt dat de browser het formulier echt verstuurt en de pagina herlaadt.
     e.preventDefault();
 
     const email = emailInput.value.trim();

@@ -1,9 +1,16 @@
 ---
+// "Wachtwoord vergeten" (/onboarding/wachtwoord-vergeten). Bereikbaar via de link onder het
+// wachtwoordveld op de loginpagina, en via "Vraag een nieuwe link aan" op /update-password.
+// De gebruiker vult een e-mailadres in; Supabase (resetPasswordForEmail) stuurt dan een mail
+// met een link naar /update-password, waar een nieuw wachtwoord gekozen wordt.
 import MainLayout from "../../layouts/Layout-onboarding.astro";
 import ThemeLogo from "../../components/ThemeLogo.astro";
 
+// Niet vooraf als statische pagina bouwen: de pagina wordt per verzoek door de server gemaakt.
 export const prerender = false;
 ---
+
+<!-- Zelfde opmaak als de loginpagina (variant="login"), zonder voortgangsbalk en standaardknoppen. -->
 
 <MainLayout
   title="Wachtwoord vergeten"
@@ -41,6 +48,7 @@ export const prerender = false;
         </label>
       </div>
 
+      <!-- Melding na het versturen. role="status": een schermlezer leest hem voor zonder de gebruiker te onderbreken. -->
       <div class="login-status" id="forgot-status" role="status" hidden>
         <p id="forgot-status-text"></p>
       </div>
@@ -75,7 +83,10 @@ export const prerender = false;
   const status = document.getElementById("forgot-status");
   const statusText = document.getElementById("forgot-status-text");
 
+  // Versturen: vraagt Supabase om de resetmail en toont daarna een melding onder het formulier.
+  // De knop gaat tijdelijk uit, zodat er niet per ongeluk meerdere mails worden aangevraagd.
   form.addEventListener("submit", async (e) => {
+    // Voorkomt dat de browser het formulier echt verstuurt en de pagina herlaadt.
     e.preventDefault();
     submitBtn.disabled = true;
 
